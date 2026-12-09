@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<script>/* Base de rutas: si el juego se abre desde dist/, los recursos externos (música) están una carpeta más arriba. */window.__boisAssetUrl=function(p){try{return /\/dist\/[^\/]*$/i.test(location.pathname)&&!/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(p)?"../"+p:p}catch(e){return p}};</script>
+<title>BOIS.IO v191 · Isla libre</title>
+<meta name="description" content="BOIS.IO · Exploración libre en 3D por una isla viva con clima dinámico, conducción, fotografía y los Poolrooms.">
+<meta property="og:title" content="BOIS.IO v191 · Isla libre">
+<meta property="og:description" content="Exploración libre en 3D por la isla BOIS.IO — camina, conduce, fotografía y descubre secretos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/assets.css">
+<link rel="stylesheet" href="css/main.css">
+</head><body>
+<canvas id="c"></canvas>
+<div id="carHud" aria-hidden="true">
+  <div class="carTop"><span class="carLabel">AUTO · <em id="carViewMode">CABINA (C)</em></span><span class="carSpeed"><span id="carSpeed">0</span> km/h</span></div>
+  <div class="carGearRow"><b id="carGear">N</b><div class="carRpmBar"><i id="carRpm"></i></div></div>
+  <div class="carRadio">◉ <b id="carRadioName">Radio apagada</b><span id="carRadioHint"> · R cambia · C vista</span></div>
+</div>
+<div id="carPrompt" aria-hidden="true">E · subir al auto</div>
+<div id="filmGrainFx" aria-hidden="true"><div class="filmGrainLayer"></div></div>
+<div id="uwv"></div><div id="lfl"></div><div id="st"><i></i></div>
+<div id="tb"><button id="bj">Saltar</button><button id="be">Interactuar</button><button id="bcr" data-k="KeyC" type="button" aria-label="Agacharse">Agacharse</button><button id="bh" type="button" aria-label="Mantener freno de mano" aria-hidden="true" style="display:none">Freno</button><button id="bc" data-k="KeyC" type="button" aria-label="Cambiar vista del auto" aria-hidden="true" style="display:none">Vista</button><button data-k="KeyP" aria-label="Fotografiar">📷</button><button data-k="KeyJ">Diario</button><button data-k="KeyM">Mapa</button><button data-k="KeyV">Álbum</button><button data-k="KeyF">Sentarse</button><button data-k="KeyR">Radio</button></div>
+<div id="bootScreen" role="status" aria-live="polite" aria-label="Cargando Bois.io">
+ <div id="bootInner">
+  <div id="bootEyebrow">Exploración libre en 3D</div>
+  <div id="bootLogo">BOIS.IO</div>
+  <div id="bootSub">ISLA ABIERTA</div>
+  <div id="bootRule"><div id="bootProgress"></div></div>
+  <div id="bootStatus"><span id="bootStage">Preparando la isla</span><span id="bootPercent">0%</span></div>
+  <div id="bootHint">El bosque despierta lentamente…</div>
+ </div>
+</div>
+<div id="ov">
+<img id="menuScene" src="public/assets/menu-bg.jpg" alt="" aria-hidden="true" onerror="this.style.display='none'">
+<div id="menuShade"></div>
+<main id="card">
+<header class="mHead"><p class="mEyebrow">Exploración libre en 3D</p><h1>BOIS<span>.IO</span></h1><p class="mSub">La isla en libertad</p></header>
+<nav class="mNav" aria-label="Menú principal">
+<button id="go" class="mPrimary" data-start="true" type="button" disabled>Cargando…</button>
+<button id="menuSettings" class="mLink" type="button">Configuración</button>
+<button id="controlsToggle" class="mLink" type="button" aria-expanded="false" aria-controls="controlsPanel">Controles</button>
+<button id="menuCredits" class="mLink" type="button">Créditos</button>
+</nav>
+<div class="mUtilRow"><p id="menuMotto" class="mMotto">Un bosque, un lago y un auto esperando en silencio.</p><button id="menuExit" class="mExitLink" type="button">Salir</button></div>
+<div id="controlsPanel" role="region" aria-label="Guía de controles" aria-hidden="true">
+  <h2>GUÍA DE CONTROLES</h2>
+  <h3>Exploración a pie</h3>
+  <div class="ctrlGrid">
+   <span class="ctrlKey">W A S D / Flechas</span><span class="ctrlDesc">Moverte por la isla.</span>
+   <span class="ctrlKey">Ratón</span><span class="ctrlDesc">Mirar alrededor.</span>
+   <span class="ctrlKey">Mayús (Shift)</span><span class="ctrlDesc">Correr.</span>
+   <span class="ctrlKey">Espacio</span><span class="ctrlDesc">Saltar; en el agua, subir.</span>
+   <span class="ctrlKey">C</span><span class="ctrlDesc">Agacharse a pie (para pasar por espacios bajos o salir del mirador); bajar al nadar.</span>
+   <span class="ctrlKey">E</span><span class="ctrlDesc">Interactuar con objetos; cerca del auto, subir o bajar.</span>
+   <span class="ctrlKey">Z (mantener)</span><span class="ctrlDesc">Acercar la vista.</span>
+  </div>
+  <h3>Conducción</h3>
+  <div class="ctrlGrid">
+   <span class="ctrlKey">W / S</span><span class="ctrlDesc">Acelerar y frenar; S activa la reversa cuando el auto está detenido.</span>
+   <span class="ctrlKey">A / D</span><span class="ctrlDesc">Girar a izquierda y derecha.</span>
+   <span class="ctrlKey">Espacio (mantener)</span><span class="ctrlDesc">Activar el freno de mano.</span>
+   <span class="ctrlKey">C</span><span class="ctrlDesc">Alternar entre vista interior (primera persona) y exterior (tercera persona).</span>
+   <span class="ctrlKey">Ratón</span><span class="ctrlDesc">Mirar alrededor desde la cabina o girar la cámara exterior.</span>
+   <span class="ctrlKey">E</span><span class="ctrlDesc">Bajar del auto.</span>
+   <span class="ctrlKey">R</span><span class="ctrlDesc">Cambiar la estación de radio.</span>
+  </div>
+  <h3>Cámara y paseo libre</h3>
+  <div class="ctrlGrid">
+   <span class="ctrlKey">P</span><span class="ctrlDesc">Abrir el visor de cámara (con zoom) y tomar una fotografía para tu álbum personal.</span>
+   <span class="ctrlKey">Mayús + P</span><span class="ctrlDesc">Tomar la fotografía al instante, guardarla en tu álbum y descargar una copia PNG.</span>
+   <span class="ctrlKey">J</span><span class="ctrlDesc">Abrir o cerrar la guía de exploración (lugares, hora del día, clima y estación).</span>
+   <span class="ctrlKey">M</span><span class="ctrlDesc">Abrir o cerrar el mapa limpio de la isla (se revela a medida que exploras).</span>
+   <span class="ctrlKey">V</span><span class="ctrlDesc">Abrir tu álbum personal de fotografías tomadas en la isla.</span>
+   <span class="ctrlKey">F</span><span class="ctrlDesc">Sentarte en la banca frente al lago (en el Parque de los Cisnes).</span>
+   <span class="ctrlKey">Esc</span><span class="ctrlDesc">Cerrar el mapa o la guía; si estás explorando, pausa y vuelve al menú.</span>
+  </div>
+  <h3>Ambiente y hora</h3>
+  <div class="ctrlGrid">
+   <span class="ctrlKey">N</span><span class="ctrlDesc">Silenciar o activar el sonido.</span>
+   <span class="ctrlKey">K</span><span class="ctrlDesc">Activar o silenciar la música de fondo.</span>
+   <span class="ctrlKey">U</span><span class="ctrlDesc">Activar o apagar los sonidos de la naturaleza.</span>
+   <span class="ctrlKey">O</span><span class="ctrlDesc">Alternar entre verano y otoño, con hojas y colores estacionales.</span>
+   <span class="ctrlKey">H</span><span class="ctrlDesc">Cambiar entre hora automática, mediodía, atardecer, noche y amanecer.</span>
+  </div>
+  <h3>Sensibilidad del ratón</h3>
+  <div class="ctrlGrid">
+   <span class="ctrlKey">[</span><span class="ctrlDesc">Disminuir la sensibilidad del ratón.</span>
+   <span class="ctrlKey">]</span><span class="ctrlDesc">Aumentar la sensibilidad del ratón.</span>
+  </div>
+  <h3>Poolrooms y torres</h3>
+  <div class="ctrlGrid">
+   <span class="ctrlKey">Retroceso (Backspace)</span><span class="ctrlDesc">Salir de las Poolrooms y volver a la orilla; dentro de las torres de cristal, volver a la isla.</span>
+  </div>
+  <h3>Herramientas privadas</h3>
+  <div class="ctrlGrid">
+   <span class="ctrlKey devOnly">F3</span><span class="ctrlDesc devOnly">Mostrar u ocultar las herramientas de desarrollo.</span>
+   <span class="ctrlKey devOnly">F4</span><span class="ctrlDesc devOnly">Guardar tu ubicación actual como punto personal (con F3 activo).</span>
+   <span class="ctrlKey devOnly">G</span><span class="ctrlDesc devOnly">Activar o desactivar el vuelo (con F3 activo). En vuelo: Espacio sube, C baja y Shift acelera.</span>
+   <span class="ctrlKey devOnly">F8</span><span class="ctrlDesc devOnly">Mostrar el monitor de rendimiento: FPS, llamadas de render, triángulos, memoria y modo.</span>
+   <span class="ctrlKey devOnly">F9</span><span class="ctrlDesc devOnly">BOIS Telemetry: abre el panel de notas e informe (pausa el mundo). Mientras juegas graba FPS, zonas lentas, tirones, memoria y errores.</span>
+   <span class="ctrlKey devOnly">F10</span><span class="ctrlDesc devOnly">Marca rápida: guarda tu posición, hora y estado para anotarlo después en F9. En pantallas táctiles, usa el botón «TEL».</span>
+  </div>
+  <p class="ctrlNote">En pantallas táctiles: usa el joystick virtual del lado izquierdo para moverte, arrastra el lado derecho para mirar y pulsa «Saltar» para saltar o subir en el agua. Al conducir, aparecerá un botón «Freno» para mantener el freno de mano.</p>
+ </div>
+</main>
+<footer id="menuVer">v191 · BOIS Telemetry y modo desarrollador</footer>
+</div>
+<div id="menuModalLayer" aria-live="polite" aria-hidden="true">
+ <section class="menuModal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
+  <button class="modalClose" type="button" data-close="settingsModal" aria-label="Cerrar">×</button>
+  <h2 id="settingsTitle">Configuración</h2><p class="modalLead">Ajusta la experiencia de exploración.</p>
+  <div class="settingRow"><div><b>Calidad gráfica</b><small>Equilibra detalle y rendimiento.</small></div><select id="menuQuality"><option value="0">Baja</option><option value="1">Media</option><option value="2">Alta</option><option value="3">Ultra</option></select></div>
+  <div class="settingRow"><div><b>Grano cinematográfico</b><small>Textura sutil de película de 35 mm sobre la imagen (0% lo apaga).</small></div><span class="settingRangeWrap"><input type="range" id="menuGrain" min="0" max="1" step="0.05" aria-label="Grano cinematográfico"><em class="settingVal" id="menuGrainVal">25%</em></span></div>
+  <div class="settingRow"><div><b>Desenfoque de movimiento</b><small>Suaviza giros rápidos de cámara y velocidad al correr o conducir.</small></div><span class="settingRangeWrap"><input type="range" id="menuMotionBlur" min="0" max="1" step="0.05" aria-label="Desenfoque de movimiento"><em class="settingVal" id="menuMotionBlurVal">35%</em></span></div>
+  <div class="settingRow"><div><b>Clima</b><small>Cambia el tiempo del mundo, también en las torres.</small></div><select id="menuWeather"><option value="0">Automático</option><option value="1">Despejado</option><option value="2">Supercélula</option><option value="3">Lluvia</option><option value="4">Tormenta</option><option value="5">Niebla</option></select></div>
+  <div class="settingRow"><div><b>Sensibilidad de la cámara</b><small>Velocidad al mirar con ratón (también [ y ]).</small></div><input type="range" id="menuSens" min="0.0008" max="0.006" step="0.0001" aria-label="Sensibilidad"></div>
+  <div class="settingRow"><div><b>Sonido general</b><small>Ambiente, pasos y efectos.</small></div><button class="settingToggle" id="menuSound" type="button">Activado</button></div>
+  <div class="settingRow"><div><b>Volumen general</b><small>Sube o baja todo el audio del juego.</small></div><input type="range" id="menuVol" min="0" max="1" step="0.05" aria-label="Volumen general"></div>
+  <div class="settingRow"><div><b>Música de fondo</b><small>Banda sonora original de la isla.</small></div><button class="settingToggle" id="menuMusic" type="button">Activada</button></div>
+  <div class="settingRow"><div><b>Sonidos de naturaleza</b><small>Aves y otros sonidos ambientales.</small></div><button class="settingToggle" id="menuNature" type="button">Activados</button></div>
+  <div class="settingRow"><div><b>Balanceo al caminar</b><small>Desactívalo si el movimiento de la cámara te marea.</small></div><button class="settingToggle" id="menuBob" type="button">Activado</button></div>
+  <div class="settingRow"><div><b>Invertir eje vertical</b><small>Con el ratón, mover hacia arriba mira hacia abajo.</small></div><button class="settingToggle" id="menuInvY" type="button">No</button></div>
+  <div class="settingRow"><div><b>Copia de seguridad</b><small id="bkMsg">Guarda tu progreso en un archivo, por si se borran los datos del navegador.</small></div><span style="display:flex;gap:8px"><button class="settingToggle" id="bkExport" type="button">Exportar</button><button class="settingToggle" id="bkImport" type="button">Importar</button></span><input id="bkFile" type="file" accept=".json,application/json" hidden></div>
+  <p class="modalFoot">Los ajustes se guardan automáticamente en este navegador.</p>
+ </section>
+ <section class="menuModal" id="creditsModal" role="dialog" aria-modal="true" aria-labelledby="creditsTitle" aria-hidden="true">
+  <button class="modalClose" type="button" data-close="creditsModal" aria-label="Cerrar">×</button>
+  <h2 id="creditsTitle">Créditos</h2><p class="modalLead">Un proyecto personal construido con paciencia.</p>
+  <div class="creditLine"><b>Creación y concepto</b><span>Julian Toro</span></div>
+  <div class="creditLine"><b>Desarrollo y programación</b><span>Julian Toro · con asistencia de ChatGPT</span></div>
+  <div class="creditLine"><b>Motor gráfico</b><span>Three.js</span></div>
+  <div class="creditLine"><b>Universo</b><span>BOIS.IO · Isla abierta</span></div>
+  <p class="storyMotto">Hecho para recorrer sin prisa y explorar en libertad.</p>
+ </section>
+ <section class="menuModal exitModal" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitTitle" aria-hidden="true">
+  <button class="modalClose" type="button" data-close="exitModal" aria-label="Cerrar">×</button>
+  <h2 id="exitTitle">Antes de irte…</h2><p class="modalLead">Gracias por recorrer un pequeño fragmento de esta isla.</p>
+  <p>Algunos lugares… no se olvidan.</p>
+  <button class="modalAction" id="confirmExit" type="button">Cerrar el juego</button>
+  <p class="modalFoot" id="exitHint">Si el navegador no permite cerrar la pestaña automáticamente, puedes cerrarla normalmente.</p>
+ </section>
+</div>
+<!-- UI ligera (se ejecuta al parsear; el DOM de arriba ya existe) -->
+<script src="js/ui/controls-panel.js"></script>
+<script src="js/ui/menu-modals.js"></script>
+<script src="js/ui/backup.js"></script>
+
+<!-- Motor 3D local: BOIS.IO puede arrancar sin red. Si falta el archivo, se muestra un aviso claro. -->
+<script src="vendor/three.min.js"></script>
+<script>if(typeof THREE==='undefined'){window.__boisNoThree=true;addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0b1116;color:#cfe3ea;font:15px/1.6 system-ui;text-align:center;padding:24px';d.innerHTML='<div><b style="font-size:18px">No se pudo cargar el motor 3D</b><br>Falta vendor/three.min.js en esta copia de BOIS.IO.<br>Vuelve a descargar el proyecto completo.</div>';document.body.appendChild(d)})}</script>
+
+<!-- Datos pesados: deben cargarse antes que el código -->
+<script src="data/mesh-data.js"></script>
+<script src="data/terrain-textures.js"></script>
+<script src="data/trail-mask.js"></script>
+
+<!-- Código del juego: el ORDEN importa (comparten el mismo ámbito global) -->
+<script src="js/01-core-renderer.js"></script>
+<script src="js/02-terrain-material.js"></script>
+<script src="js/03-terrain-heights.js"></script>
+<script src="js/04-buildings.js"></script>
+<script src="js/05-collision.js"></script>
+<script src="js/06-vegetation.js"></script>
+<script src="js/07-audio-discovery.js"></script>
+<script src="js/07b-music-score.js"></script>
+<script src="js/08-fauna-journal.js"></script>
+<script src="js/09-sky.js"></script>
+<script src="js/10-lighting-time.js"></script>
+<script src="js/11-player-input.js"></script>
+<script src="js/12-weather.js"></script>
+<script src="js/13-park-fireflies-rainbow.js"></script>
+<script src="js/14-grass.js"></script>
+<script src="js/15-render-frame.js"></script>
+<script src="js/15b-cinematic-dof.js"></script>
+<script src="js/15c-cinematic-fx.js"></script>
+<script src="js/16-water-life-aurora.js"></script>
+<script src="js/17-quality.js"></script>
+<script src="js/18a-poolrooms-tex.js"></script>
+<script src="js/18-poolrooms.js"></script>
+<script src="js/20-life-bridge-towers.js"></script>
+<script src="js/21a-frame-scheduler.js"></script>
+<script src="js/21b-frame-lifecycle.js"></script>
+<script src="js/21-main-loop-config.js"></script>
+<script src="js/24-camera-album.js"></script>
+<script src="js/26-guide-map.js"></script>
+<script src="js/27-world-constants.js"></script>
+<script src="js/28-car-radio.js"></script>
+<script src="js/28-car-radio-audio.js"></script>
+<script src="js/28-car-physics.js"></script>
+<script src="js/32-resume-fallbacks.js"></script>
+<script src="js/33-shore-life.js"></script>
+<script src="js/34-lake-postcard.js"></script>
+<script src="js/35-freeze-matrices.js"></script>
+<script src="js/36-flocks-boats-fish.js"></script>
+<script src="js/36b-hardening.js"></script>
+<script src="js/36d-world-polish.js"></script>
+<script src="js/36f-shinkai.js"></script>
+<script src="js/36h-night-train.js"></script>
+<script src="js/ui/menu-scene.js"></script>
+<script src="js/37-boot.js"></script>
+<script src="js/37b-debug.js"></script>
+<script src="js/37d-resource-profiler.js"></script>
+<script src="js/37c-telemetry.js"></script>
+</body></html>

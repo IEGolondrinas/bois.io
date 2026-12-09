@@ -1,0 +1,36 @@
+# BOIS.IO — Git ignore
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary/build leftovers
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+*~
+
+# Local test/runtime data
+coverage/
+.nyc_output/
+
+# Personal/private material
+# Add any private diary, notes, credentials, API keys, or personal exports here.
+.env
+.env.*
+!.env.example
+secrets/
+private/
