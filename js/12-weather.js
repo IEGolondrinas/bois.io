@@ -7,7 +7,8 @@ const NAMES=['Automático','Despejado','Supercélula','Lluvia','Tormenta','Niebl
 const TG=[[0,.03,0],[.05,.14,1],[.62,.22,.3],[1,.4,.45],[.04,1,0]];// [lluvia, niebla, supercélula] por estado: despejado, supercélula, lluvia, tormenta, niebla // [lluvia, niebla] por estado: despejado, lluvia, tormenta, niebla
 const st={mode:0,auto:0,timer:110,rain:0,fog:0,wet:0,rainT:0,fogT:0,sc:0,scT:0,nextFlick:14,aut:0,autT:0,applied:0,flash:0,pulses:[],nextBolt:8,shake:0,tt:0,ra:null,wind:0,stormAge:0,stormGust:0}; // v162: verano como estación inicial (la escena base ya es verano, por eso applied:0 no requiere aplicar nada)
 const c1=new THREE.Color(),c2=new THREE.Color(),c3=new THREE.Color(),camV=new THREE.Vector3(),camP=new THREE.Vector3(),rV=new THREE.Vector3(),rel=new THREE.Vector3();let camInit=false;
-const lum=c=>c.r*.3+c.g*.55+c.b*.15,bolts=[],LF=$('lfl');
+const lum=c=>c.r*.3+c.g*.55+c.b*.15,bolts=[],thunderTimers=new Set(),boltGroup=new THREE.Group(),LF=$('lfl');
+boltGroup.userData.dyn=true;scene.add(boltGroup);
 // --- niebla: cúpula translúcida (el cielo ignora la niebla de escena, así el horizonte se funde con el terreno;
 // incluye dispersión solar para que el sol siga viéndose difuso a través de la niebla)
 const dome=new THREE.Mesh(new THREE.SphereGeometry(2250,24,14),new THREE.ShaderMaterial({
@@ -69,10 +70,10 @@ function strike(){const cp=cam.position,far=Math.random()<.3,ang=Math.random()*6
    pos.push(a[0]-sx,a[1]-sy,a[2]-sz,a[0]+sx,a[1]+sy,a[2]+sz,b[0]+sx,b[1]+sy,b[2]+sz,a[0]-sx,a[1]-sy,a[2]-sz,b[0]+sx,b[1]+sy,b[2]+sz,b[0]-sx,b[1]-sy,b[2]-sz)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd7e4ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:THREE.DoubleSide,opacity:1}));
-  m.frustumCulled=false;m.renderOrder=6;scene.add(m);bolts.push({m,t:0});
+  m.frustumCulled=false;m.renderOrder=6;boltGroup.add(m);bolts.push({m,t:0});
   if(roof&&AP.dmg)AP.dmg([x,ey,z],[0,1,0],.5,1.2)}
- const k=far?.35:Math.max(.55,1.2-d/1100);st.pulses=[{t:0,i:k},{t:.11,i:k*.55},{t:.24,i:k*.9},{t:.4,i:k*.4}];st.pt=0;if(d<420)st.shake=.35;
- setTimeout(()=>{if(AU.ctx&&AU.on&&S.on&&!PR.on&&!document.hidden){const v=Math.max(.2,Math.min(1,1.15-d/1900));auHit(90,3.2,v,'lowpass');setTimeout(()=>{if(AU.ctx&&AU.on&&S.on&&!PR.on&&!document.hidden)auHit(200,1.8,v*.6,'lowpass')},500);if(d<500)auHit(1800,.3,v*.5,'highpass')}},Math.min(5500,d/340*1000))}
+ const k=far?.35:Math.max(.55,1.2-d/1100);st.pulses=[{t:0,i:k},{t:.11,i:k*.55},{t:.24,i:k*.9},{t:.4,i:k*.4}];st.pt=0;if(d<420&&S.on)st.shake=.35;
+ const t1=setTimeout(()=>{thunderTimers.delete(t1);if(AU.ctx&&AU.on&&S.on&&!PR.on&&!document.hidden){const v=Math.max(.2,Math.min(1,1.15-d/1900));auHit(90,3.2,v,'lowpass');const t2=setTimeout(()=>{thunderTimers.delete(t2);if(AU.ctx&&AU.on&&S.on&&!PR.on&&!document.hidden)auHit(200,1.8,v*.6,'lowpass')},500);thunderTimers.add(t2);if(d<500)auHit(1800,.3,v*.5,'highpass')}},Math.min(5500,d/340*1000));thunderTimers.add(t1)}
 // --- estación: otoño (terreno, pinos, árboles y arbustos del mapa)
 let SI=null;
 function seasonInit(){if(SI||!TER)return;const tc=TER.tc,tc0=tc.slice(),n=HR*HR,tg=new Float32Array(n),tk=new Float32Array(n*3);
@@ -151,14 +152,14 @@ const api={
   const el=Math.max(0,(st.rain-.55)/.45);
   if(el>.05&&!subOff){st.nextBolt-=dt;if(st.nextBolt<=0){strike();st.nextBolt=(5+Math.random()*12)/Math.max(.35,el)}}else st.nextBolt=Math.max(st.nextBolt,6);
   // v24: relámpagos secos dentro de la nube (sin rayo a tierra) y trueno lejano durante la supercélula
-  if(st.sc>.6&&st.rain<.45&&!subOff){st.nextFlick-=dt;if(st.nextFlick<=0){st.pulses=[{t:0,i:.5},{t:.13,i:.85},{t:.3,i:.45}];st.pt=0;st.nextFlick=9+Math.random()*16;if(AU.ctx&&AU.on&&S.on&&!document.hidden)setTimeout(()=>{if(AU.ctx&&AU.on&&S.on&&!PR.on&&!document.hidden)auHit(70,2.2,.26,'lowpass')},600+Math.random()*1400)}}else st.nextFlick=Math.max(st.nextFlick,8);
+  if(st.sc>.6&&st.rain<.45&&!subOff){st.nextFlick-=dt;if(st.nextFlick<=0){st.pulses=[{t:0,i:.5},{t:.13,i:.85},{t:.3,i:.45}];st.pt=0;st.nextFlick=9+Math.random()*16;if(AU.ctx&&AU.on&&S.on&&!document.hidden){const tf=setTimeout(()=>{thunderTimers.delete(tf);if(AU.ctx&&AU.on&&S.on&&!PR.on&&!document.hidden)auHit(70,2.2,.26,'lowpass')},600+Math.random()*1400);thunderTimers.add(tf)}}}else st.nextFlick=Math.max(st.nextFlick,8);
   let fl=0;if(st.pulses.length){st.pt+=dt;for(const p of st.pulses)if(st.pt>=p.t)fl=Math.max(fl,p.i*Math.exp(-(st.pt-p.t)*13));if(st.pt>1.2)st.pulses=[]}
   st.flash=fl;
   const lfStr=subOff||fl<=.002?'0':(fl*.42).toFixed(3);
   if(lfStr!==lastLfOp){lastLfOp=lfStr;LF.style.opacity=lfStr}
   for(let i=bolts.length-1;i>=0;i--){const b=bolts[i];b.t+=dt;const f=b.t<.12?1:b.t<.2?.15:b.t<.34?.85:Math.max(0,1-(b.t-.34)/.2);b.m.material.opacity=f;b.m.visible=!subOff;
-   if(b.t>.56){scene.remove(b.m);b.m.geometry.dispose();b.m.material.dispose();bolts.splice(i,1)}}
-  if(st.shake>0){st.shake=Math.max(0,st.shake-dt*.7);if(!subOff){const q=st.shake*.5;cam.position.x+=(Math.random()-.5)*q;cam.position.y+=(Math.random()-.5)*q;cam.position.z+=(Math.random()-.5)*q}}
+   if(b.t>.56){boltGroup.remove(b.m);b.m.geometry.dispose();b.m.material.dispose();bolts.splice(i,1)}}
+  if(st.shake>0){if(!S.on){st.shake=0}else{st.shake=Math.max(0,st.shake-dt*.7);if(!subOff){const q=st.shake*.5;cam.position.x+=(Math.random()-.5)*q;cam.position.y+=(Math.random()-.5)*q;cam.position.z+=(Math.random()-.5)*q}}}
   // atmósfera: luz, cielo, niebla, nubes
   const p=skyStep(dt),ov=Math.min(1,st.rain*.9+st.fog*.3),au=st.aut,sm=Math.max(.1,1-.8*ov-.5*st.sc);if(!subOff&&waterMat.userData.waterShader){const wu=waterMat.userData.waterShader.uniforms;wu.uWaterNight.value=p.night;wu.uWaterStorm.value=st.sc;wu.uWaterRain.value=st.rain;}
   if(subOff){st.wet=0}else{const wetT=st.rain>.18?Math.min(1,.25+st.rain*.85):0;st.wet+=(wetT-st.wet)*(1-Math.exp(-dt/(wetT>st.wet?8:28)));if(st.wet<.005&&wetT===0)st.wet=0}
@@ -185,6 +186,23 @@ const api={
   const rk=subRainOff?0:st.rain;rainL.visible=rk>.02;if(rainL.visible){rm.color.copy(c1).multiplyScalar(1.7).lerp(c3.setRGB(.7,.78,.88),.35);rm.opacity=.3+.2*rk;stepRain(dt,rk)}
   const lk=subOff?0:au*(1-st.rain*.7);leaves.visible=lk>.05;if(leaves.visible){leaves.material.opacity=Math.min(1,lk*1.4);stepLeaves(dt,lk)}
   // sonido de lluvia
-  if(AU.ctx&&AU.nb){if(!st.ra){const C=AU.ctx,s=C.createBufferSource(),hp=C.createBiquadFilter(),lpf=C.createBiquadFilter(),g=C.createGain();s.buffer=AU.nb;s.loop=true;hp.type='highpass';hp.frequency.value=900;lpf.type='lowpass';lpf.frequency.value=6500;g.gain.value=0;s.connect(hp);hp.connect(lpf);lpf.connect(g);g.connect(C.destination);s.start();st.ra=g}
+  if(AU.ctx&&AU.nb){if(!st.ra){const C=AU.ctx,s=C.createBufferSource(),hp=C.createBiquadFilter(),lpf=C.createBiquadFilter(),g=C.createGain();s.buffer=AU.nb;s.loop=true;hp.type='highpass';hp.frequency.value=900;lpf.type='lowpass';lpf.frequency.value=6500;g.gain.value=0;s.connect(hp);hp.connect(lpf);lpf.connect(g);g.connect(C.destination);s.start();st.ra=g;st._raSrc=s;st._raNodes=[hp,lpf,g]}
    st.ra.gain.setTargetAtTime(AU.on&&S.on&&!subRainOff?Math.min(.22,st.rain*.2)*(1-(typeof __boisAudioZoneMute==='function'?__boisAudioZoneMute():0))*(typeof __boisNatureDuck==='function'?__boisNatureDuck():1):0,AU.ctx.currentTime,.3)}}};
+if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function'){
+ window.__boisRegisterDisposable(()=>{
+  for(const tid of thunderTimers)clearTimeout(tid);
+  thunderTimers.clear();
+  for(let i=bolts.length-1;i>=0;i--){const b=bolts[i];boltGroup.remove(b.m);b.m.geometry?.dispose?.();b.m.material?.dispose?.()}
+  bolts.length=0;
+  scene.remove(boltGroup);scene.remove(dome);scene.remove(rainL);scene.remove(leaves);
+  for(const s of storm)scene.remove(s);
+  dome.geometry?.dispose?.();dome.material?.dispose?.();
+  stormTex?.dispose?.();stormMat?.dispose?.();
+  rg?.dispose?.();rm?.dispose?.();
+  lg?.dispose?.();leafT?.dispose?.();leaves.material?.dispose?.();
+  if(st._raSrc){try{st._raSrc.stop()}catch(_){}try{st._raSrc.disconnect()}catch(_){}st._raSrc=null}
+  if(st._raNodes){for(const n of st._raNodes){try{n.disconnect()}catch(_){}}st._raNodes=null}
+  st.ra=null;
+ });
+}
 return api})();

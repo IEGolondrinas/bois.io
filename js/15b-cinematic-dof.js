@@ -385,6 +385,16 @@
     const w = Math.max(64, Math.round(_sizeTmp.x * scale));
     const h = Math.max(64, Math.round(_sizeTmp.y * scale));
 
+    if (STATE.rt && (STATE.rtW !== w || STATE.rtH !== h)) {
+      try {
+        if (STATE.rt.depthTexture && STATE.rt.depthTexture.dispose) STATE.rt.depthTexture.dispose();
+        STATE.rt.dispose();
+      } catch (_) {}
+      STATE.rt = null;
+      STATE.rtW = 0;
+      STATE.rtH = 0;
+    }
+
     if (!STATE.rt) {
       const dt = new T.DepthTexture(w, h);
       dt.format = T.DepthFormat;
@@ -405,18 +415,14 @@
       STATE.rt.texture.generateMipmaps = false;
       STATE.rtW = w;
       STATE.rtH = h;
-    } else if (STATE.rtW !== w || STATE.rtH !== h) {
-      STATE.rt.setSize(w, h);
-      STATE.rtW = w;
-      STATE.rtH = h;
     }
 
+    const isLowCostNow = !!(typeof window !== 'undefined' && (window.__boisIsSoftwareGl || (typeof qi === 'number' && qi <= 1)));
     if (!STATE.quadScene) {
       STATE.quadScene = new T.Scene();
       STATE.quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       STATE.quadGeo = new T.PlaneBufferGeometry(2, 2);
-      const isLowCost = !!(typeof window !== 'undefined' && (window.__boisIsSoftwareGl || (typeof qi === 'number' && qi <= 1)));
-      STATE.quadMat = new T.ShaderMaterial(buildQuadShader(isLowCost));
+      STATE.quadMat = new T.ShaderMaterial(buildQuadShader(isLowCostNow));
       STATE.quadMesh = new T.Mesh(STATE.quadGeo, STATE.quadMat);
       STATE.quadMesh.frustumCulled = false;
       STATE.quadScene.add(STATE.quadMesh);
@@ -425,7 +431,7 @@
     STATE.quadMat.uniforms.tColor.value = STATE.rt.texture;
     STATE.quadMat.uniforms.tDepth.value = STATE.rt.depthTexture;
     STATE.quadMat.uniforms.uTexel.value.set(1 / Math.max(1, STATE.rtW), 1 / Math.max(1, STATE.rtH));
-    STATE.quadMat.uniforms.uMaxBlurPx.value = Math.max(5.5, Math.min(13.5, Math.round(STATE.rtH * 0.0125)));
+    STATE.quadMat.uniforms.uMaxBlurPx.value = Math.max(5.0, Math.min(isLowCostNow ? 8.5 : 13.5, Math.round(STATE.rtH * 0.0125)));
     return true;
   }
 

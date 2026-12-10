@@ -422,7 +422,9 @@ function buildCar() {
 
   // Parabrisas y medallón (se amplían al llover para mejor visibilidad en cabina)
   CAR.windshield = add(new THREE.BoxGeometry(1.24, 0.66, 0.016), glassMat, 0, 1.27, -0.33, 0.76, 0, 0);
+  CAR.windshield.userData.noMerge = true;
   CAR.windshieldTrim = add(new THREE.BoxGeometry(1.26, 0.032, 0.032), trim, 0, 1.055, -0.53, 0.76, 0, 0);
+  CAR.windshieldTrim.userData.noMerge = true;
   add(new THREE.BoxGeometry(1.14, 0.56, 0.016), glassMat, 0, 1.27, 0.87, -0.73, 0, 0);
   add(new THREE.BoxGeometry(1.16, 0.032, 0.032), trim, 0, 1.065, 1.05, -0.73, 0, 0);
 
@@ -495,6 +497,9 @@ function buildCar() {
     const spot = new THREE.SpotLight(0xfff0cf, 0, 28, Math.PI / 7, 0.42, 1.25);
     spot.position.set(sx * 0.54, 0.72, -2.16);
     spot.target.position.set(sx * 0.54, 0.35, -16);
+    spot.target.name = sx < 0 ? 'carHeadTargetL' : 'carHeadTargetR';
+    spot.target.userData.noMerge = true;
+    spot.target.userData.dyn = true;
     body.add(spot);
     body.add(spot.target);
     CAR.lights.push(spot);
@@ -676,6 +681,9 @@ function buildCar() {
 
   // Punto exacto de los ojos del conductor (por encima del volante, vista directa al cuadro)
   const eyeAnchor = new THREE.Object3D();
+  eyeAnchor.name = 'carEyeAnchor';
+  eyeAnchor.userData.noMerge = true;
+  eyeAnchor.userData.dyn = true;
   eyeAnchor.position.set(-0.30, 1.255, 0.105);
   body.add(eyeAnchor);
   CAR.eyeAnchor = eyeAnchor;
@@ -1068,9 +1076,11 @@ window.__boisSummonCarNearPlayer = function () {
       const yaw = Math.atan2(-(S.x - cx), -(S.z - cz)) + Math.PI * 0.5;
       if (carEvaluateSpot(cx, cz, yaw, gy).hits === 0) {
         CAR.x = cx; CAR.z = cz; CAR.y = gy; CAR.ySm = gy; CAR.yaw = yaw;
-        CAR.speed = 0; carResetDyn();
+        CAR.speed = 0; CAR.pitch = 0; CAR.roll = 0; carResetDyn();
+        if (CAR.body) { CAR.body.rotation.x = 0; CAR.body.rotation.z = 0; CAR.body.position.y = 0; }
         CAR.g.position.set(CAR.x, CAR.y, CAR.z);
         CAR.g.rotation.y = CAR.yaw;
+        CAR.g.updateMatrixWorld(true);
         saveCarState(true);
         if (typeof showMsg === 'function') showMsg('🚗 Tu auto apareció estacionado cerca de ti');
         return true;
@@ -1080,9 +1090,11 @@ window.__boisSummonCarNearPlayer = function () {
   const dirSpot = carFindNearestValidSpot(S.x + f.x * 7, S.z + f.z * 7, S.yaw, S.y, 12);
   if (dirSpot) {
     CAR.x = dirSpot.x; CAR.z = dirSpot.z; CAR.y = dirSpot.y; CAR.ySm = dirSpot.y; CAR.yaw = S.yaw;
-    CAR.speed = 0; carResetDyn();
+    CAR.speed = 0; CAR.pitch = 0; CAR.roll = 0; carResetDyn();
+    if (CAR.body) { CAR.body.rotation.x = 0; CAR.body.rotation.z = 0; CAR.body.position.y = 0; }
     CAR.g.position.set(CAR.x, CAR.y, CAR.z);
     CAR.g.rotation.y = CAR.yaw;
+    CAR.g.updateMatrixWorld(true);
     saveCarState(true);
     if (typeof showMsg === 'function') showMsg('🚗 Tu auto apareció estacionado cerca de ti');
     return true;

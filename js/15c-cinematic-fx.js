@@ -302,6 +302,8 @@
     const w = Math.max(64, Math.round(MB.sizeTmp.x));
     const h = Math.max(64, Math.round(MB.sizeTmp.y));
 
+    if (MB.rt && (MB.rtW !== w || MB.rtH !== h)) releaseRenderTarget();
+
     if (!MB.rt) {
       let dt = null;
       if (MB.hasDepth) {
@@ -323,10 +325,6 @@
       MB.rt = new T.WebGLRenderTarget(w, h, rtOpts);
       MB.rt.texture.encoding = renderer.outputEncoding || T.sRGBEncoding;
       MB.rt.texture.generateMipmaps = false;
-      MB.rtW = w;
-      MB.rtH = h;
-    } else if (MB.rtW !== w || MB.rtH !== h) {
-      MB.rt.setSize(w, h);
       MB.rtW = w;
       MB.rtH = h;
     }
@@ -407,10 +405,16 @@
 
     const ctx = gatherRuntimeContext();
     if (!shouldUseMotionBlurPass(ctx)) {
-      MB.smoothMotion = 0;
-      MB.lastRenderInfo = null;
-      syncHistory(camera);
-      if (ctx.setting <= 0.005 || ctx.qi <= 0 || ctx.dprReduced) releaseRenderTarget();
+      if (!ctx.enabled || ctx.setting <= 0.005 || ctx.qi <= 0 || ctx.dprReduced || ctx.softwareGl) {
+        if (MB.hasHistory) resetMotionHistory();
+        else { MB.smoothMotion = 0; MB.lastRenderInfo = null; }
+        if (ctx.setting <= 0.005 || ctx.qi <= 0 || ctx.dprReduced) releaseRenderTarget();
+        else releaseRenderTarget();
+      } else {
+        MB.smoothMotion = 0;
+        MB.lastRenderInfo = null;
+        syncHistory(camera);
+      }
       return false;
     }
 

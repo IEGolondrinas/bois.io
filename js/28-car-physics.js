@@ -581,7 +581,7 @@ function carSoundOff() {
   }
 }
 
-let __carHudKey = '', __carLightT = 0;
+let __carHudKey = '', __carLightT = 0, __carHudEls = null, __carHudBox = null, __carPromptBox = null;
 function carUiFrame(dt) {
   __carLightT -= dt;
   if (__carLightT <= 0) { __carLightT = 1; updateCarLights(); }
@@ -596,12 +596,17 @@ function carUiFrame(dt) {
   const k = kmh + '|' + rn + '|' + trackLabel + '|' + gear + '|' + rp + '|' + (CAR.hb ? 1 : 0) + '|' + vm;
   if (k === __carHudKey) return;
   __carHudKey = k;
-  const a = document.getElementById('carSpeed');
-  const b = document.getElementById('carRadioName');
-  const bh = document.getElementById('carRadioHint');
-  const c = document.getElementById('carGear');
-  const d = document.getElementById('carRpm');
-  const e = document.getElementById('carViewMode');
+  if (!__carHudEls) {
+    __carHudEls = {
+      a: document.getElementById('carSpeed'),
+      b: document.getElementById('carRadioName'),
+      bh: document.getElementById('carRadioHint'),
+      c: document.getElementById('carGear'),
+      d: document.getElementById('carRpm'),
+      e: document.getElementById('carViewMode')
+    };
+  }
+  const { a, b, bh, c, d, e } = __carHudEls;
   if (a) a.textContent = kmh;
   if (b) b.textContent = rn;
   if (bh) bh.textContent = trackLabel ? (' · ' + trackLabel + ' · R cambia · C vista') : ' · R cambia · C vista';
@@ -611,9 +616,9 @@ function carUiFrame(dt) {
 }
 
 function carHudOff() {
-  const hud = document.getElementById('carHud');
+  const hud = __carHudBox || (__carHudBox = document.getElementById('carHud'));
   if (hud) hud.classList.remove('on');
-  const p = document.getElementById('carPrompt');
+  const p = __carPromptBox || (__carPromptBox = document.getElementById('carPrompt'));
   if (p) p.classList.remove('on');
 }
 

@@ -47,7 +47,7 @@ window.camFlash=()=>{dfl.style.transition='none';dfl.style.opacity=.75;requestAn
 {const tb=document.getElementById('tb');if(tb){
   const doReset=()=>{
     window.__boisResetting=true;/* v181: los volcados al cerrar/ocultar no deben reescribir lo que se acaba de borrar */
-    try{['bois_pos','bois_car_pos','bois_explored','bois_user_photos','bois_dev_points'].forEach(k=>localStorage.removeItem(k))}catch(e){typeof __bw==='function'&&__bw('08-fauna-journal#1',e)}
+    try{['bois_pos','bois_car_pos','bois_explored','bois_user_photos','bois_dev_points','bois_lore_notes'].forEach(k=>localStorage.removeItem(k))}catch(e){typeof __bw==='function'&&__bw('08-fauna-journal#1',e)}
     location.reload();
   };
   let resetModal=null;
@@ -56,7 +56,7 @@ window.camFlash=()=>{dfl.style.transition='none';dfl.style.opacity=.75;requestAn
     const md=document.createElement('div');md.id='boisResetModal';md.setAttribute?.('aria-hidden','false');
     md.style.cssText='position:fixed;inset:0;z-index:99992;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,10,.92);font-family:Georgia,serif;color:#eee9dd';
     md.innerHTML='<div style="width:min(420px,94vw);background:rgba(17,23,26,.97);border:1px solid rgba(220,215,195,.24);padding:22px;box-shadow:0 18px 60px #000a"><h3 style="margin:0 0 8px;font:400 20px Georgia,serif">¿Reiniciar el progreso?</h3><p style="margin:0 0 18px;font:13px/1.55 system-ui,sans-serif;color:#c1c0b7">Se borrarán tus fotografías personales, el mapa explorado y la última posición guardada. Tus ajustes de calidad y sonido se conservarán.</p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" data-r="no" style="padding:7px 14px;background:transparent;color:#c9c2b1;border:1px solid #ffffff35;font:12px system-ui;cursor:pointer">Cancelar</button><button type="button" data-r="yes" style="padding:7px 14px;background:rgba(165,62,48,.35);color:#f3e5dc;border:1px solid rgba(220,120,100,.55);font:12px system-ui;cursor:pointer">Sí, reiniciar</button></div></div>';
-    const closeMd=()=>{md.style.display='none';md.setAttribute?.('aria-hidden','true');try{window.__boisGuideOverlayOpen=!!(typeof BOIS_GUIDE!=='undefined'&&(BOIS_GUIDE.journal||BOIS_GUIDE.map))}catch(e){window.__boisGuideOverlayOpen=false}if(!window.__boisGuideOverlayOpen)window.__boisRequestFrame?.();if(S.on&&!touch&&!window.__boisGuideOverlayOpen)document.getElementById('c')?.requestPointerLock?.()};
+    const closeMd=()=>{md.style.display='none';md.setAttribute?.('aria-hidden','true');try{window.__boisGuideOverlayOpen=!!(typeof BOIS_GUIDE!=='undefined'&&(BOIS_GUIDE.journal||BOIS_GUIDE.map))}catch(e){window.__boisGuideOverlayOpen=false}if(!window.__boisGuideOverlayOpen&&typeof window.__boisIsOverlayOpen==='function')window.__boisGuideOverlayOpen=!!window.__boisIsOverlayOpen();if(!window.__boisGuideOverlayOpen)window.__boisRequestFrame?.();if(S.on&&!touch&&!window.__boisGuideOverlayOpen)document.getElementById('c')?.requestPointerLock?.()};
     md.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-r]');if(e.target===md||(r&&r.dataset.r==='no'))closeMd();else if(r&&r.dataset.r==='yes')doReset()});
     const onEscMd=e=>{if(e.code==='Escape'&&resetModal&&resetModal.style.display!=='none'){e.preventDefault();closeMd()}};
     document.addEventListener('keydown',onEscMd);

@@ -8,7 +8,7 @@ function perfStep(dt){
   PERF.frame++;PERF.forest+=dt;PERF.life+=dt;PERF.sound+=dt;PERF.water+=dt;PERF.sky+=dt;PERF.sun+=dt;PERF.shadow+=dt;PERF.cull+=dt;PERF.carNearby+=dt;PERF.aux400+=dt;PERF.win++;
   return PERF;
 }
-let __boisCrouchT=0;
+let __boisCrouchT=0,__bcrBtn=undefined,__lastBcrHeld=null,__lastCullX=1e9,__lastCullY=1e9,__lastCullZ=1e9,__lastCullYaw=1e9,__lastCullPitch=1e9;
 const __boisFrameScheduler=window.BOIS_FRAME_SCHEDULER.create({
   getContext:()=>typeof R!=='undefined'&&R&&typeof R.getContext==='function'?R.getContext():null,
   isStopped:()=>!!window.__boisStopFrameLoop,
@@ -33,11 +33,13 @@ function frame(){
   window.BOIS_FX?.stepGrain?.(dt,!!S.on,false,false);
   if(document.hidden){typeof carSoundMute==='function'&&carSoundMute();for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0;window.BOIS_FX?.resetMotionHistory?.();__scheduleFrame(false,true);return}
   __boisFrameLifecycle.sync();
-  if(window.__boisGuideOverlayOpen){typeof carSoundMute==='function'&&carSoundMute();window.__boisUpdateMinimap?.(performance.now());let drew=false;if(!PERF.worldPaused){drawWorld();PERF.worldPaused=true;drew=true}__scheduleFrame(drew,true);return}
+  if(window.__boisGuideOverlayOpen){typeof carSoundMute==='function'&&carSoundMute();window.__boisLoreTick?.();window.__boisStepTowerLift?.(0);window.__boisUpdateMinimap?.(performance.now());let drew=false;if(!PERF.worldPaused){drawWorld();PERF.worldPaused=true;drew=true}__scheduleFrame(drew,true);return}
   PERF.worldPaused=false;
   // Si el jugador está en el menú/pausa, no gastar recursos del bucle.
   if(!S.on){
     typeof carSoundMute==='function'&&carSoundMute();
+    window.__boisLoreTick?.();
+    window.__boisStepTowerLift?.(0);
     window.BOIS_FX?.resetMotionHistory?.();
     window.__boisUpdateMinimap?.(performance.now());
     let drew=false;
@@ -62,7 +64,7 @@ function frame(){
 
   // ---------- Controles del jugador y vehículo (solo activos fuera de cinemáticas) ----------
   if(S.on&&!AP.lock&&!PR.on&&CAR.on){S.ladder=null;S.crouch=false;carStep(dt);}
-  if(S.on&&!CAR.on&&PERF.carNearby>=.10){PERF.carNearby=0;checkCarNearby();}
+  if(S.on&&PERF.carNearby>=.10){PERF.carNearby=0;if(!CAR.on)checkCarNearby();window.__boisLoreTick?.();}
   if(S.on)carUiFrame(dt);
   if(typeof window!=='undefined'&&!window.__boisLadderApiReady){
     window.__boisLadderApiReady=true;
@@ -197,6 +199,9 @@ function frame(){
       S.ladder=null;S.sw=false;S.crouch=false;S.x+=vx;S.z+=vz;S.y+=((keys.Space?1:0)-(keys.KeyC?1:0))*sp*.6*dt;
       if(touch&&fx>0)S.y+=Math.sin(S.pitch)*sp*dt*fx;
       S.y=Math.max(S.y,hAt(S.x,S.z)+.5);
+    }else if(window.__boisStepTowerLift&&window.__boisStepTowerLift(dt)){
+      S.crouch=false;
+      // Ascensor armónico de las torres gemelas: desplazamiento vertical guiado.
     }else if(window.__boisStepLadder&&window.__boisStepLadder(dt,fx,sx,sn,cs)){
       S.crouch=false;
       // Escalando escalera: gravedad y colisión horizontal normal pausadas hasta soltar o llegar arriba/abajo.
@@ -252,7 +257,7 @@ function frame(){
   if(S.on){
     const crouchGoal=S.crouch&&!S.fly&&!S.sw&&!S.ladder&&!CAR.on&&!window.__boisSitting&&!inSubZone?1:0;
     __boisCrouchT+=(crouchGoal-__boisCrouchT)*Math.min(1,dt*12);
-    if(touch){const bcr=$('bcr');if(bcr)bcr.classList.toggle('held',!!crouchGoal)}
+    if(touch){const held=!!crouchGoal;if(__bcrBtn===undefined)__bcrBtn=$('bcr');if(__bcrBtn&&held!==__lastBcrHeld){__lastBcrHeld=held;__bcrBtn.classList.toggle('held',held)}}
     const eyeBase=window.__boisSitting?1.02:(1.7-.68*__boisCrouchT);
     const eye=S.y+eyeBase+Math.sin(bobT)*bobA*(S.sw||window.__boisSitting||!BOIS_OPT.bob?0:(1-.45*__boisCrouchT))+(S.sw?Math.sin(tt*1.6)*.04:0);
     if(CAR.on){
@@ -317,8 +322,10 @@ function frame(){
   if(!inSubZone){
     if(window.__boisTreeWind)window.__boisTreeWind.t.value=tt;
     try{grass(dt,tt)}catch(e){if(!window.__grWarned){window.__grWarned=1;console.warn('grass:',e)}}
-    if(PERF.cull>=.050){
-      PERF.cull=0;
+    const cx=+(cam.position?.x||0),cy=+(cam.position?.y||0),cz=+(cam.position?.z||0),cyaw=+(cam.rotation?.y||0),cpitch=+(cam.rotation?.x||0);
+    const camCullMoved=Math.abs(cx-__lastCullX)+Math.abs(cy-__lastCullY)+Math.abs(cz-__lastCullZ)>0.35||Math.abs(cyaw-__lastCullYaw)+Math.abs(cpitch-__lastCullPitch)>0.025;
+    if(PERF.cull>=.050||camCullMoved){
+      PERF.cull=0;__lastCullX=cx;__lastCullY=cy;__lastCullZ=cz;__lastCullYaw=cyaw;__lastCullPitch=cpitch;
       const perfReduced=dpr<dprMax;
       const tdExtra=perfReduced?-45:15;
       const tdLim=Math.max(165,QS[qi].td+tdExtra)**2;

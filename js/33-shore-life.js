@@ -72,10 +72,13 @@
    else if(r<.80)flowers.push({x,y,z,ry:Math.random()*Math.PI*2,sx:.75+Math.random()*.5,sy:.75+Math.random()*.5,sz:.75+Math.random()*.5,tint:.86+Math.random()*.2});
    else{const pb=Math.random()<.65;rocks.push({x,y:y-.08,z,rx:Math.random()*.4,ry:Math.random()*Math.PI,rz:Math.random()*.3,sx:pb?.05+Math.random()*.1:.22+Math.random()*.38,sy:pb?.03+Math.random()*.06:.12+Math.random()*.23,sz:pb?.05+Math.random()*.1:.2+Math.random()*.35,tint:.72+Math.random()*.35})}
   }
-  makeInstances(grassGeo,plantMat,grass);
-  makeInstances(reedGeo,plantMat,reeds);
-  makeInstances(flowerGeo,flowerMat,flowers);
-  const rockMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x77766d).convertSRGBToLinear(),roughness:1});makeInstances(rockGeo,rockMat,rocks);
+  const shoreMeshes=[
+   makeInstances(grassGeo,plantMat,grass),
+   makeInstances(reedGeo,plantMat,reeds),
+   makeInstances(flowerGeo,flowerMat,flowers)
+  ].filter(Boolean);
+  const rockMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x77766d).convertSRGBToLinear(),roughness:1});
+  const rockIM=makeInstances(rockGeo,rockMat,rocks);if(rockIM)shoreMeshes.push(rockIM);
   // Hojas flotantes pequeñas: solo aparecen dentro del contorno real del lago.
   const padGeo=new THREE.CircleGeometry(.58,16,.28,Math.PI*1.78);
   const padMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x477b43).convertSRGBToLinear(),roughness:.88,side:THREE.DoubleSide});
@@ -91,8 +94,15 @@
   pads.instanceMatrix.needsUpdate=true;
   if(typeof window.__boisComputeInstBounds==='function')window.__boisComputeInstBounds(pads);
   else{if(typeof pads.computeBoundingSphere==='function')pads.computeBoundingSphere();pads.frustumCulled=true;}
-  scene.add(pads);
+  scene.add(pads);shoreMeshes.push(pads);
   window.__boisShoreMats={plant:plantMat,pad:padMat};
   window.__boisShoreDecor={grass:grass.length,reeds:reeds.length,flowers:flowers.length,rocks:rocks.length};
+  if(typeof window.__boisRegisterDisposable==='function'){
+   window.__boisRegisterDisposable(()=>{
+    for(const im of shoreMeshes)scene.remove(im);
+    grassGeo.dispose?.();reedGeo.dispose?.();flowerGeo.dispose?.();rockGeo.dispose?.();padGeo.dispose?.();
+    plantMat.dispose?.();flowerMat.dispose?.();rockMat.dispose?.();padMat.dispose?.();
+   });
+  }
  }catch(e){console.warn('v115: decoración de la ribera no disponible',e)}
 }

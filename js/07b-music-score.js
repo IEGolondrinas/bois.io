@@ -322,6 +322,11 @@
       : !!(carObj && carObj.on && carObj.radio > 0);
     const paused = !!(typeof window !== 'undefined' && window.__boisGuideOverlayOpen);
 
+    const todVal = typeof tod === 'number' ? tod : -1;
+    const rawSunset = Number.isFinite(pc.sunset)
+      ? pc.sunset
+      : ((pc.dusk || 0) * (todVal === 1 ? 1 : (todVal === 3 ? 0 : ((pc.night || 0) < 0.2 ? 0.85 : 0))));
+
     return {
       filmOn: false,
       menuOpen,
@@ -332,7 +337,7 @@
       rainbowActive: !!(typeof window !== 'undefined' && window.__boisRainbowOn),
       rain: wx.rain || 0,
       night: pc.night || 0,
-      sunset: pc.sunset || 0,
+      sunset: rawSunset,
       silenced: M.manualSilenced,
       paused,
       carRadioPlaying: !!(carObj && carObj.on && carObj.radio > 0) || carRadioAudible,

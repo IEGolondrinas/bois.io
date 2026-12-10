@@ -50,7 +50,9 @@ if(e.code==='KeyE'&&!e.repeat&&typeof CAR!=='undefined'&&CAR.on&&!window.__boisG
 }
 if(e.code==='KeyE'&&!e.repeat&&S.on&&!window.__boisGuideOverlayOpen){
   if(interactCar())return;
+  if(!S.fly&&!S.sw&&!window.__boisSitting&&!(typeof PR!=='undefined'&&PR.on)&&typeof window.__boisTowerLiftInteract==='function'&&window.__boisTowerLiftInteract()){e.preventDefault();return;}
   if(!S.fly&&!S.sw&&!window.__boisSitting&&!(typeof PR!=='undefined'&&PR.on)&&typeof window.__boisLadderInteract==='function'&&window.__boisLadderInteract())return;
+  if(typeof window.__boisLoreInteract==='function'&&window.__boisLoreInteract()){e.preventDefault();return;}
 }
 if(e.code==='KeyV'&&!e.repeat&&S.on&&!window.__boisGuideOverlayOpen){window.__boisCamFinderClose?.();openCameraGallery();return;}
 if(!S.on)return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=1;
@@ -67,7 +69,7 @@ if(!S.on)return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=1;
    else if(e.code==='Minus'||e.code==='NumpadSubtract'){e.preventDefault();window.__boisCamFinderZoom?.(-1)}
   }
   if(e.code==='KeyC'&&S.on&&typeof CAR!=='undefined'&&CAR.on){e.preventDefault();typeof toggleCarCamMode==='function'&&toggleCarCamMode();return;}
-  if(e.code==='KeyC'&&S.on&&!(typeof CAR!=='undefined'&&CAR.on)&&!S.fly&&!S.sw&&!S.ladder&&!window.__boisSitting&&!(typeof PR!=='undefined'&&PR.on)&&!window.__boisGuideOverlayOpen){
+  if(e.code==='KeyC'&&S.on&&!(typeof CAR!=='undefined'&&CAR.on)&&!S.fly&&!S.sw&&!S.ladder&&!window.__boisTowerLiftActive?.()&&!window.__boisSitting&&!(typeof PR!=='undefined'&&PR.on)&&!window.__boisGuideOverlayOpen){
    e.preventDefault();
    if(S.crouch){
     if(typeof blocked==='function'&&blocked(S.x,S.y,S.z,false)){showMsg('No hay altura suficiente para levantarte');return;}

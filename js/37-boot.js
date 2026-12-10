@@ -14,7 +14,6 @@ if(window.__boisBootFailed){
     go.disabled=false;
     go.textContent='Explorar la isla';
    }
-   if($('ld'))$('ld').style.display='none';
    setTimeout(async()=>{
     try{
      if(typeof PR!=='undefined'&&PR&&PR.preload)await PR.preload({priority:false});

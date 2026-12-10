@@ -69,10 +69,14 @@ function __boisIsPaved(x,y,z){
  if(x>=34.5&&x<=69.7&&z>=-18.5&&z<=33.0&&y>=3.9&&y<=20.5)return true; // parqueadero
  return false;
 }
+function __boisIsSkywalkGlass(x,y,z){
+ return x>=-26.6&&x<=-8.4&&z>=-20.2&&z<=-13.0&&y>=62.5&&y<=66.5;
+}
 function boisStepSurfaceKind(x,y,z){
  if(typeof hAt!=='function')return'grass';
  const h=hAt(x,z);
  if(y<WL+.14&&h<WL+.14)return'water';
+ if(__boisIsSkywalkGlass(x,y,z))return'glass';
  if(__boisIsPaved(x,y,z))return'asphalt';
  if(y-h>.25)return'wood';
  const slope=Math.hypot(hAt(x+1.5,z)-hAt(x-1.5,z),hAt(x,z+1.5)-hAt(x,z-1.5))/3;
@@ -85,6 +89,7 @@ function stepSurface(){
  const kind=boisStepSurfaceKind(S.x,S.y,S.z),rv=.88+Math.random()*.24;
  const wet=(typeof WX!=='undefined'&&WX.st&&WX.st.wet)||0;
  if(kind==='water'){auHit(1450*rv,.18,.12,'bandpass');setTimeout(()=>auHit(2400*rv,.11,.06,'highpass'),32);return}
+ if(kind==='glass'){auHit(2650*rv,.05,.065,'bandpass');setTimeout(()=>auHit(1320*rv,.07,.035,'bandpass'),16);return}
  if(kind==='asphalt'){auHit(1150*rv,.045,.08,'highpass');setTimeout(()=>auHit(520*rv,.04,.05,'lowpass'),18)}
  else if(kind==='wood'){auHit(340*rv,.08,.085,'bandpass');setTimeout(()=>auHit(540*rv,.05,.04,'lowpass'),22)}
  else if(kind==='rock'){auHit(2250*rv,.055,.085,'bandpass')}

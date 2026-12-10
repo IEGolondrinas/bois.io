@@ -28,7 +28,7 @@ for(let k=0;k<3000&&arSpots.length<7;k++){const x=-15+(hash(k,11.3)*2-1)*280,z=-
  }
 }
 const arBulbMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x6e7a86).convertSRGBToLinear(),roughness:.28,metalness:.1,emissive:new THREE.Color(0xffb24d).convertSRGBToLinear(),emissiveIntensity:.04});
-const arLights=[];
+const arLights=[],arMeshes=[];
 for(let i=0;i<(touch?2:3);i++){const pl=new THREE.PointLight(0xffb454,0,26,1.4);pl.castShadow=false;pl.userData.dyn=true;scene.add(pl);arLights.push(pl)}
 {const wd=[.45,.3,.18],dk=[.12,.12,.14],N=arSpots.length,NL=arLamps.length,M4=new THREE.Matrix4(),Q4=new THREE.Quaternion(),E4=new THREE.Euler(),P4=new THREE.Vector3(),S4=new THREE.Vector3(1,1,1),
  mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,flatShading:true}),
@@ -38,8 +38,8 @@ for(let i=0;i<(touch?2:3);i++){const pl=new THREE.PointLight(0xffb454,0,26,1.4);
  arSpots.forEach((s,i)=>{E4.set(0,s.a,0);Q4.setFromEuler(E4);M4.compose(P4.set(s.x,s.h,s.z),Q4,S4);bI.setMatrixAt(i,M4)});
  arLamps.forEach((l,i)=>{E4.set(0,l.a,0);Q4.setFromEuler(E4);M4.compose(P4.set(l.x,l.y,l.z),Q4,S4);lI.setMatrixAt(i,M4);M4.compose(P4.set(l.x,l.y+2.62,l.z),Q4,S4);uI.setMatrixAt(i,M4);gp[i*3]=l.x;gp[i*3+1]=l.y+2.62;gp[i*3+2]=l.z});
  bI.count=N;lI.count=NL;uI.count=NL;
- for(const m of[bI,lI,uI]){if(window.__boisComputeInstBounds)window.__boisComputeInstBounds(m);else m.frustumCulled=false;scene.add(m)}bI.castShadow=lI.castShadow=!touch;
- var arGP=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(gp,3)),new THREE.PointsMaterial({map:arGlow,size:8.5,sizeAttenuation:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffca7a,fog:false,opacity:0}));arGP.frustumCulled=false;scene.add(arGP);
+ for(const m of[bI,lI,uI]){if(window.__boisComputeInstBounds)window.__boisComputeInstBounds(m);else m.frustumCulled=false;scene.add(m);arMeshes.push(m)}bI.castShadow=lI.castShadow=!touch;
+ var arGP=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(gp,3)),new THREE.PointsMaterial({map:arGlow,size:8.5,sizeAttenuation:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffca7a,fog:false,opacity:0}));arGP.frustumCulled=false;scene.add(arGP);arMeshes.push(arGP);
  // Despeja árboles de procedimiento que invadan las bancas del Parque de los Cisnes (especialmente la banca principal).
  if(N&&typeof treeChunks!=='undefined'&&Array.isArray(treeChunks)){
   const _tm=new THREE.Matrix4(),_tp=new THREE.Vector3(),_tc=new THREE.Color();
@@ -68,7 +68,7 @@ for(let i=0;i<(touch?2:3);i++){const pl=new THREE.PointLight(0xffb454,0,26,1.4);
   // El tablero trasero opaco evita leer el texto invertido desde la banca o el lago.
   pl.rotation.y=s.a+Math.PI;pl.position.set(px-Math.sin(s.a)*.18,ph+1.7,pz-Math.cos(s.a)*.18);
   bk.rotation.y=s.a+Math.PI;bk.position.set(px-Math.sin(s.a)*.13,ph+1.7,pz-Math.cos(s.a)*.13);
-  po.position.set(px,ph+1.15,pz);po.castShadow=bk.castShadow=pl.castShadow=!touch;scene.add(bk,pl,po)}}
+  po.position.set(px,ph+1.15,pz);po.castShadow=bk.castShadow=pl.castShadow=!touch;scene.add(bk,pl,po);arMeshes.push(bk,pl,po)}}
 // arcoíris
 const arRing=new THREE.RingGeometry(1700,1770,96,7,0,Math.PI),arRc=[[.55,.2,.8],[.3,.3,.9],[.2,.6,.95],[.3,.85,.4],[.95,.9,.25],[1,.55,.2],[.95,.25,.2],[.95,.25,.2]];
 {const n=arRing.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++)col.set(arRc[Math.min(7,(i/97)|0)],i*3);arRing.setAttribute('color',new THREE.BufferAttribute(col,3))}
@@ -631,6 +631,13 @@ function musTick(){const C=AU.ctx;if(!C)return;const air=typeof __boisAirFactor=
       };
       disposeTree(swanGroup);
       disposeTree(parkDecor);
+      for (const m of arMeshes) disposeTree(m);
+      disposeTree(arRB);
+      for (const l of arLights) if (l && l.parent) l.parent.remove(l);
+      arLights.length = 0;
+      arMeshes.length = 0;
+      arGlow?.dispose?.();
+      arBulbMat?.dispose?.();
       grad.dispose();
       window.__boisParkSwans = null;
       window.__boisParkDecor = null;

@@ -3,7 +3,7 @@
 // ---------- vegetación
 function merge(parts){const gs=parts.map(p=>p.g.index?p.g.toNonIndexed():p.g);let np=0;for(const g of gs)np+=g.attributes.position.count;
  const P_=new Float32Array(np*3),N_=new Float32Array(np*3),C_=new Float32Array(np*3);let o=0;
- gs.forEach((g,k)=>{const cnt=g.attributes.position.count,c=parts[k].c;P_.set(g.attributes.position.array,o*3);N_.set(g.attributes.normal.array,o*3);for(let i=0;i<cnt;i++){C_[(o+i)*3]=c.r;C_[(o+i)*3+1]=c.g;C_[(o+i)*3+2]=c.b}o+=cnt});
+ gs.forEach((g,k)=>{const cnt=g.attributes.position.count,c=parts[k].c;P_.set(g.attributes.position.array,o*3);N_.set(g.attributes.normal.array,o*3);for(let i=0;i<cnt;i++){C_[(o+i)*3]=c.r;C_[(o+i)*3+1]=c.g;C_[(o+i)*3+2]=c.b}o+=cnt;if(g!==parts[k].g)g.dispose?.();if(!parts[k].g.userData?.shared)parts[k].g.dispose?.()});
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P_,3));G.setAttribute('normal',new THREE.BufferAttribute(N_,3));G.setAttribute('color',new THREE.BufferAttribute(C_,3));return G}
 
 {const _up=new THREE.Vector3(0,1,0),_dir=new THREE.Vector3(),_q=new THREE.Quaternion(),_m=new THREE.Matrix4();

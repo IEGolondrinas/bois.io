@@ -24,7 +24,32 @@ function dsq(px,py,pz,o){const ax=TA[o],ay=TA[o+1],az=TA[o+2],bx=TA[o+3],by=TA[o
  if(vb<=0&&d2>=0&&d6<=0){u=0;v=d2/(d2-d6)}else{const va=d3*d6-d5*d4;
  if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){const w=(d4-d3)/((d4-d3)+(d5-d6));u=1-w;v=w}else{const den=1/(va+vb+vc);u=vb*den;v=vc*den}}}}}}
  const qx=ax+abx*u+acx*v-px,qy=ay+aby*u+acy*v-py,qz=az+abz*u+acz*v-pz;return qx*qx+qy*qy+qz*qz}
-function ground(x,z,fy){let best=hAt(x,z);const L=cells.get(Math.floor(x/CS)*4096+Math.floor(z/CS));if(!L)return best;
+const WALK_BOXES=[],BLOCK_BOXES=[];
+function addWalkBox(x0,x1,yMin,yTop,z0,z1,tag){
+ if(!Number.isFinite(x0)||!Number.isFinite(x1)||!Number.isFinite(yMin)||!Number.isFinite(yTop)||!Number.isFinite(z0)||!Number.isFinite(z1))return;
+ const entry={x0:Math.min(x0,x1),x1:Math.max(x0,x1),yMin:Math.min(yMin,yTop),yTop:Math.max(yMin,yTop),z0:Math.min(z0,z1),z1:Math.max(z0,z1),tag:tag||null};
+ if(tag){
+  const prev=WALK_BOXES.findIndex(e=>e.tag===tag);
+  if(prev>=0){WALK_BOXES[prev]=entry;return}
+ }
+ WALK_BOXES.push(entry);
+}
+function addBlockBox(x0,x1,y0,y1,z0,z1,tag){
+ if(!Number.isFinite(x0)||!Number.isFinite(x1)||!Number.isFinite(y0)||!Number.isFinite(y1)||!Number.isFinite(z0)||!Number.isFinite(z1))return;
+ const entry={x0:Math.min(x0,x1),x1:Math.max(x0,x1),y0:Math.min(y0,y1),y1:Math.max(y0,y1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),tag:tag||null};
+ if(tag){
+  const prev=BLOCK_BOXES.findIndex(e=>e.tag===tag);
+  if(prev>=0){BLOCK_BOXES[prev]=entry;return}
+ }
+ BLOCK_BOXES.push(entry);
+}
+if(typeof window!=='undefined'){
+ window.__boisAddWalkBox=addWalkBox;
+ window.__boisAddBlockBox=addBlockBox;
+}
+function ground(x,z,fy){let best=hAt(x,z);
+ for(let i=0;i<WALK_BOXES.length;i++){const w=WALK_BOXES[i];if(x>=w.x0&&x<=w.x1&&z>=w.z0&&z<=w.z1&&w.yTop<=fy+.7&&w.yTop>best&&fy>=w.yMin-.35)best=w.yTop}
+ const L=cells.get(Math.floor(x/CS)*4096+Math.floor(z/CS));if(!L)return best;
  for(const t of L){const ny=NA[t*3+1];if(Math.abs(ny)<.4)continue;const o=t*9;
   const ax=TA[o],az=TA[o+2],bx=TA[o+3],bz=TA[o+5],cx=TA[o+6],cz=TA[o+8];
   const d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-9)continue;
@@ -107,12 +132,14 @@ function colTrunkSlide(x,y,z,dx,dz,crouch){
 }
 function minColD2(x,y,z,crouch){for(const b of AB)if(x>b[0]-.4&&x<b[1]+.4&&z>b[2]-.4&&z<b[3]+.4&&y<b[4]-.3)return 0;if(Math.abs(x)>496||Math.abs(z)>496)return 0;
  const bh=crouch?BH_CROUCH:BH,pLo=y+bh[0],pHi=y+bh[bh.length-1];let m=1;
+ for(let i=0;i<BLOCK_BOXES.length;i++){const b=BLOCK_BOXES[i];if(pHi<b.y0||pLo>b.y1)continue;const dx=x<b.x0?b.x0-x:(x>b.x1?x-b.x1:0),dz=z<b.z0?b.z0-z:(z>b.z1?z-b.z1:0),d2=dx*dx+dz*dz;if(d2<m)m=d2}
  const TL=tCells.get(Math.floor(x/CS)*4096+Math.floor(z/CS));
  if(TL)for(let i=0;i<TL.length;i++){const c=TRUNK_COLS[TL[i]];if(pHi<c.y0||pLo>c.y1)continue;const dh=Math.hypot(x-c.x,z-c.z);const td2=dh<c.r?1e-6*(dh/(c.r||1)):1e-6+(dh-c.r)*(dh-c.r);if(td2<m)m=td2}
  const L=cells.get(Math.floor(x/CS)*4096+Math.floor(z/CS));if(!L)return m;
  for(const t of L){if(Math.abs(NA[t*3+1])>.8)continue;for(const h of bh){const d=dsq(x,y+h,z,t*9);if(d<m)m=d}}return m}
 function blocked(x,y,z,crouch){for(const b of AB)if(x>b[0]-.4&&x<b[1]+.4&&z>b[2]-.4&&z<b[3]+.4&&y<b[4]-.3)return true;const r=.30,r2=r*r;if(Math.abs(x)>496||Math.abs(z)>496)return true;
  const bh=crouch?BH_CROUCH:BH,pLo=y+bh[0],pHi=y+bh[bh.length-1];
+ for(let i=0;i<BLOCK_BOXES.length;i++){const b=BLOCK_BOXES[i];if(pHi<b.y0||pLo>b.y1)continue;if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)return true}
  const TL=tCells.get(Math.floor(x/CS)*4096+Math.floor(z/CS));
  if(TL)for(let i=0;i<TL.length;i++){const c=TRUNK_COLS[TL[i]];if(pHi<c.y0||pLo>c.y1)continue;const dx=x-c.x,dz=z-c.z,rr=c.r+r;if(dx*dx+dz*dz<rr*rr)return true}
  const L=cells.get(Math.floor(x/CS)*4096+Math.floor(z/CS));if(!L)return false;

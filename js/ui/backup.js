@@ -9,6 +9,7 @@
   'bois_car_pos',
   'bois_dev_points',
   'bois_user_photos',
+  'bois_lore_notes',
   'bois_backup_meta'
  ];
 
@@ -40,6 +41,18 @@
    dirty: !!(o && o.dirty),
    lastExport: (o && Number.isFinite(o.lastExport)) ? o.lastExport : 0
   });
+  const bkLoreNotes = a => {
+   if (!Array.isArray(a)) return [];
+   const out = [], seen = new Set();
+   for (const id of a) {
+    if (typeof id === 'string' && /^[a-z0-9_]{1,32}$/.test(id) && !seen.has(id)) {
+     seen.add(id);
+     out.push(id);
+     if (out.length >= 16) break;
+    }
+   }
+   return out;
+  };
   window.__bkPoints = bkPoints;
 
  const bkOk = {
@@ -67,6 +80,7 @@
   bois_explored: v => /^[01]{2500}$/.test(v),
   bois_dev_points: v => Array.isArray(bkJ(v)),
   bois_user_photos: v => Array.isArray(bkJ(v)),
+  bois_lore_notes: v => Array.isArray(bkJ(v)),
   bois_backup_meta: v => {
    const o = bkJ(v);
    return !!o && typeof o === 'object' && !Array.isArray(o)
@@ -84,6 +98,8 @@
      ? JSON.stringify(bkPoints(bkJ(d[k])))
      : k === 'bois_user_photos'
      ? JSON.stringify(bkUserPhotos(bkJ(d[k])))
+     : k === 'bois_lore_notes'
+     ? JSON.stringify(bkLoreNotes(bkJ(d[k])))
      : k === 'bois_backup_meta'
      ? JSON.stringify(bkMeta(bkJ(d[k])))
      : d[k];
@@ -93,7 +109,7 @@
  };
  window.__bkClean = bkClean;
 
- const hasData = o => !!(o && (o.bois_cfg || o.bois_explored || o.bois_pos || o.bois_car_pos || o.bois_dev_points || o.bois_user_photos));
+ const hasData = o => !!(o && (o.bois_cfg || o.bois_explored || o.bois_pos || o.bois_car_pos || o.bois_dev_points || o.bois_user_photos || (typeof o.bois_lore_notes === 'string' && o.bois_lore_notes !== '[]')));
 
  const readMeta = () => {
   try {

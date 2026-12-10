@@ -261,6 +261,7 @@
         scale: 0.78 + Math.random() * 0.42
       }));
 
+      const lilyMeshes = [];
       for (const [mat, geoms] of buckets) {
         let totalVerts = 0;
         for (const g of geoms) totalVerts += g.attributes.position.count;
@@ -290,12 +291,14 @@
         });
 
         instMesh.instanceMatrix.needsUpdate = true;
-        instMesh.frustumCulled = false;
+        if (typeof window.__boisComputeInstBounds === 'function') window.__boisComputeInstBounds(instMesh);
+        else instMesh.frustumCulled = false;
         instMesh.receiveShadow = true;
         scene.add(instMesh);
+        lilyMeshes.push(instMesh);
       }
 
-      return flowerPositions.length;
+      return { count: flowerPositions.length, meshes: lilyMeshes };
     };
 
     // -------------------------------------------------------------------------
@@ -412,8 +415,26 @@
 
     window.__boisMergeStaticGroup?.(postcardGrp);
 
-    const totalFlowers = buildWaterLilies();
+    const lilyRes = buildWaterLilies();
+    const totalFlowers = typeof lilyRes === 'number' ? lilyRes : lilyRes.count;
+    const lilyMeshes = typeof lilyRes === 'object' && lilyRes.meshes ? lilyRes.meshes : [];
     window.__boisLakePostcard = { flowerCount: totalFlowers, treeArea: !!parkBench };
+
+    if (typeof window.__boisRegisterDisposable === 'function') {
+      window.__boisRegisterDisposable(() => {
+        const geos = new Set();
+        postcardGrp.traverse((o) => {
+          if (o.geometry && !o.geometry.userData?.shared) geos.add(o.geometry);
+        });
+        scene.remove(postcardGrp);
+        for (const lm of lilyMeshes) {
+          if (lm.geometry) geos.add(lm.geometry);
+          scene.remove(lm);
+        }
+        geos.forEach((g) => g.dispose?.());
+        for (const k in MAT) MAT[k]?.dispose?.();
+      });
+    }
   } catch (e) {
     console.warn('v116: detalles de paisaje no disponibles', e);
   }
