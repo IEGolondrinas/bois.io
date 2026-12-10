@@ -93,6 +93,11 @@ const PR=(()=>{
  const rimk={t:'rim',s:'rim',b:'rim'};
  const pil=(cx,cz,top,base,r)=>{const rr=r||.52;CYL.push({x:cx,z:cz,top,r:rr,base:base===undefined?PY:base});col_(cx-rr-.14,cx+rr+.14,cz-rr-.14,cz+rr+.14)};
  const mbox=(x0,y0,z0,x1,y1,z1,c)=>box('m',x0,y0,z0,x1,y1,z1,false,c);
+ const stele=(x,y,z,face)=>{
+  const[ci,cj]=chunkOf(x,z),g=grpOf(ci,cj,'st'),w=.78,h=.56,uv=[[0,0],[1,0],[1,1],[0,1]];
+  if(face==='z+')quad(g,[x-w,y-h,z],[x+w,y-h,z],[x+w,y+h,z],[x-w,y+h,z],0,0,1,uv);
+  else if(face==='z-')quad(g,[x+w,y-h,z],[x-w,y-h,z],[x-w,y+h,z],[x+w,y+h,z],0,0,-1,uv);
+ };
  const sign=(x,y,z,face,idx)=>{
   const[ci,cj]=chunkOf(x,z),g=grpOf(ci,cj,'sg'),w=.86,h=.22,u0=(idx%2)*.5,v0=1-(1+(idx>>1))*.5,uv=[[u0,v0],[u0+.5,v0],[u0+.5,v0+.5],[u0,v0+.5]];
   if(face==='z+')quad(g,[x-w,y-h,z],[x+w,y-h,z],[x+w,y+h,z],[x-w,y+h,z],0,0,1,uv);
@@ -172,16 +177,64 @@ const PR=(()=>{
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
    const x0=O+i*CW,x1=x0+CW,z0=O+j*CW,z1=z0+CW,cx=(x0+x1)/2,cz=(z0+z1)/2,t=ty(i,j),sk=skyRoom(i,j,t),ch=roomH(i,j),mid=[cx,cz],cp=cpAt(i,j);
    if(i===3&&j===3){
-    // Atrio de llegada (3,3): piso seco cerámico, bordes suaves de agua perimetral y 4 pilares altos
+    // Atrio de llegada (3,3): piso seco cerámico, 4 pilares altos y equipo de instalación Lote #37 en esquina SO
     box('fd',x0,PY-.3,z0,x1,PY,z1,false,null,mid);
     for(const[px,pz]of[[-5.2,-5.2],[5.2,-5.2],[-5.2,5.2],[5.2,5.2]])pil(cx+px,cz+pz,PY+ch,PY,.58);
+    // Caja metálica de herramientas + carrete impermeable + palé de azulejos de repuesto (lejos del centro 0,0)
+    mbox(cx-7.5,PY,cz+6.1,cx-6.3,PY+.48,cz+6.8,[.16,.38,.44]);
+    mbox(cx-7.1,PY+.46,cz+6.06,cx-6.7,PY+.52,cz+6.14,[.78,.60,.26]);
+    col_(cx-7.55,cx-6.25,cz+6.05,cz+6.85);
+    mbox(cx-5.9,PY,cz+6.5,cx-5.2,PY+.54,cz+7.2,[.88,.68,.16]);
+    mbox(cx-5.72,PY+.12,cz+6.45,cx-5.38,PY+.42,cz+7.25,[.16,.18,.20]);
+    col_(cx-5.95,cx-5.15,cz+6.45,cz+7.25);
+    mbox(cx-8.3,PY,cz+7.1,cx-7.3,PY+.38,cz+8.1,[.92,.95,.96]);
+    col_(cx-8.35,cx-7.25,cz+7.05,cz+8.15);
+    // Foco portátil de obra sobre trípode junto al pilar SO
+    mbox(cx-6.58,PY,cz+5.42,cx-6.44,PY+1.22,cz+5.56,[.18,.21,.24]);
+    mbox(cx-6.68,PY+1.22,cz+5.36,cx-6.34,PY+1.52,cz+5.62,[.88,.68,.16]);
+    const ckA=chunkOf(cx,cz),gLA=grpOf(ckA[0],ckA[1],'l');
+    quad(gLA,[cx-6.64,PY+1.26,cz+5.35],[cx-6.38,PY+1.26,cz+5.35],[cx-6.38,PY+1.48,cz+5.35],[cx-6.64,PY+1.48,cz+5.35],0,0,-1,[[0,0],[1,0],[1,1],[0,1]],[1.0,.95,.82]);
+    // Escalera física de salida hacia el Lago Central en el muro sur de (3,3)
+    const exitSteps=[0.28,0.56,0.84,1.12,1.40];
+    for(let si=0;si<exitSteps.length;si++){
+     const sz0=5.2+si*0.65,sz1=si===exitSteps.length-1?8.75:(sz0+0.65),sy=PY+exitSteps[si];
+     box(rimk,cx-1.85,PY,cz+sz0,cx+1.85,sy,cz+sz1,false,null,mid);
+     stp(cx-1.85,cx+1.85,cz+sz0,cz+sz1,sy);
+    }
+    for(const sx of [-2.05,2.05]){
+     box(rimk,cx+sx-.20,PY,cz+5.2,cx+sx+.20,PY+2.05,cz+8.75,false,null,mid);
+     mbox(cx+sx-.10,PY+2.05,cz+5.2,cx+sx+.10,PY+2.14,cz+8.75,[.78,.60,.26]);
+     col_(cx+sx-.22,cx+sx+.22,cz+5.2,cz+8.75);
+    }
+    // Dintel luminoso y umbral de regreso al lago (z = +8.68)
+    box('w',cx-2.25,PY+4.40,cz+8.32,cx+2.25,PY+5.25,cz+8.78,true,null,mid);
+    quad(gLA,[cx+1.82,PY+1.40,cz+8.68],[cx-1.82,PY+1.40,cz+8.68],[cx-1.82,PY+4.40,cz+8.68],[cx+1.82,PY+4.40,cz+8.68],0,0,-1,[[0,0],[1,0],[1,1],[0,1]],[.88,.99,1.0]);
+    sign(cx,PY+4.82,cz+8.30,'z-',3);
+    FXS.push({x:cx,y:PY+5.2,z:cz+6.8,col:0xdffbff,int:1.85,sky:false,cp:0,f:1,dead:false,flick:false,ck:ckA,st:0,base:[.88,.99,1.0],pt:0,on:1});
    }else if(i===5&&j===2){
-    // Santuario final (5,2): cúpula dorada para la mesa de las 5 Palabras
+    // Santuario final (5,2): cúpula dorada y estela grabada de las 5 Palabras + maletín clínico de la Dra. Valeria
     box('fd',x0,PY-.3,z0,x1,PY,z1,false,null,mid);
     for(const[px,pz]of[[-5.4,-5.4],[5.4,-5.4],[-5.4,5.4],[5.4,5.4]])pil(cx+px,cz+pz,PY+ch,PY,.62);
-    // Peldaño sutil central enmarcado con ribete claro
     box(rimk,cx-3.2,PY,cz-2.6,cx+3.2,PY+.06,cz+2.6,false,null,mid);
     stp(cx-3.2,cx+3.2,cz-2.6,cz+2.6,PY+.06);
+    // Altar/estela central en mármol y bronce (4.4 m al norte del atril de lore en z=-13.6)
+    box(rimk,cx-1.30,PY+.06,cz-.60,cx+1.30,PY+.28,cz+.60,false,null,mid);
+    mbox(cx-1.10,PY+.28,cz-.45,cx+1.10,PY+.36,cz+.45,[.78,.60,.26]);
+    box(rimk,cx-.96,PY+.36,cz-.36,cx+.96,PY+1.64,cz+.36,false,null,mid);
+    mbox(cx-1.04,PY+1.64,cz-.42,cx+1.04,PY+1.74,cz+.42,[.78,.60,.26]);
+    col_(cx-1.34,cx+1.34,cz-.64,cz+.64);
+    stele(cx,PY+1.00,cz+.37,'z+');
+    stele(cx,PY+1.00,cz-.37,'z-');
+    // Farolillos cálidos laterales en el altar
+    const ckS=chunkOf(cx,cz),gLS=grpOf(ckS[0],ckS[1],'l');
+    for(const sx of [-1.18,1.18]){
+     mbox(cx+sx-.10,PY+.28,cz-.10,cx+sx+.10,PY+.52,cz+.10,[.78,.60,.26]);
+     quad(gLS,[cx+sx-.08,PY+.34,cz+.11],[cx+sx+.08,PY+.34,cz+.11],[cx+sx+.08,PY+.48,cz+.11],[cx+sx-.08,PY+.48,cz+.11],0,0,1,[[0,0],[1,0],[1,1],[0,1]],[1.0,.86,.56]);
+    }
+    // Maletín clínico impermeable de la Dra. Valeria a un costado de su atril (despeja 36, -13.6)
+    mbox(cx+1.65,PY,cz+3.65,cx+2.25,PY+.26,cz+4.05,[.90,.94,.94]);
+    mbox(cx+1.82,PY+.26,cz+3.78,cx+2.08,PY+.28,cz+3.92,[.78,.16,.15]);
+    col_(cx+1.60,cx+2.30,cz+3.60,cz+4.10);
    }else if(t===1||t===2){
     const I=INS[t],P_=DEP[t],a=x0+I,b=x1-I,c=z0+I,e=z1-I;
     buildTerracedPool(x0,x1,z0,z1,a,b,c,e,P_,mid,t===1);
@@ -204,8 +257,14 @@ const PR=(()=>{
     WT.push([cx,cz,CW,CW,PY-.9,3]);
     for(const[dx,dz]of[[-5.0,-5.0],[5.0,-5.0],[-5.0,5.0],[5.0,5.0]])pil(cx+dx,cz+dz,PY+ch,PY-.9,.52);
     if(i===3&&j===5){
-     // Galería del cielo reflejado: pasarela central baja hasta la orilla luminosa
+     // Galería del cielo reflejado: pasarela central baja + tubos resonadores sellados hacia el lago superior
      for(const[dx,dz]of[[-2.8,-2.8],[2.8,-2.8],[-2.8,2.8],[2.8,2.8]])pil(cx+dx,cz+dz,PY+ch,PY-.9,.48);
+     for(const rx of [-7.0,7.0]){
+      const rz=cz+7.0;
+      mbox(cx+rx-.32,PY-.9,rz-.32,cx+rx+.32,PY+ch,rz+.32,[.66,.72,.76]);
+      for(const ry of [PY+.4,PY+2.8,PY+5.2])mbox(cx+rx-.40,ry,rz-.40,cx+rx+.40,ry+.14,rz+.40,[.78,.60,.26]);
+      col_(cx+rx-.42,cx+rx+.42,rz-.42,rz+.42);
+     }
     }
    }else if(t===4){
     // Pasillo estrecho laberíntico: bloques en las 4 esquinas formando pasadizos ortogonales de 4.6 m
@@ -268,7 +327,7 @@ const PR=(()=>{
    else if(minH<=WH_CORR)archX(a,b,zc,mid,topH,2.45,1.0,2.35);
    else archX(a,b,zc,mid,topH,topH>7?4.3:3.8,topH>7?1.85:1.45);
   }
-  sign(0,PY+2.45,O+3*CW+TW/2+.02,'z+',3);
+  sign(0,PY+2.45,O+3*CW+TW/2+.02,'z+',0);
  }
 
  function applyCheckpointPanels(){
@@ -308,12 +367,14 @@ const PR=(()=>{
    w:wallSet(),c:ceilSet()
   };
   const mk=(t,o)=>new THREE.MeshStandardMaterial(Object.assign({map:t.map,bumpMap:t.bump,bumpScale:.75,roughnessMap:t.rough||null,roughness:1,metalness:0},o||{}));
+  const texP=getTex(),steleTex=typeof texP.sanctuarySteleTex==='function'?texP.sanctuarySteleTex():(typeof sanctuarySteleTex==='function'?sanctuarySteleTex():signAtlas());
   const M={
    w:mk(T.w,{bumpScale:.85}),fd:mk(T.f),fw:mk(T.fw),pb:mk(T.pb,{bumpScale:.95}),pw:mk(T.pb,{bumpScale:.95}),rim:mk(T.rim),
    c:new THREE.MeshStandardMaterial({map:T.c.map,bumpMap:T.c.bump,bumpScale:.55,roughness:.85,metalness:0}),
    m:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.20,metalness:.65}),
    l:new THREE.MeshBasicMaterial({vertexColors:true}),
-   sg:new THREE.MeshStandardMaterial({map:signAtlas(),roughness:.42,metalness:.05,emissive:0x1c3a44,emissiveIntensity:.52})
+   sg:new THREE.MeshStandardMaterial({map:signAtlas(),roughness:.42,metalness:.05,emissive:0x1c3a44,emissiveIntensity:.52}),
+   st:new THREE.MeshStandardMaterial({map:steleTex,roughness:.36,metalness:.14,emissive:0x362a14,emissiveIntensity:.38})
   };
   loadMark('texture_material_setup',performance.now()-t0);
   P.M=M;const meshes=[],chunkMap={};P.chunks=[];t0=performance.now();
@@ -604,23 +665,25 @@ const PR=(()=>{
   return P.loadPromise;
  };
 
+ let prEnterAge=0;
  P.enter=(retPos,retYaw)=>{
   if(P.on)return;if(!P.built){build()}
   window.__boisSitting=false;for(const k in keys)keys[k]=0;jumpQ=false;
-  P.on=true;
+  P.on=true;prEnterAge=0;
   if(Array.isArray(retPos)&&retPos.length>=2){P.ret=[retPos[0],retPos[1]];P.retYaw=typeof retYaw==='number'?retYaw:S.yaw}
   else{P.ret=[S.x,S.z];P.retYaw=S.yaw}
   S.x=0;S.z=0;S.y=PY+.02;S.vy=0;S.yaw=0;S.pitch=0;S.sw=false;S.fly=false;A.lx=S.x;A.lz=S.z;A.step=0;
   cam.far=115;cam.updateProjectionMatrix();eb.style.display='block';eb.setAttribute?.('aria-hidden','false');flash(true);
   try{if(AU.wg&&AU.ctx)AU.wg.gain.setTargetAtTime(0,AU.ctx.currentTime,.12);if(AU.wf&&AU.ctx)AU.wf.frequency.setTargetAtTime(180,AU.ctx.currentTime,.2)}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#3',e)}
-  showMsg('🏊 Laberinto de los Poolrooms · Retroceso o el botón inferior para volver a la isla');
+  showMsg('🏊 Galería del Lago (Nivel 37) · Sube la escalera sur o pulsa Retroceso para volver');
   cullChunks();lights(true);
  };
 
  P.exit=()=>{
   if(!P.on)return;P.on=false;
+  if(typeof window!=='undefined'&&typeof window.__boisSetPoolPortalCooldown==='function')window.__boisSetPoolPortalCooldown(3.2);
   S.x=P.ret[0];S.z=P.ret[1];
-  const gh=typeof hAt==='function'?hAt(S.x,S.z):WL+.5;
+  const gh=typeof ground==='function'?ground(S.x,S.z,300):(typeof hAt==='function'?hAt(S.x,S.z):WL+.5);
   S.y=Math.max((typeof WL==='number'?WL:1.4)+.15,gh+.08);
   S.vy=0;S.sw=false;if(typeof P.retYaw==='number')S.yaw=P.retYaw;
   cam.far=2600;cam.updateProjectionMatrix();eb.style.display='none';eb.setAttribute?.('aria-hidden','true');flash(false);showMsg('De vuelta en la isla');ambOff();
@@ -628,6 +691,7 @@ const PR=(()=>{
  };
 
  P.step=dt=>{
+  prEnterAge+=dt;
   curY=S.y;const sp=(keys.ShiftLeft?7.2:4.3)*(fyAt(S.x,S.z)<PY-.44?.72:1);
   let fx=window.__boisSitting?0:(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-jv.y,sx=window.__boisSitting?0:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jv.x;
   const L=Math.hypot(fx,sx);if(L>1){fx/=L;sx/=L}
@@ -635,6 +699,7 @@ const PR=(()=>{
   if(!hit(S.x+vx,S.z))S.x+=vx;if(!hit(S.x,S.z+vz))S.z+=vz;
   const f=fyAt(S.x,S.z);if(jumpQ&&S.y<=f+.05)S.vy=6.5;jumpQ=false;
   if(S.y<f-.01&&S.vy<=0)S.y+=(f-S.y)*Math.min(1,dt*10);else{S.vy-=22*dt;S.y+=S.vy*dt;if(S.y<=f){S.y=f;S.vy=0}}
+  if(prEnterAge>.8&&Math.abs(S.x)<1.95&&S.z>=7.85&&S.y>=PY+.95){P.exit();return}
   if(P.built)P.upd(dt);
  };
 

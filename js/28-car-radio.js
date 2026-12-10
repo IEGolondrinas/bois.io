@@ -15,6 +15,7 @@ const CAR = {
   rpmNeedle: null,
   shifterPivot: null,
   hbPivot: null,
+  keychainPivot: null,
   domeLight: null,
   glassMat: null,
   radioLedMat: null,
@@ -420,9 +421,40 @@ function buildCar() {
     add(new THREE.BoxGeometry(0.028, 0.032, 0.84), trim, sx * 0.61, 1.48, 0.28);
   }
 
-  // Parabrisas y medallón (se amplían al llover para mejor visibilidad en cabina)
+  // Parabrisas y medallón (se amplían al llover para mejor visibilidad en cabina) + pase técnico en esquina
   CAR.windshield = add(new THREE.BoxGeometry(1.24, 0.66, 0.016), glassMat, 0, 1.27, -0.33, 0.76, 0, 0);
   CAR.windshield.userData.noMerge = true;
+  {
+    const pv = document.createElement('canvas');
+    pv.width = 128; pv.height = 96;
+    const px = pv.getContext('2d');
+    if (px && typeof px.fillRect === 'function') {
+      px.fillStyle = '#0f2536';
+      px.fillRect(0, 0, 128, 96);
+      px.strokeStyle = '#ffd166';
+      px.lineWidth = 6;
+      px.strokeRect(4, 4, 120, 88);
+      px.fillStyle = '#ffffff';
+      px.font = 'bold 18px sans-serif';
+      px.textAlign = 'center';
+      px.fillText('BOIS.IO', 64, 28);
+      px.fillStyle = '#8be6f5';
+      px.font = 'bold 15px monospace';
+      px.fillText('PARQ. 1-3', 64, 54);
+      px.fillStyle = '#ffd166';
+      px.font = 'bold 14px monospace';
+      px.fillText('FREC. 29', 64, 76);
+    }
+    const passTex = new THREE.CanvasTexture(pv);
+    if ('colorSpace' in passTex && THREE.SRGBColorSpace) passTex.colorSpace = THREE.SRGBColorSpace;
+    else if (THREE.sRGBEncoding) passTex.encoding = THREE.sRGBEncoding;
+    const passMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.11, 0.082),
+      new THREE.MeshBasicMaterial({ map: passTex, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+    );
+    passMesh.position.set(0.47, -0.22, 0.011);
+    CAR.windshield.add(passMesh);
+  }
   CAR.windshieldTrim = add(new THREE.BoxGeometry(1.26, 0.032, 0.032), trim, 0, 1.055, -0.53, 0.76, 0, 0);
   CAR.windshieldTrim.userData.noMerge = true;
   add(new THREE.BoxGeometry(1.14, 0.56, 0.016), glassMat, 0, 1.27, 0.87, -0.73, 0, 0);
@@ -576,6 +608,16 @@ function buildCar() {
   add(new THREE.BoxGeometry(1.18, 0.15, 0.36), leather, 0, 0.64, 0.66);
   add(new THREE.BoxGeometry(1.18, 0.38, 0.10), leatherDark, 0, 0.86, 0.81, 0.14);
 
+  // Libreta de campo cerrada y cámara analógica sobre el asiento del copiloto
+  add(new THREE.BoxGeometry(0.16, 0.026, 0.22), leatherDark, 0.26, 0.733, 0.19, 0, -0.24, 0, true);
+  add(new THREE.BoxGeometry(0.15, 0.018, 0.21), rimMat, 0.262, 0.733, 0.19, 0, -0.24, 0);
+  add(new THREE.BoxGeometry(0.165, 0.028, 0.014), gold, 0.26, 0.734, 0.12, 0, -0.24, 0);
+  add(new THREE.BoxGeometry(0.135, 0.072, 0.056), trim, 0.34, 0.756, 0.04, 0, 0.38, 0, true);
+  add(new THREE.BoxGeometry(0.138, 0.020, 0.058), chrome, 0.34, 0.785, 0.04, 0, 0.38, 0);
+  add(new THREE.BoxGeometry(0.052, 0.022, 0.046), trim, 0.34, 0.802, 0.04, 0, 0.38, 0);
+  add(new THREE.CylinderGeometry(0.024, 0.026, 0.042, 12), chrome, 0.354, 0.754, 0.004, Math.PI / 2 - 0.02, 0, -0.38);
+  add(new THREE.CylinderGeometry(0.018, 0.018, 0.045, 10), underMat, 0.356, 0.754, 0.001, Math.PI / 2 - 0.02, 0, -0.38);
+
   // Consola central, palanca de cambios animada, freno de mano animado y radio
   add(new THREE.BoxGeometry(0.17, 0.22, 0.94), leatherDark, 0, 0.58, 0.02);
   add(new THREE.BoxGeometry(0.15, 0.03, 0.32), leather, 0, 0.70, 0.26);
@@ -673,6 +715,23 @@ function buildCar() {
   steerPivot.add(rim, hub, badge, spL, spR, spB);
   body.add(steerPivot);
   CAR.steerPivot = steerPivot;
+
+  // Llave puesta en el encendido y llavero turquesa oscilante colgando de la columna
+  add(new THREE.CylinderGeometry(0.014, 0.014, 0.026, 10), chrome, -0.272, 0.902, -0.305, 0, 0, Math.PI / 2);
+  add(new THREE.BoxGeometry(0.022, 0.022, 0.006), gold, -0.252, 0.902, -0.305);
+  const keychainPivot = new THREE.Group();
+  keychainPivot.userData.noMerge = true;
+  keychainPivot.position.set(-0.248, 0.895, -0.305);
+  const kRing = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0022, 6, 14), gold);
+  kRing.position.set(0, -0.012, 0);
+  const kTag = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.044, 0.007), paint);
+  kTag.position.set(0, -0.042, 0);
+  const kStud = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.009, 8), gold);
+  kStud.rotation.x = Math.PI / 2;
+  kStud.position.set(0, -0.026, 0);
+  keychainPivot.add(kRing, kTag, kStud);
+  body.add(keychainPivot);
+  CAR.keychainPivot = keychainPivot;
 
   // Retrovisor interior con superficie reflectante
   add(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 8), trim, 0, 1.44, -0.18);

@@ -212,12 +212,12 @@ if(__treeGroup){
  watcher.position.set(0,-120,0);watcher.frustumCulled=false;watcher.userData.noMerge=true;
  watcher.onBeforeRender=()=>{
   const w=WIN&&WIN.u?WIN.u.value:0;
-  if(Math.abs(w-lastW)>.005){lastW=w;for(let i=0;i<glowRegs.length;i++)glowRegs[i].mat.emissiveIntensity=glowRegs[i].base+glowRegs[i].night*w}
+  if(Math.abs(w-lastW)>.005){lastW=w;for(let i=0;i<glowRegs.length;i++)glowRegs[i].mat.emissiveIntensity=glowRegs[i].base+glowRegs[i].night*w;mWinGlass.opacity=.44+.44*w}
  };
  cityGrp.add(watcher);
 
  const signTex=(w,h,draw)=>{const t=canvasTex(w,h,draw);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t};
- const mkSignMat=(tex,base=.08,night=1.40)=>regGlow(new THREE.MeshStandardMaterial({
+ const mkSignMat=(tex,base=.10,night=2.05)=>regGlow(new THREE.MeshStandardMaterial({
   map:tex,emissiveMap:tex,emissive:new THREE.Color(0xffffff),roughness:.40,metalness:.05
  }),base,night);
 
@@ -267,17 +267,41 @@ if(__treeGroup){
   x.fillStyle='#ffffff';x.font='bold 116px sans-serif';x.textAlign='center';x.textBaseline='middle';
   x.fillText('P',111,h/2+6);
   x.textAlign='left';x.font='bold 60px sans-serif';x.fillText('PARQUEADERO',214,h/2-18);
-  x.fillStyle='#ffd166';x.font='bold 28px sans-serif';x.fillText('4 NIVELES · ACCESO LIBRE',216,h/2+40);
+  x.fillStyle='#ffd166';x.font='bold 28px sans-serif';x.fillText('3 NIVELES · ACCESO LIBRE',216,h/2+40);
  });
 
- const texBillboard=signTex(640,256,(x,w,h)=>{
-  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0f2f49');g.addColorStop(1,'#1c5c69');
-  x.fillStyle=g;x.fillRect(0,0,w,h);
-  x.strokeStyle='#7bd3e8';x.lineWidth=8;x.strokeRect(12,12,w-24,h-24);
-  x.fillStyle='#ffffff';x.font='bold 48px sans-serif';x.textAlign='center';x.fillText('CARTELERA · BOIS.IO',w/2,84);
-  x.fillStyle='#ffd166';x.font='bold 26px sans-serif';x.fillText('Pizzería · Enfermería · Parqueadero · Mirador',w/2,146);
-  x.fillStyle='#a8e6cf';x.font='23px sans-serif';x.fillText('GUÍA E INFORMACIÓN DE LA ISLA',w/2,196);
- });
+ const texBillboards=[
+  signTex(640,256,(x,w,h)=>{
+   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#10283d');g.addColorStop(1,'#1b4d5a');
+   x.fillStyle=g;x.fillRect(0,0,w,h);
+   x.strokeStyle='#d6b87c';x.lineWidth=8;x.strokeRect(12,12,w-24,h-24);
+   x.fillStyle='#d6b87c';x.fillRect(28,68,w-56,3);
+   x.fillStyle='#f6efe0';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText('PLAZA CENTRAL · BOIS.IO',w/2,48);
+   x.fillStyle='#ffd166';x.font='bold 22px sans-serif';x.fillText('Encendido automático al anochecer — Mateo',w/2,116);
+   x.fillStyle='#d4e9ec';x.font='20px sans-serif';x.fillText('Torres Diapasón · Pizzería · Enfermería · Parqueadero',w/2,162);
+   x.fillStyle='#9cdbb3';x.font='18px monospace';x.fillText('ARCHIVO DEL VALLE · SIN HORARIO DE CIERRE',w/2,206);
+  }),
+  signTex(640,256,(x,w,h)=>{
+   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1a2b25');g.addColorStop(1,'#27493d');
+   x.fillStyle=g;x.fillRect(0,0,w,h);
+   x.strokeStyle='#f2be38';x.lineWidth=8;x.strokeRect(12,12,w-24,h-24);
+   x.fillStyle='#f2be38';x.fillRect(28,68,w-56,3);
+   x.fillStyle='#f4f6f0';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText('SECTOR ESTE · RUTA LOGÍSTICA',w/2,48);
+   x.fillStyle='#ffd166';x.font='bold 22px sans-serif';x.fillText('Hangar del Este (Lote #37) · Muelle Sur',w/2,116);
+   x.fillStyle='#d7e8df';x.font='20px sans-serif';x.fillText('Último traslado al subsuelo completado · Nov. 2025',w/2,162);
+   x.fillStyle='#9cdbb3';x.font='18px monospace';x.fillText('ÚLTIMA BARCAZA 17:00 · BOYAS EN CANAL',w/2,206);
+  }),
+  signTex(640,256,(x,w,h)=>{
+   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#162238');g.addColorStop(1,'#2a4468');
+   x.fillStyle=g;x.fillRect(0,0,w,h);
+   x.strokeStyle='#8be6f5';x.lineWidth=8;x.strokeRect(12,12,w-24,h-24);
+   x.fillStyle='#8be6f5';x.fillRect(28,68,w-56,3);
+   x.fillStyle='#f2f8fc';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText('SECTOR NORTE · LA CUMBRE',w/2,48);
+   x.fillStyle='#ffd166';x.font='bold 22px sans-serif';x.fillText('Mirador meteorológico · Ciclo Verano / Octubre',w/2,116);
+   x.fillStyle='#cfe8f4';x.font='20px sans-serif';x.fillText('Repetidor Frecuencia 29 MHz · Reloj Astronómico',w/2,162);
+   x.fillStyle='#a8e6cf';x.font='18px monospace';x.fillText('LAGO CENTRAL · PASARELA ENTRE TORRES',w/2,206);
+  })
+ ];
 
  const texCafe=signTex(640,192,(x,w,h)=>{
   x.fillStyle='#3d2415';x.fillRect(0,0,w,h);
@@ -343,32 +367,35 @@ if(__treeGroup){
  });
 
  // --- Materiales compartidos ---
- const mPizzaSign=mkSignMat(texPizza,.12,1.45);
- const mMedSign=mkSignMat(texMed,.12,1.40);
- const mGunSign=mkSignMat(texGun,.12,1.40);
- const mParkSign=mkSignMat(texPark,.14,1.50);
- const mBillSign=mkSignMat(texBillboard,.14,1.35);
- const mCafeSign=mkSignMat(texCafe,.12,1.40);
- const mStopSign=mkSignMat(texStop,.14,1.45);
- const mHangarSign=mkSignMat(texHangar,.12,1.35);
- const mTowerSign=mkSignMat(texTower,.08,1.10);
+ const mPizzaSign=mkSignMat(texPizza,.12,2.10);
+ const mMedSign=mkSignMat(texMed,.12,1.95);
+ const mGunSign=mkSignMat(texGun,.12,2.05);
+ const mParkSign=mkSignMat(texPark,.14,2.15);
+ const mBillSigns=texBillboards.map(t=>mkSignMat(t,.14,1.95));
+ const mBillSign=mBillSigns[0];
+ const mCafeSign=mkSignMat(texCafe,.12,2.05);
+ const mStopSign=mkSignMat(texStop,.14,2.10);
+ const mHangarSign=mkSignMat(texHangar,.12,2.00);
+ const mTowerSign=mkSignMat(texTower,.08,1.75);
 
  const mDarkSteel=new THREE.MeshStandardMaterial({color:lin(.14,.17,.21),roughness:.45,metalness:.55});
  const mWoodTrim=new THREE.MeshStandardMaterial({color:lin(.38,.22,.11),roughness:.78});
  const mDoorWood=new THREE.MeshStandardMaterial({color:lin(.48,.27,.14),roughness:.72});
  const mConcrete=new THREE.MeshStandardMaterial({color:lin(.62,.64,.66),roughness:.85});
+ const mAsphaltDeck=new THREE.MeshStandardMaterial({color:lin(.25,.27,.30),roughness:.88,metalness:.04});
  const mBrickRed=new THREE.MeshStandardMaterial({color:lin(.58,.20,.16),roughness:.82});
  const mTealTrim=new THREE.MeshStandardMaterial({color:lin(.08,.42,.36),roughness:.65});
  const mYellowSafety=new THREE.MeshStandardMaterial({color:lin(.92,.68,.12),roughness:.48});
  const mWinGlass=regGlow(new THREE.MeshStandardMaterial({
-  color:lin(.14,.25,.36),emissive:new THREE.Color(1.,.72,.35),roughness:.14,metalness:.48
- }),.04,1.25);
+  color:lin(.16,.28,.38),emissive:new THREE.Color(1.,.75,.36),roughness:.12,metalness:.36,
+  transparent:true,opacity:.44,depthWrite:false,side:THREE.DoubleSide
+ }),.05,2.70);
  const mBulb=regGlow(new THREE.MeshStandardMaterial({
   color:lin(1.,.95,.82),emissive:new THREE.Color(1.,.78,.42),roughness:.25
- }),.12,1.90);
+ }),.15,3.60);
  const mCrossRed=regGlow(new THREE.MeshStandardMaterial({
   color:lin(.92,.22,.22),emissive:new THREE.Color(1.,.24,.24),roughness:.30
- }),.18,1.50);
+ }),.18,2.45);
  const mWingDecal=new THREE.MeshStandardMaterial({
   map:texWingStalls,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,roughness:.85
  });
@@ -400,6 +427,7 @@ if(__treeGroup){
  };
  for(const G of META.groups){
   const cfg=logoCfg[G.name];if(!cfg)continue;
+  let billIdx=0;
   for(let q=0;q<G.count;q+=6){
    let mnX=1e9,mxX=-1e9,mnY=1e9,mxY=-1e9,mnZ=1e9,mxZ=-1e9,nx=0,nz=0;
    for(let k=0;k<6;k++){
@@ -413,7 +441,8 @@ if(__treeGroup){
    const w=Math.max(1.2,Math.hypot(mxX-mnX,mxZ-mnZ)),h=Math.max(.8,mxY-mnY);
    // En Enfermerías Centro/Este el quad original estaba enterrado a Y~3.57; subirlo limpio a la cornisa del techo
    if(G.name==='medicine_logo'&&cy<5.0)cy=cx<0?7.95:7.55;
-   addSignBoard(w+cfg.pad,h+cfg.pad,cx,cy,cz,nx,nz,cfg.mat,cfg.back);
+   const signMat=G.name==='Billboard_1'?mBillSigns[(billIdx++)%mBillSigns.length]:cfg.mat;
+   addSignBoard(w+cfg.pad,h+cfg.pad,cx,cy,cz,nx,nz,signMat,cfg.back);
 
    const ry=Math.atan2(nx,nz);
    if(G.name==='medicine_logo'){
@@ -436,16 +465,20 @@ if(__treeGroup){
   }
  }
 
- // 2) PARQUEADERO (C#3: X[34.5..69.7] Y[4.3..18.4] Z[-18.5..33.0]) AJUSTADO A LOSAS REALES
+ // 2) PARQUEADERO (C#3: X[34.5..69.7] Y[4.3..18.4] Z[-18.5..33.0]) — 3 NIVELES + PISO REAL EN NIVEL 1
  {
   const px=52.1,pz=7.25;
-  addSignBoard(10.8,2.6,34.35,12.2,pz,-1,0,mParkSign,mDarkSteel);
-  addSignBoard(10.8,2.6,px,12.2,-18.6,0,-1,mParkSign,mDarkSteel);
-  addSignBoard(10.8,2.6,px,12.2,33.1,0,1,mParkSign,mDarkSteel);
-  addBox(cityGrp,.4,3.4,.4,45.8,20.1,-16.8,mDarkSteel);
-  addBox(cityGrp,.4,3.4,.4,58.4,20.1,-16.8,mDarkSteel);
-  addSignBoard(12.2,2.7,px,21.4,-16.7,0,1,mParkSign,mDarkSteel);
-  addSignBoard(12.2,2.7,px,21.4,-16.9,0,-1,mParkSign,mDarkSteel);
+  // Letreros apoyados en vigas estructurales reales (sin postes flotando ni tapar rampas)
+  addSignBoard(7.6,1.85,34.35,14.15,pz,-1,0,mParkSign,mDarkSteel);
+  addBox(cityGrp,21.8,.44,.42,52.0,17.95,-18.45,mDarkSteel);
+  addSignBoard(9.8,2.35,px,17.95,-18.62,0,-1,mParkSign,mDarkSteel);
+  addBox(cityGrp,21.8,.44,.42,52.0,17.95,32.98,mDarkSteel);
+  addSignBoard(9.8,2.35,px,17.95,33.15,0,1,mParkSign,mDarkSteel);
+
+  // Losa sólida de concreto/asfalto en Nivel 1 (cubre todo el predio y ambas alas laterales) + umbrales de acceso
+  addBox(cityGrp,35.14,.24,51.40,52.12,4.26,7.25,mAsphaltDeck);
+  addBox(cityGrp,6.2,.14,1.55,44.4,4.26,-19.15,mAsphaltDeck,0,-.09,0);
+  addBox(cityGrp,6.2,.14,1.45,59.6,4.26,33.65,mAsphaltDeck,0,.09,0);
 
   const addDecal=(w,l,x,y,z,mat,ry=0)=>{
    const dec=new THREE.Mesh(new THREE.PlaneGeometry(w,l),mat);
@@ -453,20 +486,18 @@ if(__treeGroup){
    dec.position.set(x,y,z);dec.receiveShadow=true;cityGrp.add(dec);
   };
 
-  // Patios centrales exactos (Norte Z[-10.8..6.4] y Sur Z[7.8..25.0], dentro de X[42.0..62.2], sin cruzar rampas!)
-  [4.38,9.08,13.78,18.46].forEach((dy,lv)=>{
+  // Patios centrales exactos en los 3 niveles transitables (Niveles 1, 2 y 3; la cubierta 18.43 no es un 4º piso)
+  [4.395,9.08,13.78].forEach(dy=>{
    addDecal(19.6,16.8,52.1,dy,-2.2,mBayDecal);
    addDecal(19.6,16.8,52.1,dy,16.4,mBayDecal);
-   if(lv<3){
-    for(const lz of [-6,2,12,20]){
-     addBox(cityGrp,3.4,.08,.22,47.5,dy+3.92,lz,mBulb,0,0,0,false);
-     addBox(cityGrp,3.4,.08,.22,56.7,dy+3.92,lz,mBulb,0,0,0,false);
-    }
+   for(const lz of [-6,2,12,20]){
+    addBox(cityGrp,3.4,.08,.22,47.5,dy+3.91,lz,mBulb,0,0,0,false);
+    addBox(cityGrp,3.4,.08,.22,56.7,dy+3.91,lz,mBulb,0,0,0,false);
    }
   });
 
-  // Alas laterales Oeste (X[35.2..41.0]) y Este (X[63.1..69.0]) en niveles 2 y 3 (Y=9.05 y 13.76)
-  [9.05,13.76].forEach(dy=>{
+  // Alas laterales Oeste (X[35.2..41.0]) y Este (X[63.1..69.0]) en los 3 niveles (1, 2 y 3)
+  [4.395,9.05,13.76].forEach(dy=>{
    addDecal(5.4,44.0,38.1,dy,6.2,mWingDecal,0);
    addDecal(5.4,44.0,66.05,dy,8.5,mWingDecal,Math.PI);
   });
@@ -600,10 +631,12 @@ if(__treeGroup){
 
   // --- B) PARADAS DE BUS CUBIERTAS ---
   if(h.length===12&&h[0].g==='Red'&&sx>9&&sx<11&&sz>6.8&&sz<8.4&&sy<1.2){
-   addSignBoard(5.8,1.15,cx,mnY+.45,mxZ+.08,0,1,mStopSign,mDarkSteel);
-   addSignBoard(5.8,1.15,cx,mnY+.45,mnZ-.08,0,-1,mStopSign,mDarkSteel);
-   addBox(cityGrp,3.4,.14,.62,cx,hAt(cx,cz)+.45,cz,mWoodTrim);
-   addBox(cityGrp,2.4,.08,.22,cx,mnY-.08,cz,mBulb,0,0,0,false);
+   const padTop=mnY-3.22;
+   addSignBoard(4.6,.76,cx,mnY+.32,mxZ+.06,0,1,mStopSign,mDarkSteel);
+   addSignBoard(4.6,.76,cx,mnY+.32,mnZ-.06,0,-1,mStopSign,mDarkSteel);
+   addBox(cityGrp,2.68,.10,.52,cx-.16,padTop+.44,cz+.06,mWoodTrim);
+   addBox(cityGrp,3.0,.08,.22,cx-.16,mnY-.08,cz-.65,mBulb,0,0,0,false);
+   addBox(cityGrp,3.0,.08,.22,cx-.16,mnY-.08,cz+.45,mBulb,0,0,0,false);
   }
   // --- C) HANGAR / ALMACÉN ESTE ---
   else if(h[0].g==='Green'&&sx>60&&sz>80){

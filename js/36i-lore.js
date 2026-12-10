@@ -37,7 +37,7 @@
       title: 'Comprobante #004 · Frecuencia 29',
       zone: 'Parqueadero',
       date: 'Oct. 2025 · Nivel de acceso',
-      hint: 'A un costado del estacionamiento de cuatro niveles.',
+      hint: 'A un costado del estacionamiento de tres niveles.',
       realm: 'island',
       x: 52.0,
       z: 40.0,

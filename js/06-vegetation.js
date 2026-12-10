@@ -67,7 +67,7 @@ function merge(parts){const gs=parts.map(p=>p.g.index?p.g.toNonIndexed():p.g);le
  const bh=(i,j,s)=>{const v=Math.sin(i*127.1+j*311.7+s*74.7)*43758.5453;return v-Math.floor(v)},bn=(x,z,s)=>{const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),w=fz*fz*(3-2*fz);return(bh(i,j,s)*(1-u)+bh(i+1,j,s)*u)*(1-w)+(bh(i,j+1,s)*(1-u)+bh(i+1,j+1,s)*u)*w};
  const trailBits=atob(TRAIL_MASK_B64);
  const nearTrail=(x,z)=>{const ix=Math.max(0,Math.min(511,Math.round((500-x)*.511))),iy=Math.max(0,Math.min(511,Math.round((500-z)*.511))),k=iy*512+ix;return (trailBits.charCodeAt(k>>3)&(1<<(k&7)))!==0};
- const trees=[];const treeMax=touch?3000:5200;for(let n=0;n<60000&&trees.length<treeMax;n++){const x=(hash(n,1.7)*2-1)*480,z=(hash(n,9.3)*2-1)*480;if(nearTrail(x,z))continue;const h=hAt(x,z);if(h<2.7)continue;
+ const trees=[];const treeMax=touch?3000:5200;for(let n=0;n<60000&&trees.length<treeMax;n++){const x=(hash(n,1.7)*2-1)*480,z=(hash(n,9.3)*2-1)*480;if(nearTrail(x,z))continue;if(x>2&&x<23&&z>97&&z<111)continue;const h=hAt(x,z);if(h<2.7)continue;
   if(Math.hypot(hAt(x+2,z)-hAt(x-2,z),hAt(x,z+2)-hAt(x,z-2))/4>(h>40?.35:.62)||(h>44&&hash(n,5.5)<(h-44)/14)||(bn(x/90,z/90,5)<.4&&hash(n,6.6)<.78))continue;
   const ci=Math.floor(x/CS),cj=Math.floor(z/CS);let near=false;for(let a=-1;a<=1&&!near;a++)for(let b=-1;b<=1;b++)if(cells.has((ci+a)*4096+cj+b)){near=true;break}if(!near)trees.push([x,h,z,n])}
  var treeChunks=[];const mt_=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,flatShading:true}),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),c=new THREE.Color(),vp=new THREE.Vector3(),vs=new THREE.Vector3(),ch=new Map();const TW={t:{value:0}};window.__boisTreeWind=TW;

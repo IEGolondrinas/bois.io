@@ -45,6 +45,7 @@ try {
   const reserved = new Set();
   const canPlaceFootprint = (x,z)=>{
     if (Math.abs(x)>474 || Math.abs(z)>474) return false;
+    if (x>2 && x<23 && z>97 && z<111) return false;
     if (window.__inLake && window.__inLake(x,z)) return false;
     if (nearTrail(x,z)) return false;
     const ci = Math.floor(x/CS), cj = Math.floor(z/CS);

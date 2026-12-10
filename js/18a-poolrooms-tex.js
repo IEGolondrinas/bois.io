@@ -180,12 +180,52 @@
     return mkTex(c, true, false);
   }
 
+  function sanctuarySteleTex() {
+    const S = 512;
+    const [c, x] = mkCanvas(S, S);
+    const bg = x.createLinearGradient(0, 0, 0, S);
+    bg.addColorStop(0, '#f4efe2');
+    bg.addColorStop(1, '#e1d7c0');
+    x.fillStyle = bg;
+    x.fillRect(0, 0, S, S);
+    x.strokeStyle = '#b4873e';
+    x.lineWidth = 14;
+    x.strokeRect(18, 18, S - 36, S - 36);
+    x.strokeStyle = '#31575e';
+    x.lineWidth = 3;
+    x.strokeRect(32, 32, S - 64, S - 64);
+
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#7e5c26';
+    x.font = 'bold 20px Georgia, serif';
+    x.fillText('SANTUARIO · NIVEL 37', S / 2, 74);
+
+    x.fillStyle = '#b4873e';
+    x.fillRect(96, 102, S - 192, 3);
+
+    const words = ['SILENCIO', 'AGUA', 'MEMORIA', 'REGRESO', 'CALMA'];
+    x.fillStyle = '#18373e';
+    x.font = 'bold 38px Georgia, serif';
+    for (let i = 0; i < words.length; i++) {
+      x.fillText(words[i], S / 2, 152 + i * 60);
+    }
+
+    x.fillStyle = '#b4873e';
+    x.fillRect(96, 430, S - 192, 3);
+    x.fillStyle = '#335d66';
+    x.font = '17px Georgia, serif';
+    x.fillText('LAGO CENTRAL · ARMONÍA', S / 2, 462);
+    return mkTex(c, true, false);
+  }
+
   window.tileSet = tileSet;
   window.wallSet = wallSet;
   window.ceilSet = ceilSet;
   window.signAtlas = signAtlas;
+  window.sanctuarySteleTex = sanctuarySteleTex;
   window.rippleTex = rippleTex;
   window.causticTex = causticTex;
   window.shaftTex = shaftTex;
-  window.__boisPoolTex = { tileSet, wallSet, ceilSet, signAtlas, rippleTex, causticTex, shaftTex };
+  window.__boisPoolTex = { tileSet, wallSet, ceilSet, signAtlas, sanctuarySteleTex, rippleTex, causticTex, shaftTex };
 })();

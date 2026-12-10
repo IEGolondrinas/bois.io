@@ -29,7 +29,7 @@ for(let k=0;k<3000&&arSpots.length<7;k++){const x=-15+(hash(k,11.3)*2-1)*280,z=-
 }
 const arBulbMat=new THREE.MeshStandardMaterial({color:new THREE.Color(0x6e7a86).convertSRGBToLinear(),roughness:.28,metalness:.1,emissive:new THREE.Color(0xffb24d).convertSRGBToLinear(),emissiveIntensity:.04});
 const arLights=[],arMeshes=[];
-for(let i=0;i<(touch?2:3);i++){const pl=new THREE.PointLight(0xffb454,0,26,1.4);pl.castShadow=false;pl.userData.dyn=true;scene.add(pl);arLights.push(pl)}
+for(let i=0;i<(touch?2:3);i++){const pl=new THREE.PointLight(0xffb454,0,32,1.4);pl.castShadow=false;pl.userData.dyn=true;scene.add(pl);arLights.push(pl)}
 {const wd=[.45,.3,.18],dk=[.12,.12,.14],N=arSpots.length,NL=arLamps.length,M4=new THREE.Matrix4(),Q4=new THREE.Quaternion(),E4=new THREE.Euler(),P4=new THREE.Vector3(),S4=new THREE.Vector3(1,1,1),
  mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,flatShading:true}),
  bI=new THREE.InstancedMesh(merge([arBox(1.7,.08,.5,0,.5,0,wd),arBox(1.7,.5,.06,0,.82,-.22,wd),arBox(.08,.5,.45,-.7,.25,0,dk),arBox(.08,.5,.45,.7,.25,0,dk)]),mat,Math.max(1,N)),
@@ -39,7 +39,7 @@ for(let i=0;i<(touch?2:3);i++){const pl=new THREE.PointLight(0xffb454,0,26,1.4);
  arLamps.forEach((l,i)=>{E4.set(0,l.a,0);Q4.setFromEuler(E4);M4.compose(P4.set(l.x,l.y,l.z),Q4,S4);lI.setMatrixAt(i,M4);M4.compose(P4.set(l.x,l.y+2.62,l.z),Q4,S4);uI.setMatrixAt(i,M4);gp[i*3]=l.x;gp[i*3+1]=l.y+2.62;gp[i*3+2]=l.z});
  bI.count=N;lI.count=NL;uI.count=NL;
  for(const m of[bI,lI,uI]){if(window.__boisComputeInstBounds)window.__boisComputeInstBounds(m);else m.frustumCulled=false;scene.add(m);arMeshes.push(m)}bI.castShadow=lI.castShadow=!touch;
- var arGP=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(gp,3)),new THREE.PointsMaterial({map:arGlow,size:8.5,sizeAttenuation:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffca7a,fog:false,opacity:0}));arGP.frustumCulled=false;scene.add(arGP);arMeshes.push(arGP);
+ var arGP=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(gp,3)),new THREE.PointsMaterial({map:arGlow,size:11.5,sizeAttenuation:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffca7a,fog:false,opacity:0}));arGP.frustumCulled=false;scene.add(arGP);arMeshes.push(arGP);
  // Despeja árboles de procedimiento que invadan las bancas del Parque de los Cisnes (especialmente la banca principal).
  if(N&&typeof treeChunks!=='undefined'&&Array.isArray(treeChunks)){
   const _tm=new THREE.Matrix4(),_tp=new THREE.Vector3(),_tc=new THREE.Color();
@@ -101,7 +101,7 @@ function art(dt,tt){aurFrame(dt,tt);const st=WX.st,rain=st.rain||0,dk=Math.max(P
    if(idx<0){pl.intensity=0;continue}
    const l=arLamps[idx],fade=Math.max(0,1-Math.sqrt(_arTopD2[k])/58);
    pl.position.set(l.x,l.y+2.52,l.z);
-   pl.intensity=2.6*lampK*fade*(.975+.025*Math.sin(tt*2.1+idx*1.7));
+   pl.intensity=3.4*lampK*fade*(.975+.025*Math.sin(tt*2.1+idx*1.7));
   }
  }
  if(S.on&&arSpots[0]){const d=Math.hypot(S.x-arSpots[0].x,S.z-arSpots[0].z);if(!arSeen&&d<10){arSeen=1;showMsg('🦢 Parque de los Cisnes · dedicado a Exneyder')}else if(d>45)arSeen=0}}

@@ -63,6 +63,16 @@ for(let k=0;k<HR*HR;k++)if(hD[k]>0)hAdj[k]-=Math.min(8,Math.max(0,hD[k]-.35)*TS*
   const lifted=Math.max(mn,Math.min(mx,tmp[k]+(tmp[k]-g)*(.28*f)));
   hAdj[k]=clampShore(k,lifted);
  }
+ // Nivelar suavemente la huella del Parqueadero (X[34.5..69.7] Z[-18.5..33.0]) para que el terreno no atraviese el piso de concreto del Nivel 1.
+ for(let i=0;i<HR;i++)for(let j=0;j<HR;j++){
+  const wx=500-i*TS,wz=-500+j*TS;
+  const dx=Math.max(0,32.5-wx,wx-71.7),dz=Math.max(0,-20.5-wz,wz-35.0);
+  const d=Math.hypot(dx,dz);
+  if(d<6.0){
+   const k=i*HR+j,t=d<=0?1:1-(d/6.0)*(d/6.0)*(3-2*(d/6.0));
+   hAdj[k]=hAdj[k]*(1-t)+4.24*t;
+  }
+ }
 }
 
 const hRaw=(i,j)=>hAdj[Math.min(HR-1,Math.max(0,i))*HR+Math.min(HR-1,Math.max(0,j))];

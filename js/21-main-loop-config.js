@@ -33,7 +33,7 @@ function frame(){
   window.BOIS_FX?.stepGrain?.(dt,!!S.on,false,false);
   if(document.hidden){typeof carSoundMute==='function'&&carSoundMute();for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0;window.BOIS_FX?.resetMotionHistory?.();__scheduleFrame(false,true);return}
   __boisFrameLifecycle.sync();
-  if(window.__boisGuideOverlayOpen){typeof carSoundMute==='function'&&carSoundMute();window.__boisLoreTick?.();window.__boisStepTowerLift?.(0);window.__boisUpdateMinimap?.(performance.now());let drew=false;if(!PERF.worldPaused){drawWorld();PERF.worldPaused=true;drew=true}__scheduleFrame(drew,true);return}
+  if(window.__boisGuideOverlayOpen){typeof carSoundMute==='function'&&carSoundMute();window.__boisLoreTick?.();window.__boisStepTowerLift?.(0);window.__boisUpdateMinimap?.(performance.now());let drew=false;if(!PERF.worldPaused){window.__boisStepNightLights?.(0,performance.now()*.001);drawWorld();PERF.worldPaused=true;drew=true}__scheduleFrame(drew,true);return}
   PERF.worldPaused=false;
   // Si el jugador está en el menú/pausa, no gastar recursos del bucle.
   if(!S.on){
@@ -43,7 +43,7 @@ function frame(){
     window.BOIS_FX?.resetMotionHistory?.();
     window.__boisUpdateMinimap?.(performance.now());
     let drew=false;
-    if(!idleRendered&&window.__boisHasStartedGame){drawWorld();idleRendered=true;drew=true}
+    if(!idleRendered&&window.__boisHasStartedGame){window.__boisStepNightLights?.(0,performance.now()*.001);drawWorld();idleRendered=true;drew=true}
     __scheduleFrame(drew,true);
     return;
   }
@@ -233,6 +233,7 @@ function frame(){
       }
     }
     jumpQ=false;stepFx(px0,pz0,sw0);
+    window.__boisStepPoolPortal?.(dt);
   }
   if(PR.on)PR.step(dt);
   const inSubZone=PR.on;
@@ -246,6 +247,7 @@ function frame(){
       if(typeof arRB!=='undefined')arRB.visible=false;
       if(typeof arGP!=='undefined')arGP.visible=false;
       if(typeof arLights!=='undefined')for(const pl of arLights)pl.intensity=0;
+      window.__boisStepNightLights?.(0,performance.now()*.001);
       if(typeof rpFrame==='function')__safeRun('rpHide',()=>rpFrame(0,performance.now()*.001));
       if(typeof msFrame==='function')__safeRun('msHide',()=>msFrame(0,performance.now()*.001));
       if(typeof worldLife==='function')worldLife(performance.now()*.001);
@@ -305,6 +307,7 @@ function frame(){
     __safeRun('fauna',()=>fauna(dt,tt));
     if(PC)__safeRun('art',()=>art(dt,tt));
     if(window.__boisParkLifeFrame)__safeRun('parkLife',()=>window.__boisParkLifeFrame(dt,tt));
+    __safeRun('nightLights',()=>window.__boisStepNightLights?.(dt,tt));
     __safeRun('life2',()=>window.__life2&&window.__life2(dt,tt));
   }
   if(PERF.aux400>=.40){PERF.aux400=0;__safeRun('aux400',()=>{window.__boisCamFinderUpdate?.()})}

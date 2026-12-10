@@ -319,6 +319,13 @@ function carStep(dt) {
     const tgtHb = hb ? -0.45 : 0;
     CAR.hbPivot.rotation.x += (tgtHb - CAR.hbPivot.rotation.x) * Math.min(1, dt * 14);
   }
+  if (CAR.keychainPivot) {
+    const tgtKz = Math.max(-0.42, Math.min(0.42, -CAR.ay * 0.042));
+    const idleVib = CAR.on ? Math.sin(performance.now() * 0.028) * 0.018 * (0.4 + thr) : 0;
+    const tgtKx = Math.max(-0.35, Math.min(0.35, CAR.ax * 0.032)) + idleVib;
+    CAR.keychainPivot.rotation.z += (tgtKz - CAR.keychainPivot.rotation.z) * Math.min(1, dt * 10);
+    CAR.keychainPivot.rotation.x += (tgtKx - CAR.keychainPivot.rotation.x) * Math.min(1, dt * 10);
+  }
   if (CAR.radioLedMat) {
     CAR.radioLedMat.emissiveIntensity = CAR.radio > 0 ? 0.95 : 0;
   }

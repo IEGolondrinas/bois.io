@@ -57,6 +57,7 @@
   const max=touch?1100:2600;
   for(let n=0;n<max*30&&(grass.length+reeds.length+flowers.length+rocks.length)<max;n++){
    const x=(Math.random()*2-1)*475,z=(Math.random()*2-1)*475;
+   if(x>2&&x<23&&z>97&&z<111)continue;
    if(!window.__inLake||window.__inLake(x,z))continue;
    const ci=Math.floor(x/CS),cj=Math.floor(z/CS);let occupied=false;
    for(let a=-1;a<=1&&!occupied;a++)for(let b=-1;b<=1;b++)if(cells.has((ci+a)*4096+cj+b)){occupied=true;break}
@@ -85,6 +86,7 @@
   const padCount=touch?70:150,pads=new THREE.InstancedMesh(padGeo,padMat,padCount),pd=new THREE.Object3D(),padPos=[];
   for(let n=0;n<7000&&padPos.length<padCount;n++){
    const x=(Math.random()*2-1)*450,z=(Math.random()*2-1)*450;
+   if(x>2&&x<23&&z>97&&z<111)continue;
    if(!window.__inLake(x,z)||hAt(x,z)>WL-.35)continue;
    if(padPos.some(q=>Math.hypot(q.x-x,q.z-z)<5.5))continue;
    padPos.push({x,z});

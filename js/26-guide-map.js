@@ -39,7 +39,7 @@ function bgRenderJournal(){
   +'<button type="button" data-tp="-17.5,400">Graderías</button>'
   +'<button type="button" data-pr="1">Entrar a los Poolrooms</button>'
   +'<button type="button" id="bgCallCar2">Traer el auto cerca</button>'
-  +'</div></div>';
+  +'</div><p class="bgMuted" style="margin-top:8px">También puedes entrar y salir a pie por la Galería del Lago, en la orilla este del Lago Central.</p></div>';
  html+='<div class="bgBlock"><strong>Hora del día y clima</strong><p class="bgMuted">Cambia la luz del cielo, las estaciones o las condiciones climáticas en cualquier momento.</p><div class="bgControls">'
   +'<button type="button" data-tod="0">Auto</button>'
   +'<button type="button" data-tod="1">Mediodía</button>'
@@ -132,6 +132,9 @@ function bgBuildBase(){
  x.fillStyle='#343b42';x.strokeStyle='#e5dfd0';x.lineWidth=1.1;x.fillRect(-brL/2,-brW/2,brL,brW);x.strokeRect(-brL/2,-brW/2,brL,brW);
  x.fillStyle='#f0c93a';x.fillRect(-brL/2+2,-.45,brL-4,.9);
  x.restore();
+ // Galería del Lago (acceso físico a los Poolrooms, orilla este del lago)
+ x.fillStyle='#4cd3e0';x.strokeStyle='#143038';x.lineWidth=1.2;
+ x.fillRect(P(3.4),P(100.2),(17.5-3.4)/k,(107.8-100.2)/k);x.strokeRect(P(3.4),P(100.2),(17.5-3.4)/k,(107.8-100.2)/k);
  x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=1;for(let g=100;g<1000;g+=100){x.beginPath();x.moveTo(g/k,0);x.lineTo(g/k,W);x.moveTo(0,g/k);x.lineTo(W,g/k);x.stroke()}
  return c}
 function bgSyncFog(force){
@@ -152,7 +155,7 @@ function bgDrawMap(){const c=_mapCanvas||(_mapCanvas=document.getElementById('bg
  bgSyncFog(false);{x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(BGM.fog,0,0,w,w)}
  // nombres de lugares: los fijos siempre; el resto cuando la zona ya fue explorada
  const sw=w/800,lab=(t,X,Z,always)=>{if(!always&&!bgExplored(X,Z))return;x.font=(15*sw*1.25)+'px Georgia';x.textAlign='center';x.lineWidth=4;x.strokeStyle='rgba(8,14,16,.85)';x.fillStyle='#f2e9cf';const hw=x.measureText(t).width/2+6,cx=Math.max(hw,Math.min(w-hw,px(X)));x.strokeText(t,cx,py(Z));x.fillText(t,cx,py(Z))};
- lab('Playa',BEACH[0],BEACH[1]+26,true);lab('Torres gemelas',-18,-34,true);lab('El lago',-125,110,false);lab('La cumbre',-176,-295,false);
+ lab('Playa',BEACH[0],BEACH[1]+26,true);lab('Torres gemelas',-18,-34,true);lab('El lago',-125,110,false);lab('Galería del Lago',10,104-13,false);lab('La cumbre',-176,-295,false);
  if(typeof arSpots!=='undefined'&&arSpots[0])lab('Parque de los Cisnes',arSpots[0].x,arSpots[0].z-14,false);
  x.textAlign='left';
  if(BOIS_GUIDE.dev){for(const p of BOIS_GUIDE.points){x.fillStyle='#d2a36f';x.beginPath();x.rect(px(p.x)-5,py(p.z)-5,10,10);x.fill()}}
