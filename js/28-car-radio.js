@@ -956,9 +956,13 @@ function updateCarLights() {
   const night =
     (typeof PC !== 'undefined' && PC && PC.night > 0.52) ||
     (typeof tod !== 'undefined' && tod === 2);
-  for (const l of CAR.lights) l.intensity = night ? 2.5 : 0;
-  if (CAR.headMat) CAR.headMat.emissiveIntensity = night ? 1.75 : 0.75;
-  if (CAR.tailMat && !CAR.on) CAR.tailMat.emissiveIntensity = night ? 0.95 : 0.48;
+  const duskLow = typeof PC !== 'undefined' && PC && (PC.dusk || 0) > 0.45;
+  const wx = typeof WX !== 'undefined' && WX && WX.st ? WX.st : null;
+  const weatherLow = !!(wx && ((wx.fog || 0) > 0.45 || (wx.sc || 0) > 0.45 || (wx.rain || 0) > 0.55));
+  const beam = night ? 2.5 : (duskLow || weatherLow ? 1.45 : 0);
+  for (const l of CAR.lights) l.intensity = beam;
+  if (CAR.headMat) CAR.headMat.emissiveIntensity = night ? 1.75 : (beam > 0 ? 1.35 : 0.75);
+  if (CAR.tailMat && !CAR.on) CAR.tailMat.emissiveIntensity = night ? 0.95 : (beam > 0 ? 0.72 : 0.48);
   updateCarGlassMode();
 }
 

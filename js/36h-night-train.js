@@ -339,7 +339,8 @@ try{(()=>{
    const loc=at(ST.dir>0?ST.s:L-ST.s),sg=ST.dir>0?1:-1;
    const ldx=loc.dx*sg,ldz=loc.dz*sg,lln=Math.hypot(ldx,ldz)||1;
    const lux=ldx/lln,luz=ldz/lln;
-   return{len:L,mid,ux:dx/ln,uz:dz/ln,nx:-dz/ln,nz:dx/ln,lux,luz,lnx:-luz,lnz:lux,mode:ST.mode,s:ST.s,dir:ST.dir,loco:train&&train.loco?{x:train.loco.position.x,y:train.loco.position.y,z:train.loco.position.z}:null};
+   const isActive=ST.mode==='run'&&!!(train&&train.T&&train.T.visible&&train.loco&&train.loco.visible);
+   return{active:isActive,len:L,mid,ux:dx/ln,uz:dz/ln,nx:-dz/ln,nz:dx/ln,lux,luz,lnx:-luz,lnz:lux,mode:ST.mode,s:ST.s,dir:ST.dir,loco:train&&train.loco?{x:train.loco.position.x,y:train.loco.position.y,z:train.loco.position.z}:null};
   };
   window.__boisTren=v=>{
    if(v===false){forced=false;stop();if(G)G.visible=false;return}

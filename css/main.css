@@ -747,9 +747,29 @@ body.film-grain-active #filmGrainFx {
   }
 }
 
+.modalClose:focus-visible,
+.settingRow select:focus-visible,
+.settingToggle:focus-visible,
+.modalAction:focus-visible,
+#tb button:focus-visible,
+#gtaMinimap:focus-visible {
+  outline: 2px solid rgba(238, 198, 130, .82);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .filmGrainLayer {
     transform: none !important;
+  }
+  #bootScreen,
+  #bootProgress,
+  #carHud,
+  #carPrompt,
+  #gtaMinimap,
+  #controlsPanel,
+  .mNav button,
+  #menuScene {
+    transition-duration: 1ms !important;
   }
 }
 

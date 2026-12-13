@@ -194,40 +194,43 @@ try {
         const k = fw.dot(d);
         if (k > 0.25 && d.y > -0.02) {
           v.copy(d).multiplyScalar(100).add(cam.position).project(cam);
-          const night = PC ? PC.night || 0 : 0;
-          const cov = Math.min(1, (SKY.ov || 0) + (typeof WX !== 'undefined' && WX.st && WX.st.sc ? WX.st.sc : 0) * 0.85);
-          o = Math.pow((k - 0.25) / 0.75, 2.2) * (1 - night) * (1 - cov * 0.85) * Math.min(1, (d.y + 0.05) * 8);
+          if (v.z < 1) {
+            const night = PC ? PC.night || 0 : 0;
+            const dusk = PC ? PC.dusk || 0 : 0;
+            const cov = Math.min(1, (SKY.ov || 0) + (typeof WX !== 'undefined' && WX.st && WX.st.sc ? WX.st.sc : 0) * 0.85);
+            o = Math.pow((k - 0.25) / 0.75, 2.2) * (1 - night) * (1 - cov * 0.85) * Math.min(1, (d.y + 0.05) * 8) * (1 + dusk * 0.14);
 
-          if ((typeof PR !== 'undefined' && PR.on) || cam.position.z < -900) {
-            o = 0;
-          } else if (o > 0.004) {
-            const nowT = performance.now();
-            const moved2 = (cam.position.x - lastCamX) ** 2 + (cam.position.y - lastCamY) ** 2 + (cam.position.z - lastCamZ) ** 2;
-            if (nowT - lastOccT >= 70 || Math.abs(k - lastDot) > 0.025 || moved2 > 0.2) {
-              lastOccT = nowT;
-              lastDot = k;
-              lastCamX = cam.position.x;
-              lastCamY = cam.position.y;
-              lastCamZ = cam.position.z;
-              occTarget = sunOccludedFactor(env, cam.position.x, cam.position.y, cam.position.z, d.x, d.y, d.z, 95);
+            if ((typeof PR !== 'undefined' && PR.on) || cam.position.z < -900) {
+              o = 0;
+            } else if (o > 0.004) {
+              const nowT = performance.now();
+              const moved2 = (cam.position.x - lastCamX) ** 2 + (cam.position.y - lastCamY) ** 2 + (cam.position.z - lastCamZ) ** 2;
+              if (nowT - lastOccT >= 70 || Math.abs(k - lastDot) > 0.025 || moved2 > 0.2) {
+                lastOccT = nowT;
+                lastDot = k;
+                lastCamX = cam.position.x;
+                lastCamY = cam.position.y;
+                lastCamZ = cam.position.z;
+                occTarget = sunOccludedFactor(env, cam.position.x, cam.position.y, cam.position.z, d.x, d.y, d.z, 95);
+              }
+              const rate = Math.min(1, (dt || 0.016) * (occTarget > occ ? 22 : 12));
+              occ += (occTarget - occ) * rate;
+              o *= 1 - occ;
             }
-            const rate = Math.min(1, (dt || 0.016) * (occTarget > occ ? 22 : 12));
-            occ += (occTarget - occ) * rate;
-            o *= 1 - occ;
-          }
-          if (inMenu) o *= 0.52;
+            if (inMenu) o *= 0.52;
 
-          const x = ((v.x * 0.5 + 0.5) * 100).toFixed(1);
-          const y = ((-v.y * 0.5 + 0.5) * 100).toFixed(1);
-          const c = PC && PC.sc ? PC.sc : [1, 0.9, 0.7];
-          const r = (c[0] * 255) | 0, g = (c[1] * 255) | 0, b = (c[2] * 255) | 0;
-          const key = x + '|' + y + '|' + r + '|' + g + '|' + b;
-          if (key !== last) {
-            last = key;
-            el.style.background =
-              'radial-gradient(circle at ' + x + '% ' + y + '%,rgba(255,250,235,.95) 0,rgba(' +
-              r + ',' + g + ',' + b + ',.55) 7%,rgba(' + r + ',' + g + ',' + b + ',.22) 24%,rgba(' +
-              r + ',' + g + ',' + b + ',0) 62%)';
+            const x = ((v.x * 0.5 + 0.5) * 100).toFixed(1);
+            const y = ((-v.y * 0.5 + 0.5) * 100).toFixed(1);
+            const c = PC && PC.sc ? PC.sc : [1, 0.9, 0.7];
+            const r = (c[0] * 255) | 0, g = (c[1] * 255) | 0, b = (c[2] * 255) | 0;
+            const key = x + '|' + y + '|' + r + '|' + g + '|' + b;
+            if (key !== last) {
+              last = key;
+              el.style.background =
+                'radial-gradient(circle at ' + x + '% ' + y + '%,rgba(255,250,235,.95) 0,rgba(' +
+                r + ',' + g + ',' + b + ',.55) 7%,rgba(' + r + ',' + g + ',' + b + ',.22) 24%,rgba(' +
+                r + ',' + g + ',' + b + ',0) 62%)';
+            }
           }
         }
       }
@@ -245,6 +248,15 @@ try {
         glare(dt);
       } catch (e) {
         typeof __bw === 'function' && __bw('36f-shinkai#2', e);
+      }
+    };
+    window.__boisResetSunGlare = function () {
+      occ = 0;
+      occTarget = 0;
+      last = '';
+      if (el.dataset.o !== '0.00') {
+        el.dataset.o = '0.00';
+        el.style.opacity = '0';
       }
     };
   })();

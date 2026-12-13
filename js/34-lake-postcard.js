@@ -232,7 +232,7 @@
         const x = (Math.random() * 2 - 1) * 440;
         const z = (Math.random() * 2 - 1) * 440;
         if (!window.__inLake(x, z) || hAt(x, z) > WL - 1.15) continue;
-        if (flowerPositions.some(q => Math.hypot(q.x - x, q.z - z) < 14)) continue;
+        if (flowerPositions.some(q => { const dx = q.x - x, dz = q.z - z; return dx * dx + dz * dz < 196; })) continue;
         flowerPositions.push({ x, z });
       }
 

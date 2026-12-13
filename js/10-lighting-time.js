@@ -82,8 +82,10 @@ function updateForestMood(dt,tt){
  const st=WX.st||{},night=Math.max(0,Math.min(1,PC.night||0));
  const visibility=Math.max(0,1-night*.72)*(1-(st.rain||0)*.75)*(1-(st.sc||0)*.8);
  const op=(.16+.08*Math.sin(tt*.35))*visibility;
- dustMat.opacity=op;
+ if(Math.abs(dustMat.opacity-op)>.002)dustMat.opacity=op;
  if(op<=.005){forestMood.visible=false;forestBirds(dt);return}
+ const dusk=Math.max(0,Math.min(1,PC.dusk||0));
+ dustMat.color.setRGB(1*(1-night*.28)+dusk*.04,.91*(1-dusk*.20)*(1-night*.08),.74*(1-dusk*.34)+night*.26);
  forestMood.visible=true;forestMood.position.set(cam.position.x,0,cam.position.z);
  const arr=dustGeo.attributes.position.array,wind=(st.wind||0)*.18;
  for(let i=0;i<dustN;i++){

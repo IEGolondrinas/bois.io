@@ -5,7 +5,7 @@ function rpFrame(){}
 const msT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.5,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
 const msA=[];for(let i=0;i<14;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:msT,color:0xcfe3ea,transparent:true,opacity:0,depthWrite:false,fog:false})),a=Math.random()*6.283,r=Math.random()*150,s=70+Math.random()*70;
  sp.userData={x:-15+Math.cos(a)*r,z:-55+Math.sin(a)*r,p:Math.random()*6.28,y:WL+1.2+Math.random()*3};sp.scale.set(s,s*.35,1);sp.renderOrder=1;sp.visible=false;scene.add(sp);msA.push(sp)}
-let msV=0;
+let msV=0,msVis=false;
 function msFrame(dt,tt){const st=WX.st||{},rn=st.rain||0,k=Math.max(tod===1?.8:0,tod===3?1:0,(st.aut||0)*.8,st.fog||0)*(1-Math.min(1,rn*1.4)),subOff=uw||(typeof PR!=='undefined'&&PR.on),tg=subOff?0:k;msV+=(tg-msV)*Math.min(1,dt*.3);
  const wantVis=!subOff&&msV>.02;
  if(!wantVis&&!msVis)return;

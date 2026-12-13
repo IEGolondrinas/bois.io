@@ -61,6 +61,7 @@
    return !!o && typeof o === 'object' && !Array.isArray(o)
     && (o.mu === undefined || typeof o.mu === 'boolean')
     && (o.au === undefined || typeof o.au === 'boolean')
+    && (o.ms === undefined || typeof o.ms === 'boolean')
     && (o.q === undefined || (Number.isInteger(o.q) && o.q >= 0 && o.q <= 9))
     && (o.s === undefined || (Number.isFinite(o.s) && o.s > 0 && o.s < 10))
     && (o.v === undefined || (Number.isFinite(o.v) && o.v >= 0 && o.v <= 1))

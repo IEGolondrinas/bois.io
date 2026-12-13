@@ -25,7 +25,9 @@
     stepIdx: 0,
     lastActive: null,
     lastKey: '',
-    reducedMotion: null
+    reducedMotion: null,
+    fxEl: null,
+    layer: null
   };
 
   function isReducedMotion() {
@@ -90,8 +92,13 @@
     if (typeof document === 'undefined' || !document.body) return false;
     const g = getGrainAmount();
     const active = !!(isWorldActive && !isBlackout && !isWakeLock && g > 0.005);
-    const fxEl = document.getElementById('filmGrainFx');
-    const layer = fxEl && fxEl.querySelector ? fxEl.querySelector('.filmGrainLayer') : null;
+    let fxEl = GRAIN.fxEl;
+    if (!fxEl || fxEl.isConnected === false) {
+      fxEl = document.getElementById('filmGrainFx');
+      GRAIN.fxEl = fxEl || null;
+      GRAIN.layer = (fxEl && fxEl.querySelector) ? fxEl.querySelector('.filmGrainLayer') : null;
+    }
+    const layer = GRAIN.layer;
 
     if (active !== GRAIN.lastActive) {
       document.body.classList.toggle('film-grain-active', active);
@@ -304,6 +311,7 @@
 
     if (MB.rt && (MB.rtW !== w || MB.rtH !== h)) releaseRenderTarget();
 
+    let uniformsDirty = false;
     if (!MB.rt) {
       let dt = null;
       if (MB.hasDepth) {
@@ -327,6 +335,7 @@
       MB.rt.texture.generateMipmaps = false;
       MB.rtW = w;
       MB.rtH = h;
+      uniformsDirty = true;
     }
 
     if (!MB.quadScene) {
@@ -337,14 +346,17 @@
       MB.quadMesh = new T.Mesh(MB.quadGeo, MB.quadMat);
       MB.quadMesh.frustumCulled = false;
       MB.quadScene.add(MB.quadMesh);
+      uniformsDirty = true;
     }
 
-    MB.quadMat.uniforms.tColor.value = MB.rt.texture;
-    if (MB.hasDepth && MB.quadMat.uniforms.tDepth) {
-      MB.quadMat.uniforms.tDepth.value = MB.rt.depthTexture;
+    if (uniformsDirty) {
+      MB.quadMat.uniforms.tColor.value = MB.rt.texture;
+      if (MB.hasDepth && MB.quadMat.uniforms.tDepth) {
+        MB.quadMat.uniforms.tDepth.value = MB.rt.depthTexture;
+      }
+      MB.quadMat.uniforms.uTexel.value.set(1 / Math.max(1, MB.rtW), 1 / Math.max(1, MB.rtH));
+      MB.quadMat.uniforms.uMaxBlurPx.value = Math.max(8.0, Math.min(18.0, Math.round(MB.rtH * 0.016)));
     }
-    MB.quadMat.uniforms.uTexel.value.set(1 / Math.max(1, MB.rtW), 1 / Math.max(1, MB.rtH));
-    MB.quadMat.uniforms.uMaxBlurPx.value = Math.max(8.0, Math.min(18.0, Math.round(MB.rtH * 0.016)));
     return true;
   }
 
@@ -409,7 +421,7 @@
         if (MB.hasHistory) resetMotionHistory();
         else { MB.smoothMotion = 0; MB.lastRenderInfo = null; }
         if (ctx.setting <= 0.005 || ctx.qi <= 0 || ctx.dprReduced) releaseRenderTarget();
-        else releaseRenderTarget();
+        else if (!ctx.enabled || ctx.softwareGl) releaseRenderTarget();
       } else {
         MB.smoothMotion = 0;
         MB.lastRenderInfo = null;
@@ -518,6 +530,8 @@
     }
     GRAIN.lastActive = null;
     GRAIN.lastKey = '';
+    GRAIN.fxEl = null;
+    GRAIN.layer = null;
   }
 
   if (typeof window !== 'undefined' && typeof window.__boisRegisterDisposable === 'function') {

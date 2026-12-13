@@ -181,9 +181,12 @@ const api={
   if(stormVis){stormWasVis=true;for(const c of storm){const u=c.userData;u.az+=dt*(.004+st.sc*.009+st.stormGust*.003);const ce=Math.cos(u.el);c.position.set(cam.position.x+Math.sin(u.az)*ce*1750,cam.position.y+Math.sin(u.el)*1750,cam.position.z+Math.cos(u.az)*ce*1750);c.visible=true}}else if(stormWasVis){stormWasVis=false;for(const c of storm)c.visible=false}
   if(!subOff)stars.visible=p.night>.02&&ov<.55;else stars.visible=false;
   // partículas
-  if(!camInit||camP.distanceToSquared(cam.position)>2500){camP.copy(cam.position);camV.set(0,0,0);camInit=true}
-  else{rel.copy(cam.position).sub(camP).multiplyScalar(1/Math.max(dt,.001));if(rel.length()>140)rel.set(0,0,0);camV.lerp(rel,.25);camP.copy(cam.position)}
-  const rk=subRainOff?0:st.rain;rainL.visible=rk>.02;if(rainL.visible){rm.color.copy(c1).multiplyScalar(1.7).lerp(c3.setRGB(.7,.78,.88),.35);rm.opacity=.3+.2*rk;stepRain(dt,rk)}
+  const rk=subRainOff?0:st.rain;rainL.visible=rk>.02;
+  if(rainL.visible){
+   if(!camInit||camP.distanceToSquared(cam.position)>2500){camP.copy(cam.position);camV.set(0,0,0);camInit=true}
+   else{rel.copy(cam.position).sub(camP).multiplyScalar(1/Math.max(dt,.001));if(rel.length()>140)rel.set(0,0,0);camV.lerp(rel,.25);camP.copy(cam.position)}
+   rm.color.copy(c1).multiplyScalar(1.7).lerp(c3.setRGB(.7,.78,.88),.35);rm.opacity=.3+.2*rk;stepRain(dt,rk)
+  }else camInit=false;
   const lk=subOff?0:au*(1-st.rain*.7);leaves.visible=lk>.05;if(leaves.visible){leaves.material.opacity=Math.min(1,lk*1.4);stepLeaves(dt,lk)}
   // sonido de lluvia
   if(AU.ctx&&AU.nb){if(!st.ra){const C=AU.ctx,s=C.createBufferSource(),hp=C.createBiquadFilter(),lpf=C.createBiquadFilter(),g=C.createGain();s.buffer=AU.nb;s.loop=true;hp.type='highpass';hp.frequency.value=900;lpf.type='lowpass';lpf.frequency.value=6500;g.gain.value=0;s.connect(hp);hp.connect(lpf);lpf.connect(g);g.connect(C.destination);s.start();st.ra=g;st._raSrc=s;st._raNodes=[hp,lpf,g]}

@@ -29,7 +29,7 @@
   const picks = [];
   for(let i=0; i<cand.length*3 && picks.length<3; i++){
    const c = cand[Math.floor(Math.random()*cand.length)];
-   if(c && picks.every(q => Math.hypot(q[0]-c[0], q[1]-c[1]) > 110)) picks.push(c);
+   if(c && picks.every(q => {const dx=q[0]-c[0],dz=q[1]-c[1];return dx*dx+dz*dz > 12100})) picks.push(c);
   }
 
   // Materiales limpios
@@ -212,17 +212,22 @@
   const dt=Math.min(.1,Math.max(0,tt-last));last=tt;if(!dt)return;const n=nf(p),isUw=typeof uw!=='undefined'&&!!uw;
   const fx=S.on?S.x:cam.position.x,fy=S.on?S.y:cam.position.y,fz=S.on?S.z:cam.position.z;
   // aves
+  const flockVisOk=n<.8&&!isUw;
   if(!fl.on){fl.wait-=dt;if(fl.wait<=0&&n<.4&&!isUw)launch()}else{const cd=Math.cos(fl.d),sd=Math.sin(fl.d);fl.x+=cd*fl.sp*dt;fl.z+=sd*fl.sp*dt;
-   for(let i=0;i<NB;i++){const row=(i+1)>>1,sd_=i===0?0:(i%2?1:-1),bk=row*4.6,lt=sd_*row*3.3,fp=tt*7+i*1.7,fa=Math.sin(fp)*.9,
-     cx=fl.x-cd*bk-sd*lt,cz=fl.z-sd*bk+cd*lt,cy=fl.y+Math.sin(tt*.7+i)*.6,o=i*18,rx=-sd*1.45,rz=cd*1.45,bx=cd*.75,bz=sd*.75;
-    bp[o]=cx;bp[o+1]=cy;bp[o+2]=cz;bp[o+3]=cx+rx;bp[o+4]=cy+fa;bp[o+5]=cz+rz;bp[o+6]=cx-bx;bp[o+7]=cy;bp[o+8]=cz-bz;bp[o+9]=cx;bp[o+10]=cy;bp[o+11]=cz;bp[o+12]=cx-rx;bp[o+13]=cy+fa;bp[o+14]=cz-rz;bp[o+15]=cx-bx;bp[o+16]=cy;bp[o+17]=cz-bz}
-   bg.attributes.position.needsUpdate=true;if(Math.hypot(fl.x-fx,fl.z-fz)>700||n>.7){fl.on=false;fl.wait=rnd(25,70)}}
-  bm.visible=fl.on&&n<.8&&!isUw;bmat.opacity=.85*(1-n);
+   const fdx=fl.x-fx,fdz=fl.z-fz;
+   if(flockVisOk){
+    for(let i=0;i<NB;i++){const row=(i+1)>>1,sd_=i===0?0:(i%2?1:-1),bk=row*4.6,lt=sd_*row*3.3,fp=tt*7+i*1.7,fa=Math.sin(fp)*.9,
+      cx=fl.x-cd*bk-sd*lt,cz=fl.z-sd*bk+cd*lt,cy=fl.y+Math.sin(tt*.7+i)*.6,o=i*18,rx=-sd*1.45,rz=cd*1.45,bx=cd*.75,bz=sd*.75;
+     bp[o]=cx;bp[o+1]=cy;bp[o+2]=cz;bp[o+3]=cx+rx;bp[o+4]=cy+fa;bp[o+5]=cz+rz;bp[o+6]=cx-bx;bp[o+7]=cy;bp[o+8]=cz-bz;bp[o+9]=cx;bp[o+10]=cy;bp[o+11]=cz;bp[o+12]=cx-rx;bp[o+13]=cy+fa;bp[o+14]=cz-rz;bp[o+15]=cx-bx;bp[o+16]=cy;bp[o+17]=cz-bz}
+    bg.attributes.position.needsUpdate=true;
+   }
+   if(fdx*fdx+fdz*fdz>490000||n>.7){fl.on=false;fl.wait=rnd(25,70)}}
+  bm.visible=fl.on&&flockVisOk;bmat.opacity=.85*(1-n);
   // veleros
   for(const b of boats){const ax=b.x+Math.sin(b.h)*22,az=b.z+Math.cos(b.h)*22,ok=inM(ax,az)&&hAt(ax,az)<WL-.8;
    if(ok){b.h+=Math.sin(tt*.11+b.ph)*.05*dt;b.x+=Math.sin(b.h)*b.sp*dt;b.z+=Math.cos(b.h)*b.sp*dt}else b.h+=b.td*dt*.9;
    const g=b.g,bd2=(b.x-fx)*(b.x-fx)+(b.z-fz)*(b.z-fz);
-   if(!b.init||bd2<270400){b.init=1;g.position.set(b.x,WL+.05+waterH(b.x,b.z,tt)+Math.sin(tt*1.2+b.ph)*.03,b.z);g.rotation.set(Math.sin(tt*1.1+b.ph)*.03,b.h,Math.sin(tt*.9+b.ph)*.045+(ok?.05:0))}else{g.position.x=b.x;g.position.z=b.z;g.rotation.y=b.h}}
+   if(!b.init||bd2<78400){b.init=1;g.position.set(b.x,WL+.05+waterH(b.x,b.z,tt)+Math.sin(tt*1.2+b.ph)*.03,b.z);g.rotation.set(Math.sin(tt*1.1+b.ph)*.03,b.h,Math.sin(tt*.9+b.ph)*.045+(ok?.05:0))}else{g.position.x=b.x;g.position.z=b.z;g.rotation.y=b.h}}
   mL.opacity=Math.min(1,n*1.3);
   // peces
   fwait-=dt;if(fwait<=0){fwait=rnd(3,9);if(!isUw&&fy<WL+30){const f=fish.find(q=>q.t>=.9);if(f)for(let k=0;k<12;k++){const a=Math.random()*6.283,r=rnd(10,38),x=fx+Math.cos(a)*r,z=fz+Math.sin(a)*r;

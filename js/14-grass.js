@@ -34,10 +34,10 @@ gMat.onBeforeCompile=s=>{s.uniforms.uT=GU.t;s.uniforms.uW=GU.w;s.uniforms.uR=GU.
  s.fragmentShader='uniform sampler2D uGrassMask;uniform float uWet,uNight,uFogH;uniform vec3 uSunDir,uSunCol;varying vec2 vGrassUv;varying vec3 vGm;varying float vBladeH;varying vec3 vGrassWPos;\n'+s.fragmentShader
   .replace('#include <color_fragment>','#include <color_fragment>\nvec3 gm=texture2D(uGrassMask,vGrassUv).rgb;float pathMask=smoothstep(.30,.62,gm.g);float remain=1.-pathMask;float grassWeight=gm.b*remain/(gm.r*remain+gm.b*remain+pathMask+.001);if(grassWeight<.46)discard;diffuseColor.rgb*=vGm*mix(.60,1.06,vBladeH)*mix(1.,.82,clamp(uWet,0.,1.));')
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,.36,clamp(uWet,0.,1.)*vBladeH);')
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{\n vec3 gV=normalize(cameraPosition-vGrassWPos);\n float gBack=pow(clamp(dot(-gV,normalize(uSunDir)),0.,1.),2.8);\n float gSun=smoothstep(-.04,.16,uSunDir.y)*(1.-uNight);\n totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*(gBack*.48+.08)*gSun*vBladeH*.42;\n}')
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{\n vec3 gV=normalize(cameraPosition-vGrassWPos);\n float gBack=pow(clamp(dot(-gV,uSunDir),0.,1.),2.8);\n float gSun=smoothstep(-.04,.16,uSunDir.y)*(1.-uNight);\n totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*(gBack*.48+.08)*gSun*vBladeH*.42;\n}')
   .replace('#include <fog_fragment>','#include <fog_fragment>\n#ifdef USE_FOG\nif(uFogH>.001){\n float _gDist=length(vViewPosition);\n float _gHf=(1.-smoothstep(1.2,11.5,vGrassWPos.y))*uFogH*(1.-exp(-_gDist*.011))*smoothstep(5.,24.,_gDist);\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(_gHf,0.,.72));\n}\n#endif')};
 const gPool=[],gE=new THREE.Euler(),gQ=new THREE.Quaternion(),gM=new THREE.Matrix4(),gP=new THREE.Vector3(),gS=new THREE.Vector3(),gC=new THREE.Color();
-for(let i=0;i<(2*GR+1)**2;i++){const m=new THREE.InstancedMesh(gGeo,gMat,GN);m.count=0;m.frustumCulled=false;m.visible=false;m.receiveShadow=!touch;m.setColorAt(0,gC.setRGB(1,1,1));scene.add(m);gPool.push({m,k:null,ax:0,az:0,cy:0,fullCount:0})}
+for(let i=0;i<(2*GR+1)**2-4;i++){const m=new THREE.InstancedMesh(gGeo,gMat,GN);m.count=0;m.frustumCulled=false;m.visible=false;m.receiveShadow=!touch;m.setColorAt(0,gC.setRGB(1,1,1));scene.add(m);gPool.push({m,k:null,ax:0,az:0,cy:0,fullCount:0})}
 const gNB=arNB;
 const gTB=atob(TRAIL_MASK_B64),gTO=[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]]/* v162e: constante hoisted (antes se creaba un array por brizna candidata) */,gOnTrail=(x,z)=>{for(const o of gTO){const ix=Math.max(0,Math.min(511,Math.round((500-x-o[0])*.511))),iy=Math.max(0,Math.min(511,Math.round((500-z-o[1])*.511))),k=iy*512+ix;if(gTB.charCodeAt(k>>3)&(1<<(k&7)))return true}return false};
 function gFill(p,cx,cz){const m=p.m;let n=0;const ca=AP.cr||[];
@@ -72,5 +72,5 @@ function grass(dt,tt){GU.t.value=tt;GU.w.value=.7+(WX.st.rain||0)*1.6+(WX.st.sc|
  for(const p of gPool){let v=p.k!==null&&p.fullCount>0;
   if(v){const dx=(p.ax+.5)*CSZ-px,dz=(p.az+.5)*CSZ-pz,d2=dx*dx+dz*dz;
    if(d2>lim)v=false;else if(d2>400){gSph.center.set(px+dx,p.cy,pz+dz);gSph.radius=17;v=FR.intersectsSphere(gSph)}}
-  p.m.visible=v;if(v)p.m.count=gScale<1?Math.floor(p.fullCount*gScale):p.fullCount}}
+  if(p.m.visible!==v)p.m.visible=v;if(v){const cnt=gScale<1?Math.floor(p.fullCount*gScale):p.fullCount;if(p.m.count!==cnt)p.m.count=cnt}}}
 // v52: mecánica del DeLorean retirada; se conserva el mundo y su ambientación.

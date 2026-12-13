@@ -248,6 +248,7 @@ function frame(){
       if(typeof arGP!=='undefined')arGP.visible=false;
       if(typeof arLights!=='undefined')for(const pl of arLights)pl.intensity=0;
       window.__boisStepNightLights?.(0,performance.now()*.001);
+      window.__boisResetSunGlare?.();
       if(typeof rpFrame==='function')__safeRun('rpHide',()=>rpFrame(0,performance.now()*.001));
       if(typeof msFrame==='function')__safeRun('msHide',()=>msFrame(0,performance.now()*.001));
       if(typeof worldLife==='function')worldLife(performance.now()*.001);
@@ -333,7 +334,7 @@ function frame(){
       const tdExtra=perfReduced?-45:15;
       const tdLim=Math.max(165,QS[qi].td+tdExtra)**2;
       const shLim=R.shadowMap.enabled?(perfReduced?8100:12100):0;
-      for(const c of treeChunks){const d2=c.s.center.distanceToSquared(cam.position);c.m.visible=(FR.intersectsSphere(c.s)&&d2<tdLim)||(shLim>0&&d2<shLim)}
+      for(const c of treeChunks){const d2=c.s.center.distanceToSquared(cam.position);const vis=(FR.intersectsSphere(c.s)&&d2<tdLim)||(shLim>0&&d2<shLim);if(c.m.visible!==vis)c.m.visible=vis}
     }
   }
   const shTick=qi>=3?.55:qi>=2?.40:.28;

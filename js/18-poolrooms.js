@@ -672,7 +672,7 @@ const PR=(()=>{
   P.on=true;prEnterAge=0;
   if(Array.isArray(retPos)&&retPos.length>=2){P.ret=[retPos[0],retPos[1]];P.retYaw=typeof retYaw==='number'?retYaw:S.yaw}
   else{P.ret=[S.x,S.z];P.retYaw=S.yaw}
-  S.x=0;S.z=0;S.y=PY+.02;S.vy=0;S.yaw=0;S.pitch=0;S.sw=false;S.fly=false;A.lx=S.x;A.lz=S.z;A.step=0;
+  S.x=0;S.z=0;S.y=PY+.02;S.vy=0;S.yaw=0;S.pitch=0;S.sw=false;S.fly=false;S.crouch=false;S.ladder=null;A.lx=S.x;A.lz=S.z;A.step=0;
   cam.far=115;cam.updateProjectionMatrix();eb.style.display='block';eb.setAttribute?.('aria-hidden','false');flash(true);
   try{if(AU.wg&&AU.ctx)AU.wg.gain.setTargetAtTime(0,AU.ctx.currentTime,.12);if(AU.wf&&AU.ctx)AU.wf.frequency.setTargetAtTime(180,AU.ctx.currentTime,.2)}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#3',e)}
   showMsg('🏊 Galería del Lago (Nivel 37) · Sube la escalera sur o pulsa Retroceso para volver');
@@ -685,7 +685,7 @@ const PR=(()=>{
   S.x=P.ret[0];S.z=P.ret[1];
   const gh=typeof ground==='function'?ground(S.x,S.z,300):(typeof hAt==='function'?hAt(S.x,S.z):WL+.5);
   S.y=Math.max((typeof WL==='number'?WL:1.4)+.15,gh+.08);
-  S.vy=0;S.sw=false;if(typeof P.retYaw==='number')S.yaw=P.retYaw;
+  S.vy=0;S.sw=false;S.crouch=false;if(typeof P.retYaw==='number')S.yaw=P.retYaw;
   cam.far=2600;cam.updateProjectionMatrix();eb.style.display='none';eb.setAttribute?.('aria-hidden','true');flash(false);showMsg('De vuelta en la isla');ambOff();
   try{if(AU.wg&&AU.ctx)AU.wg.gain.setTargetAtTime(0,AU.ctx.currentTime,.35)}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#4',e)}
  };

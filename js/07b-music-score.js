@@ -309,7 +309,7 @@
     try {
       if (typeof window !== 'undefined' && typeof window.__boisTrenInfo === 'function') {
         const ti = window.__boisTrenInfo();
-        if (ti && ti.active && ti.loco && player) {
+        if (ti && (ti.active || ti.mode === 'run') && ti.loco && player) {
           const dTrain = Math.hypot(player.x - ti.loco.x, player.z - ti.loco.z);
           nightTrainNear = dTrain < (M.themeId === 'night_train' ? 116 : 88);
         }

@@ -29,12 +29,42 @@
   listen(sound,'click',()=>{AU.on=!AU.on;sync();window.__saveBoisCfg?.();if(typeof showMsg==='function')showMsg(AU.on?'Sonido activado':'Sonido silenciado')});
   listen(music,'click',()=>{const cur=window.BOIS_SCORE?window.BOIS_SCORE.on:true;if(window.BOIS_SCORE)window.BOIS_SCORE.on=!cur;sync();window.__saveBoisCfg?.();if(typeof showMsg==='function')showMsg(!cur?'Música de fondo activada':'Música de fondo silenciada')});
   listen(nature,'click',()=>{MU.on=!MU.on;sync();window.__saveBoisCfg?.();if(typeof showMsg==='function')showMsg(MU.on?'Sonidos de naturaleza activados':'Sonidos de naturaleza apagados')});
+  const resetBtn=document.getElementById('menuResetDefaults');
+  let resetArm=false,resetTid=0;
+  const disarmReset=()=>{resetArm=false;if(resetTid){clearTimeout(resetTid);resetTid=0}if(resetBtn)resetBtn.textContent='Restablecer'};
+  listen(resetBtn,'click',()=>{
+    if(!resetArm){
+      resetArm=true;
+      if(resetBtn)resetBtn.textContent='¿Confirmar?';
+      resetTid=setTimeout(disarmReset,3200);
+      return;
+    }
+    disarmReset();
+    if(typeof MU==='object'&&MU)MU.on=true;
+    if(typeof AU==='object'&&AU)AU.on=true;
+    if(window.BOIS_SCORE)window.BOIS_SCORE.on=true;
+    if(typeof SENS==='number')SENS=0.0022;
+    if(typeof boisSetVol==='function')boisSetVol(1);
+    if(typeof BOIS_OPT==='object'&&BOIS_OPT){BOIS_OPT.bob=true;BOIS_OPT.invY=false;BOIS_OPT.grain=0.25;BOIS_OPT.motionBlur=0.35}
+    if(typeof WX!=='undefined'&&WX.setMode)WX.setMode(0);
+    if(typeof setQ==='function'){
+      const sw=!!window.__boisIsSoftwareGl;
+      const defQ=sw?0:((typeof touch!=='undefined'&&touch)||(navigator.hardwareConcurrency||8)<=4?1:2);
+      setQ(defQ,false);
+    }
+    window.BOIS_FX?.syncGrain?.();
+    window.BOIS_FX?.setMotionBlur?.(0.35);
+    sync();
+    window.__saveBoisCfg?.();
+    if(typeof showMsg==='function')showMsg('Ajustes restablecidos a los valores iniciales');
+  });
   listen(document.getElementById('confirmExit'),'click',()=>{
     const hint=document.getElementById('exitHint');
     try{window.close()}catch(e){}
     if(hint)hint.textContent='El navegador no permitió cerrar la pestaña automáticamente. Ya puedes cerrarla normalmente. ¡Gracias por jugar!';
   });
   sync();
+  unsubs.push(disarmReset);
  };
  listen(window,'load',initModals);
  window.__boisMenuModalsDispose=()=>{while(unsubs.length){try{unsubs.pop()()}catch(_){}}};

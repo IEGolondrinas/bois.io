@@ -588,14 +588,20 @@ function carSoundOff() {
   }
 }
 
-let __carHudKey = '', __carLightT = 0, __carHudEls = null, __carHudBox = null, __carPromptBox = null;
+let __carHudKey = '', __carLightT = 0, __carRadioT = 0, __carLastRadio = -1, __carLastTrackLabel = '', __carHudEls = null, __carHudBox = null, __carPromptBox = null;
 function carUiFrame(dt) {
   __carLightT -= dt;
   if (__carLightT <= 0) { __carLightT = 1; updateCarLights(); }
   if (!CAR.on) return;
   const kmh = Math.round(Math.abs(CAR.speed) * 3.6);
-  const track = CAR.radio > 0 ? resolveCarRadioTrack(CAR.radio, CAR.radio === 4 ? carRadioAmbientMood() : null) : null;
-  const trackLabel = track && track.title ? track.title : '';
+  __carRadioT -= dt;
+  if (CAR.radio !== __carLastRadio || __carRadioT <= 0) {
+    __carLastRadio = CAR.radio;
+    __carRadioT = 0.25;
+    const track = CAR.radio > 0 ? resolveCarRadioTrack(CAR.radio, CAR.radio === 4 ? carRadioAmbientMood() : null) : null;
+    __carLastTrackLabel = track && track.title ? track.title : '';
+  }
+  const trackLabel = __carLastTrackLabel;
   const rn = CAR.radio > 0 ? CAR_STATIONS[CAR.radio].name : 'Radio apagada';
   const gear = (Math.abs(CAR.speed) < 0.4 && CAR.thr === 0) ? 'N' : (CAR.gear < 0 ? 'R' : String(CAR.gear));
   const rp = Math.round(Math.max(0, Math.min(1, (CAR.rpm - 800) / (CAR_CFG.redline - 800))) * 50) * 2;

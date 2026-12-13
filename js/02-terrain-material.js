@@ -3,7 +3,7 @@
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.1,2600);
 const lin=(r,g,b)=>new THREE.Color(r,g,b).convertSRGBToLinear();
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
-const detail=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#d9d9d9';x.fillRect(0,0,w,h);for(let i=0;i<6000;i++){const v=140+Math.random()*115|0;x.fillStyle=`rgba(${v},${v},${v},.4)`;const s=1+Math.random()*3;x.fillRect(Math.random()*w,Math.random()*h,s,s)}});
+const detail=canvasTex(256,256,(x,w,h)=>{const im=x.createImageData(w,h),d=im.data;d.fill(217);for(let i=3;i<d.length;i+=4)d[i]=255;for(let i=0;i<6000;i++){const v=140+Math.random()*115|0,s=1+(Math.random()*3|0),px=Math.random()*w|0,py=Math.random()*h|0,ex=Math.min(w,px+s),ey=Math.min(h,py+s);for(let yy=py;yy<ey;yy++)for(let xx=px;xx<ex;xx++){const o=(yy*w+xx)*4;d[o]=d[o]*.6+v*.4;d[o+1]=d[o+1]*.6+v*.4;d[o+2]=d[o+2]*.6+v*.4}}x.putImageData(im,0,0)});
 // v11: capas de textura ORIGINALES del terreno (suelo / camino / pasto) y su mapa de mezcla, recuperadas de sharedassets0 del juego
 // TEXD → data/terrain-textures.js
 const spU={uT0:{value:null},uT1:{value:null},uT2:{value:null},uSp:{value:null},uOn:{value:0},uHQ:{value:1},uWet:{value:0},uRain:{value:0},uTime:{value:0},uSunDir:{value:new THREE.Vector3(-.45,.8,.4)},uSunCol:{value:new THREE.Color(1,.95,.82)},uNight:{value:0},uFogH:{value:0}};

@@ -88,7 +88,7 @@
    const x=(Math.random()*2-1)*450,z=(Math.random()*2-1)*450;
    if(x>2&&x<23&&z>97&&z<111)continue;
    if(!window.__inLake(x,z)||hAt(x,z)>WL-.35)continue;
-   if(padPos.some(q=>Math.hypot(q.x-x,q.z-z)<5.5))continue;
+   if(padPos.some(q=>{const dx=q.x-x,dz=q.z-z;return dx*dx+dz*dz<30.25}))continue;
    padPos.push({x,z});
   }
   pads.count=padPos.length;pads.castShadow=false;pads.receiveShadow=false;

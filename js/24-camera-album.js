@@ -122,13 +122,17 @@ body.cam-finder-active #carPrompt,body.cam-finder-active #carHud,body.cam-finder
 #camFinder .cf-top{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;text-shadow:0 1px 6px #000}
 #camFinder .cf-place{display:flex;align-items:center;gap:8px;background:rgba(8,12,15,.55);padding:5px 10px;border:1px solid rgba(240,230,205,.18)}
 #camFinder .cf-dot{width:7px;height:7px;border-radius:50%;background:#e4b66f;box-shadow:0 0 8px #e4b66f}
-#camFinder .cf-meta{background:rgba(8,12,15,.55);padding:5px 10px;border:1px solid rgba(240,230,205,.18);color:#dcd3be}
+#camFinder .cf-meta{display:flex;align-items:center;gap:8px;background:rgba(8,12,15,.55);padding:5px 10px;border:1px solid rgba(240,230,205,.18);color:#dcd3be}
+#camFinder .cf-pips{display:inline-flex;gap:3px;align-items:center}
+#camFinder .cf-pip{width:10px;height:4px;background:rgba(240,230,205,.24);transition:background .15s ease,transform .15s ease}
+#camFinder .cf-pip.on{background:#e4b66f;transform:scaleY(1.35)}
 #camFinder .cf-bot{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(8,12,15,.72);border:1px solid rgba(240,230,205,.22);padding:7px 14px;font-size:11px;color:#ded6c3;white-space:nowrap;max-width:92vw}
 #camFinder .cf-touch{display:none;pointer-events:auto;gap:8px;align-items:center}
 #camFinder.is-touch .cf-desk{display:none}
 #camFinder.is-touch .cf-touch{display:flex}
 #camFinder .cf-btn{border:1px solid rgba(240,230,205,.35);background:rgba(255,255,255,.07);color:#f5eedc;padding:6px 11px;font:12px system-ui,sans-serif;cursor:pointer}
 #camFinder .cf-btn.cf-shoot{background:rgba(228,182,111,.25);border-color:#e4b66f;font-weight:600}
+#camFinder .cf-btn:focus-visible,#camAlbum button:focus-visible,#camLight button:focus-visible{outline:2px solid rgba(238,198,130,.82);outline-offset:2px}
 
 #camAlbum{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,34px);background:rgba(5,8,10,.94);color:#eee8d9;font-family:Georgia,serif}
 #camAlbum .cam-sheet{width:min(100%,1040px);max-height:94vh;overflow:auto;background:linear-gradient(145deg,rgba(29,31,30,.98),rgba(12,15,17,.98));border:1px solid rgba(218,202,166,.32);box-shadow:0 24px 90px #000;padding:clamp(18px,3vw,32px)}
@@ -224,7 +228,7 @@ body.cam-finder-active #carPrompt,body.cam-finder-active #carHud,body.cam-finder
     '<div class="cf-grid-h"></div><div class="cf-grid-v"></div>' +
     '<i class="cf-corner cf-tl"></i><i class="cf-corner cf-tr"></i><i class="cf-corner cf-bl"></i><i class="cf-corner cf-br"></i>' +
     '<div class="cf-ret"></div>' +
-    '<div class="cf-top"><span class="cf-place"><i class="cf-dot"></i><b id="cfPlace">Isla</b></span><span class="cf-meta" id="cfMeta">1.35×</span></div>' +
+    '<div class="cf-top"><span class="cf-place"><i class="cf-dot"></i><b id="cfPlace">Isla</b></span><span class="cf-meta"><span id="cfMeta">1.4×</span><span class="cf-pips" id="cfPips"><i class="cf-pip"></i><i class="cf-pip on"></i><i class="cf-pip"></i><i class="cf-pip"></i></span></span></div>' +
     '<div class="cf-bot">' +
     '<span class="cf-desk">Clic o P · fotografiar · Rueda o +/- · zoom · Mayús+P · descargar PNG · Clic der. · cerrar</span>' +
     '<span class="cf-touch">' +
@@ -244,10 +248,14 @@ body.cam-finder-active #carPrompt,body.cam-finder-active #carHud,body.cam-finder
     const pl = document.getElementById('cfPlace');
     const mt = document.getElementById('cfMeta');
     const zt = document.getElementById('cfZoomTxt');
+    const pips = document.getElementById('cfPips');
     const zLabel = finder.zoom.toFixed(1) + '×';
     if (pl) pl.textContent = camDetectPlace();
     if (mt) mt.textContent = zLabel + ' · ' + camDetectMood();
     if (zt) zt.textContent = zLabel;
+    if (pips && pips.children) {
+      for (let i = 0; i < pips.children.length; i++) pips.children[i].classList.toggle('on', i === finder.zoomIdx);
+    }
   }
 
   function openFinder() {
@@ -378,6 +386,9 @@ body.cam-finder-active #carPrompt,body.cam-finder-active #carHud,body.cam-finder
   const camAlbum = document.createElement('div');
   camAlbum.id = 'camAlbum';
   camAlbum.style.display = 'none';
+  camAlbum.setAttribute?.('role', 'dialog');
+  camAlbum.setAttribute?.('aria-modal', 'true');
+  camAlbum.setAttribute?.('aria-label', 'Álbum de la isla');
   camAlbum.setAttribute?.('aria-hidden', 'true');
   camAlbum.innerHTML =
     '<section class="cam-sheet">' +
@@ -546,6 +557,7 @@ body.cam-finder-active #carPrompt,body.cam-finder-active #carHud,body.cam-finder
       window.__boisGuideIgnoreNextUnlock = true;
       document.exitPointerLock?.();
     }
+    camAlbum.querySelector('.cam-close')?.focus?.();
   }
 
   function closeCameraGallery() {

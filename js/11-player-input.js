@@ -18,7 +18,7 @@ function beginFromMenu(){
 }
 const __piKeydown=e=>{
 if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
-if(e.code==='Escape'&&!e.repeat&&!e.defaultPrevented&&S.on&&!window.__boisGuideOverlayOpen&&!(typeof camAlbum!=='undefined'&&camAlbum&&camAlbum.style.display==='flex')&&!(typeof PR!=='undefined'&&PR.on)&&!document.pointerLockElement){
+if(e.code==='Escape'&&!e.repeat&&!e.defaultPrevented&&S.on&&!window.__boisGuideOverlayOpen&&!(typeof camAlbum!=='undefined'&&camAlbum&&camAlbum.style.display==='flex')&&!document.pointerLockElement){
   e.preventDefault();
   if(window.__boisCamFinder&&window.__boisCamFinder.on){window.__boisCamFinderClose?.();return;}
   window.__boisCamFinderClose?.();for(const k in keys)keys[k]=0;jumpQ=false;S.on=false;$('go').textContent='Continuar paseo';$('go').disabled=false;$('ov').style.display='flex';return;

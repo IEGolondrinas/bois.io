@@ -105,7 +105,7 @@ void main(){
  vec3 tw=mix(vec3(1.,.66,.28),vec3(.98,.40,.58),smoothstep(0.,.16,t));
  tw=mix(tw,vec3(.46,.30,.72),smoothstep(.12,.42,t));
  tw=mix(tw,vec3(.12,.16,.46),smoothstep(.38,.95,t));
- float az2=max(dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(uSun.x,0.,uSun.z)+1e-4)),0.);
+ float az2=max(az,0.);
  col=mix(col,tw,du*(.30+.45*az2)*smoothstep(-.04,.05,y));
 
  // Sol y Luna detrás de las nubes para que las nubes los tapen de forma realista
@@ -331,6 +331,14 @@ vec2 wDet(vec2 p,float t,float sc,vec2 vel,float rot){
  vec3 n=texture2D(uWN,q).rgb*2.-1.;
  return n.xz/max(n.y,.25);
 }
+ vec3 wSkyAmb(){
+ vec3 c=mix(uSkyHor,uSkyMid,smoothstep(0.,.38,.55));
+ c=mix(c,uSkyTop,smoothstep(.26,.95,.55));
+ float mistK=clamp(uSkyOv*.75+uSkyCs*.45,0.,1.);
+ vec3 mistC=vec3(dot(c,vec3(.28,.52,.20)))*mix(.95,.65,uSkyCs);
+ c=mix(c,mistC,mistK*.62);
+ return pow(max(c,vec3(0.)),vec3(1.55));
+}
 vec3 wSky(vec3 r){
  float y=max(r.y,0.);
  vec3 c=mix(uSkyHor,uSkyMid,smoothstep(0.,.38,y));
@@ -386,7 +394,7 @@ float wFr=(.025+.975*pow(1.-wNV,4.6))*wFront*mix(.42,1.,smoothstep(0.,.45,wDe));
 vec3 wSh=vec3(.16,.46,.40);vec3 wMi=vec3(.032,.21,.26);vec3 wDp=vec3(.010,.055,.105);
 vec3 wc=mix(wSh,wMi,smoothstep(0.,2.1,wDe));
 wc=mix(wc,wDp,smoothstep(1.4,6.4,wDe));
-vec3 wSA=wSky(vec3(0.,.55,.83));float wSL=dot(wSA,vec3(.299,.587,.114));
+vec3 wSA=wSkyAmb();float wSL=dot(wSA,vec3(.299,.587,.114));
 wc*=mix(vec3(1.),clamp(wSA/max(wSL,.01),.48,1.45),.74);
 wc=mix(wc,wc*.55+vec3(.04,.065,.075),clamp(uWaterStorm*.7+uWaterRain*.3,0.,1.));
 // v191: de noche el color base del agua se oscurece (antes solo cambiaba de tono y seguía brillando como de día)
