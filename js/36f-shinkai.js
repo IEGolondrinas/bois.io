@@ -186,19 +186,20 @@ try {
     const env = { hAt, cells, TA, CS, blockers: window.__boisSunBlockers };
 
     function glare(dt) {
-      const d = sun && sun.userData.d;
+      const d = (typeof SD !== 'undefined' && SD && SD.lengthSq && SD.lengthSq() > 0.001) ? SD : (sun && sun.userData.d);
       let o = 0;
       const inMenu = !S.on && !(typeof PR !== 'undefined' && PR.on);
       if (d && !uw && !document.hidden && !window.__boisSuppressSunGlare && !window.__boisGuideOverlayOpen && (S.on || inMenu)) {
         cam.getWorldDirection(fw);
         const k = fw.dot(d);
-        if (k > 0.25 && d.y > -0.02) {
+        if (k > 0.25 && d.y > -0.025) {
           v.copy(d).multiplyScalar(100).add(cam.position).project(cam);
           if (v.z < 1) {
             const night = PC ? PC.night || 0 : 0;
             const dusk = PC ? PC.dusk || 0 : 0;
             const cov = Math.min(1, (SKY.ov || 0) + (typeof WX !== 'undefined' && WX.st && WX.st.sc ? WX.st.sc : 0) * 0.85);
-            o = Math.pow((k - 0.25) / 0.75, 2.2) * (1 - night) * (1 - cov * 0.85) * Math.min(1, (d.y + 0.05) * 8) * (1 + dusk * 0.14);
+            const sunAbove = Math.max(0, Math.min(1, (d.y + 0.025) * 7.5));
+            o = Math.pow((k - 0.25) / 0.75, 2.2) * (1 - night) * (1 - cov * 0.85) * sunAbove * (1 + dusk * 0.14);
 
             if ((typeof PR !== 'undefined' && PR.on) || cam.position.z < -900) {
               o = 0;
@@ -223,13 +224,14 @@ try {
             const y = ((-v.y * 0.5 + 0.5) * 100).toFixed(1);
             const c = PC && PC.sc ? PC.sc : [1, 0.9, 0.7];
             const r = (c[0] * 255) | 0, g = (c[1] * 255) | 0, b = (c[2] * 255) | 0;
+            const hr = Math.min(255, r + 18), hg = Math.max(0, (g * 0.88) | 0), hb = Math.min(255, ((b * 0.92) | 0) + 12);
             const key = x + '|' + y + '|' + r + '|' + g + '|' + b;
             if (key !== last) {
               last = key;
               el.style.background =
-                'radial-gradient(circle at ' + x + '% ' + y + '%,rgba(255,250,235,.95) 0,rgba(' +
-                r + ',' + g + ',' + b + ',.55) 7%,rgba(' + r + ',' + g + ',' + b + ',.22) 24%,rgba(' +
-                r + ',' + g + ',' + b + ',0) 62%)';
+                'radial-gradient(circle at ' + x + '% ' + y + '%,rgba(255,252,240,.96) 0,rgba(' +
+                r + ',' + g + ',' + b + ',.62) 6%,rgba(' + r + ',' + g + ',' + b + ',.28) 18%,rgba(' +
+                hr + ',' + hg + ',' + hb + ',.12) 34%,rgba(' + hr + ',' + hg + ',' + hb + ',0) 66%)';
             }
           }
         }

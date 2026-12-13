@@ -76,12 +76,22 @@ function forestBirds(dt){
  }
  setTimeout(()=>{try{root.disconnect()}catch(e){typeof __bw==='function'&&__bw('10-lighting-time#1',e)}},800);
 }
+let _fmTreeDense=0,_fmTreeTick=0;
 function updateForestMood(dt,tt){
  if(!PC||uw||PR.on){forestMood.visible=false;return}
  if((typeof qi!=='undefined'&&qi===0)||window.__boisIsSoftwareGl){forestMood.visible=false;forestBirds(dt);return}
+ _fmTreeTick-=dt;
+ if(_fmTreeTick<=0){
+  _fmTreeTick=.45;
+  if(typeof tCells!=='undefined'&&typeof CS!=='undefined'){
+   const ti=Math.floor(cam.position.x/CS),tj=Math.floor(cam.position.z/CS);let cnt=0;
+   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const L=tCells.get((ti+a)*4096+(tj+b));if(L)cnt+=L.length}
+   _fmTreeDense=Math.min(1,cnt/14);
+  }else _fmTreeDense=0;
+ }
  const st=WX.st||{},night=Math.max(0,Math.min(1,PC.night||0));
  const visibility=Math.max(0,1-night*.72)*(1-(st.rain||0)*.75)*(1-(st.sc||0)*.8);
- const op=(.16+.08*Math.sin(tt*.35))*visibility;
+ const op=(.14+.08*Math.sin(tt*.35)+.14*_fmTreeDense)*visibility;
  if(Math.abs(dustMat.opacity-op)>.002)dustMat.opacity=op;
  if(op<=.005){forestMood.visible=false;forestBirds(dt);return}
  const dusk=Math.max(0,Math.min(1,PC.dusk||0));
@@ -117,7 +127,7 @@ function skyStep(dt){if(!scene.background)scene.background=new THREE.Color();if(
 const SCP={top:[.15,.10,.26],mid:[.31,.40,.33],hor:[.62,.68,.42]};// paleta supercélula: violeta profundo / gris verdoso / resplandor amarillo-verde
 function scMix(a,k,nl,c,out){const o=out||[0,0,0];o[0]=a[0]+(c[0]*nl-a[0])*k;o[1]=a[1]+(c[1]*nl-a[1])*k;o[2]=a[2]+(c[2]*nl-a[2])*k;return o}
 function skyFrame(dt,tt){const u=sky.material.uniforms,p=PC;SD.set(p.sd[0],p.sd[1],p.sd[2]).normalize();MD.set(p.md[0],p.md[1],p.md[2]).normalize();
- u.uSun.value.copy(SD);u.uMoon.value.copy(MD);{const k=Math.min(1,(SKY.sc||0)*1.05),nl=1-p.night*.82,t=k>.001?scMix(p.top,k,nl,SCP.top,_scTmp):p.top;u.uTop.value.set(t[0],t[1],t[2]);const m=k>.001?scMix(p.mid,k,nl,SCP.mid,_scTmp):p.mid;u.uMid.value.set(m[0],m[1],m[2]);const h=k>.001?scMix(p.hor,k,nl,SCP.hor,_scTmp):p.hor;u.uHor.value.set(h[0],h[1],h[2])}u.uSc.value.set(p.sc[0],p.sc[1],p.sc[2]);u.uDusk.value=p.dusk;u.uNight.value=p.night;u.uMoonK.value=p.mk;u.uOv.value=SKY.ov;u.uCs.value=SKY.sc||0;if(WIN.upd&&PERF.win>=3){WIN.upd(p,tt);PERF.win=0}u.uTime.value=tt;
+ u.uSun.value.copy(SD);u.uMoon.value.copy(MD);{const k=Math.min(1,(SKY.sc||0)*1.05),nl=1-p.night*.82,t=k>.001?scMix(p.top,k,nl,SCP.top,_scTmp):p.top;u.uTop.value.set(t[0],t[1],t[2]);const m=k>.001?scMix(p.mid,k,nl,SCP.mid,_scTmp):p.mid;u.uMid.value.set(m[0],m[1],m[2]);const h=k>.001?scMix(p.hor,k,nl,SCP.hor,_scTmp):p.hor;u.uHor.value.set(h[0],h[1],h[2])}u.uSc.value.set(p.sc[0],p.sc[1],p.sc[2]);u.uDusk.value=p.dusk;u.uNight.value=p.night;u.uMoonK.value=p.mk;u.uOv.value=SKY.ov;u.uCs.value=SKY.sc||0;if(u.uFlash){const wxSt=(typeof WX!=='undefined'&&WX&&WX.st)||null;u.uFlash.value=wxSt?(wxSt.cloudFlash||wxSt.flash||0):0;if(u.uFlashDir&&wxSt&&wxSt.flashDir)u.uFlashDir.value.set(wxSt.flashDir[0],wxSt.flashDir[1],wxSt.flashDir[2]).normalize()}if(WIN.upd&&PERF.win>=3){WIN.upd(p,tt);PERF.win=0}u.uTime.value=tt;
  if(typeof spU!=='undefined'&&spU){if(spU.uSunDir)spU.uSunDir.value.copy(SD);if(spU.uSunCol)spU.uSunCol.value.setRGB(p.sc[0],p.sc[1],p.sc[2]).convertSRGBToLinear();if(spU.uNight)spU.uNight.value=p.night}
  const su=stars.material.uniforms;stars.position.copy(cam.position);su.uT.value=tt;su.uD.value=R.getPixelRatio();su.uA.value=Math.min(1,p.night*1.25)*Math.max(0,1-SKY.ov*1.8-(SKY.sc||0)*.9);
  for(const c of clouds){const k=c.userData;k.az+=dt*k.sp;const ce=Math.cos(k.el),sx=Math.sin(k.az)*ce,sy=Math.sin(k.el),sz=Math.cos(k.az)*ce;c.position.set(cam.position.x+sx*1800,cam.position.y+sy*1800,cam.position.z+sz*1800);

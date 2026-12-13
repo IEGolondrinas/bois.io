@@ -4,27 +4,94 @@ const lt_=t=>{t.encoding=THREE.LinearEncoding;t.generateMipmaps=false;t.minFilte
 
 // Cielo nocturno limpio con estrellas y Luna (sin textura de Vía Láctea)
 
-// Textura procedural de la Luna
-const moonTex=lt_(canvasTex(256,256,(x,w,h)=>{
- const c=128,R_=Math.random,C=(px,py,r)=>{x.beginPath();x.arc(px,py,r,0,7)};
- x.fillStyle='rgba(120,130,165,.16)';C(c,c,c-6);x.fill();
- const g=x.createRadialGradient(c-20,c-20,8,c,c,c-6);
- g.addColorStop(0,'#fffaf0');g.addColorStop(.7,'#e6ddcb');g.addColorStop(1,'#b9b09e');
- x.fillStyle=g;C(c,c,c-6);x.fill();x.save();C(c,c,c-6);x.clip();
- for(const[mx,my,mr]of[[-30,-25,34],[20,-40,26],[-45,15,22],[10,20,30],[40,5,20],[-5,55,24]]){
-  x.fillStyle='rgba(98,104,122,.42)';C(c+mx,c+my,mr);x.fill();
+// Textura procedural de la Luna (512x512 determinista: mares basálticos, rayos de eyección, cráteres 3D, fase y luz cenicienta)
+const moonTex=lt_(canvasTex(512,512,(x,w,h)=>{
+ let ms=19690720;
+ const mr=()=>(ms=(ms*1664525+1013904223)>>>0)/4294967296;
+ const c=256,R=244,C=(px,py,r)=>{x.beginPath();x.arc(px,py,r,0,6.2832)};
+ x.clearRect(0,0,w,h);
+ // Base de fotosfera lunar perla-marfil iluminada desde el cuadrante superior izquierdo
+ const g=x.createRadialGradient(c-56,c-62,18,c-10,c-10,R);
+ g.addColorStop(0,'#fffef8');
+ g.addColorStop(.42,'#f2ede0');
+ g.addColorStop(.78,'#d7d2c7');
+ g.addColorStop(1,'#aba8a2');
+ x.fillStyle=g;C(c,c,R);x.fill();
+ x.save();C(c,c,R);x.clip();
+
+ // Mares lunares (Imbrium, Serenitatis, Tranquillitatis, Procellarum, Crisium, Humorum) en capas orgánicas
+ const maria=[
+  [-56,-62,74,.34],[-18,-96,52,.28],[-96,-14,62,.30],[-112,48,48,.25],
+  [36,-54,54,.33],[74,-16,44,.32],[48,26,38,.27],[112,-34,24,.36],
+  [-44,64,40,.22],[82,58,30,.20],[-74,-104,34,.24],[14,-18,32,.22]
+ ];
+ for(const[mx,my,rad,al]of maria){
+  const mg=x.createRadialGradient(c+mx,c+my,rad*.14,c+mx,c+my,rad);
+  mg.addColorStop(0,'rgba(78,86,108,'+al+')');
+  mg.addColorStop(.62,'rgba(98,104,124,'+(al*.72)+')');
+  mg.addColorStop(1,'rgba(116,120,136,0)');
+  x.fillStyle=mg;C(c+mx,c+my,rad);x.fill();
  }
- for(let i=0;i<46;i++){
-  const px=c+(R_()-.5)*200,py=c+(R_()-.5)*200,r=2+R_()*7;
-  x.strokeStyle='rgba(70,72,84,.35)';x.lineWidth=1.2;C(px,py,r);x.stroke();
-  x.strokeStyle='rgba(255,255,245,.3)';C(px-1,py-1,r);x.stroke();
+ // Tierras altas luminosas entre cuencas
+ for(let i=0;i<18;i++){
+  const a=mr()*6.2832,d=mr()*R*.84,px=c+Math.cos(a)*d,py=c+Math.sin(a)*d,rr=18+mr()*34;
+  const hg=x.createRadialGradient(px,py,0,px,py,rr);
+  hg.addColorStop(0,'rgba(255,252,244,.12)');
+  hg.addColorStop(1,'rgba(255,252,244,0)');
+  x.fillStyle=hg;C(px,py,rr);x.fill();
  }
- const t=x.createLinearGradient(c+10,0,c+c,0);t.addColorStop(0,'rgba(6,8,22,0)');t.addColorStop(1,'rgba(6,8,22,.88)');
- x.fillStyle=t;x.fillRect(0,0,w,h);
- const l=x.createRadialGradient(c,c,c*.7,c,c,c-6);l.addColorStop(0,'rgba(0,0,0,0)');l.addColorStop(1,'rgba(20,20,30,.5)');
- x.fillStyle=l;x.fillRect(0,0,w,h);x.restore();
+
+ // Sistemas de rayos brillantes (Tycho al sur y Copernicus al oeste)
+ for(const[rx,ry,cnt,lenMax]of[[c-28,c+118,16,145],[c-68,c-6,12,92]]){
+  const cg=x.createRadialGradient(rx,ry,0,rx,ry,16);
+  cg.addColorStop(0,'rgba(255,254,248,.48)');cg.addColorStop(1,'rgba(255,254,248,0)');
+  x.fillStyle=cg;C(rx,ry,16);x.fill();
+  for(let i=0;i<cnt;i++){
+   const ang=(i/cnt)*6.2832+(mr()-.5)*.22,len=(.45+mr()*.55)*lenMax;
+   const ex=rx+Math.cos(ang)*len,ey=ry+Math.sin(ang)*len;
+   const rg=x.createLinearGradient(rx,ry,ex,ey);
+   rg.addColorStop(0,'rgba(255,253,245,.20)');rg.addColorStop(1,'rgba(255,253,245,0)');
+   x.strokeStyle=rg;x.lineWidth=1.2+mr()*2.6;
+   x.beginPath();x.moveTo(rx,ry);x.lineTo(ex,ey);x.stroke();
+  }
+ }
+
+ // Cráteres medianos y grandes con relieve 3D (pared sombreada + borde iluminado)
+ for(let i=0;i<44;i++){
+  const a=mr()*6.2832,d=Math.sqrt(mr())*(R-22),px=c+Math.cos(a)*d,py=c+Math.sin(a)*d,r=4.5+mr()*12.5;
+  const bg=x.createRadialGradient(px+1.5,py+1.5,r*.1,px,py,r);
+  bg.addColorStop(0,'rgba(84,90,108,.24)');bg.addColorStop(1,'rgba(84,90,108,0)');
+  x.fillStyle=bg;C(px,py,r);x.fill();
+  x.strokeStyle='rgba(58,64,82,.34)';x.lineWidth=1.5;C(px+1.1,py+1.1,r);x.stroke();
+  x.strokeStyle='rgba(255,254,246,.42)';x.lineWidth=1.25;C(px-1.1,py-1.1,r);x.stroke();
+ }
+ // Microcráteres finos
+ for(let i=0;i<115;i++){
+  const a=mr()*6.2832,d=Math.sqrt(mr())*(R-10),px=c+Math.cos(a)*d,py=c+Math.sin(a)*d,r=1.2+mr()*3.4;
+  x.strokeStyle='rgba(66,72,90,.28)';x.lineWidth=1;C(px+.7,py+.7,r);x.stroke();
+  x.strokeStyle='rgba(255,254,246,.30)';x.lineWidth=.9;C(px-.7,py-.7,r);x.stroke();
+ }
+
+ // Terminador curvo (fase gibosa creciente) con luz cenicienta azulada en la zona en sombra
+ const term=x.createRadialGradient(c-92,c-28,R*.60,c-56,c-16,R*1.12);
+ term.addColorStop(0,'rgba(12,20,46,0)');
+ term.addColorStop(.58,'rgba(12,20,46,.14)');
+ term.addColorStop(.82,'rgba(12,20,46,.54)');
+ term.addColorStop(1,'rgba(10,18,42,.74)');
+ x.fillStyle=term;x.fillRect(0,0,w,h);
+
+ // Oscurecimiento esférico de limbo suave
+ const limb=x.createRadialGradient(c,c,R*.64,c,c,R);
+ limb.addColorStop(0,'rgba(14,18,32,0)');
+ limb.addColorStop(.82,'rgba(14,18,32,.14)');
+ limb.addColorStop(1,'rgba(16,22,38,.42)');
+ x.fillStyle=limb;x.fillRect(0,0,w,h);
+ x.restore();
+
+ // Máscara circular nítida con suavizado anti-aliasing
  x.globalCompositeOperation='destination-in';
- const e=x.createRadialGradient(c,c,c-12,c,c,c-5);e.addColorStop(0,'#fff');e.addColorStop(1,'rgba(255,255,255,0)');
+ const e=x.createRadialGradient(c,c,R-10,c,c,R);
+ e.addColorStop(0,'#fff');e.addColorStop(1,'rgba(255,255,255,0)');
  x.fillStyle=e;x.fillRect(0,0,w,h);
 }));
 moonTex.wrapS=moonTex.wrapT=THREE.ClampToEdgeWrapping;
@@ -34,12 +101,13 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(2300,64,48),new THREE.ShaderMa
  uSun:{value:new THREE.Vector3(0,1,0)},uMoon:{value:new THREE.Vector3(0,-1,0)},
  uTop:{value:new THREE.Vector3()},uMid:{value:new THREE.Vector3()},uHor:{value:new THREE.Vector3()},
  uSc:{value:new THREE.Vector3()},uTint:{value:skyTint},uDusk:{value:0},uNight:{value:0},uMoonK:{value:0},
- uOv:{value:0},uCs:{value:0},uTime:{value:0},uCloudQ:{value:1},uMoonTex:{value:moonTex}
+ uOv:{value:0},uCs:{value:0},uTime:{value:0},uCloudQ:{value:1},uMoonTex:{value:moonTex},
+ uFlash:{value:0},uFlashDir:{value:new THREE.Vector3(0,1,0)}
 },
 vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`varying vec3 vD;
-uniform vec3 uSun,uMoon,uTop,uMid,uHor,uSc,uTint;
-uniform float uDusk,uNight,uMoonK,uOv,uTime,uCs,uCloudQ;
+uniform vec3 uSun,uMoon,uTop,uMid,uHor,uSc,uTint,uFlashDir;
+uniform float uDusk,uNight,uMoonK,uOv,uTime,uCs,uCloudQ,uFlash;
 uniform sampler2D uMoonTex;
 
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -81,12 +149,20 @@ void main(){
  col+=uHor*pow(max(1.-abs(y),0.),2.7)*.055;
  if(y<0.)col=mix(col,uHor*.46,clamp(-y*4.5,0.,1.));
 
- // Atmósfera y dispersión solar
+ // Atmósfera, corona anisótropa y dispersión solar
  float s=dot(d,uSun),sunMask=smoothstep(-.15,.28,s);
  float sa=sqrt(max(2.*(1.-s),0.)),dusk=clamp(uDusk,0.,1.);
- float sunHalo=exp(-sa*2.75),sunCore=exp(-sa*18.);
- col+=uSc*(sunHalo*(.14+.30*dusk)+sunCore*(.60+.45*dusk)+exp(-sa*1.05)*(.07+.10*dusk)+exp(-sa*52.)*1.4)*sunMask*(1.-ovs*.72);
- col+=vec3(1.,.82,.55)*smoothstep(.55,.0,abs(sa-.34))*.035*(1.-uNight)*sunMask*(1.-ovs);
+ vec3 sUpRef=abs(uSun.y)>.98?vec3(0.,0.,1.):vec3(0.,1.,0.);
+ vec3 sr=normalize(cross(uSun,sUpRef)),su=cross(sr,uSun);
+ float sx=dot(d,sr),sy=dot(d,su);
+ float sPhi=(abs(sx)+abs(sy)>1e-4)?atan(sy,sx):0.;
+ float sRays=.84+.16*(.62*cos(sPhi*6.+uTime*.04)+.38*sin(sPhi*10.-uTime*.025));
+ float sunHalo=exp(-sa*2.65),sunCore=exp(-sa*18.)*mix(1.,sRays,.45);
+ float sunVis=smoothstep(-.20,.04,uSun.y)*(1.-uNight);
+ col+=uSc*(sunHalo*(.15+.32*dusk)+sunCore*(.62+.46*dusk)+exp(-sa*1.02)*(.075+.11*dusk)+exp(-sa*48.)*1.35*mix(1.,sRays,.28))*sunMask*sunVis*(1.-ovs*.72);
+ // Halo solar de 22 grados y aureola cálida
+ float sun22=smoothstep(.19,.0,abs(sa-.34))*.038*sunVis*sunMask*(1.-ovs);
+ col+=mix(vec3(1.,.86,.62),vec3(1.,.62,.44),dusk)*sun22;
 
  vec2 hdir=normalize(d.xz+1e-4),sdir=normalize(uSun.xz+1e-4);
  float az=dot(hdir,sdir),opp=max(-az,0.),horizonGate=smoothstep(0.,.48,1.-abs(y));
@@ -108,17 +184,31 @@ void main(){
  float az2=max(az,0.);
  col=mix(col,tw,du*(.30+.45*az2)*smoothstep(-.04,.05,y));
 
- // Sol y Luna detrás de las nubes para que las nubes los tapen de forma realista
- float disk=smoothstep(.028,.020,sa)*smoothstep(-.012,.012,y);
- col=mix(col,mix(uSc,vec3(1.),.68)*1.4,disk*(1.-ovs*1.35)*sunMask);
+ // Sol con oscurecimiento de limbo y cromosfera dorada (detrás de las nubes)
+ float sunHor=smoothstep(-.014,.016,y),rDisk=sa/.0275;
+ float disk=smoothstep(1.04,.84,rDisk)*sunHor;
+ float muSun=sqrt(max(1.-min(rDisk*rDisk,1.),0.));
+ vec3 sunRimCol=mix(uSc*vec3(1.08,.70,.36),vec3(1.,.42,.18),dusk*.65);
+ vec3 sunCoreCol=mix(vec3(1.,.99,.94),mix(uSc,vec3(1.,.92,.76),.52),dusk*.36)*1.48;
+ vec3 diskCol=mix(sunRimCol*1.20,sunCoreCol,pow(muSun,.46));
+ col+=mix(uSc,vec3(1.,.88,.66),.45)*exp(-max(rDisk-.90,0.)*5.4)*.40*sunHor*sunMask*(1.-ovs*.85);
+ col=mix(col,diskCol,disk*(1.-ovs*1.32)*sunMask);
 
- float m=max(dot(d,uMoon),0.),mg=smoothstep(-.045,.025,y)*uMoonK*(1.-ovs*.86);
- col+=vec3(.42,.58,1.)*(pow(m,8.)*.07+pow(m,34.)*.14+pow(m,180.)*.2)*mg;
- vec3 mr=normalize(cross(uMoon,vec3(0.,1.,0.))),mu=cross(mr,uMoon);
- vec2 q=vec2(dot(d,mr),dot(d,mu))/.04;
- if(dot(d,uMoon)>0.&&length(q)<1.){
+ // Luna con corona perlada, anillo de 22 grados y tinte cálido al salir en el horizonte
+ float m=max(dot(d,uMoon),0.),ma=sqrt(max(2.*(1.-m),0.)),mg=smoothstep(-.045,.025,y)*uMoonK*(1.-ovs*.86);
+ float mLow=1.-smoothstep(0.,.22,max(y,0.));
+ vec3 moonHaloTint=mix(vec3(.62,.76,1.),vec3(1.,.84,.68),mLow*.46);
+ col+=moonHaloTint*(exp(-ma*4.4)*.058+exp(-ma*16.)*.18+exp(-ma*56.)*.42)*mg;
+ col+=vec3(.74,.86,1.)*smoothstep(.16,.0,abs(ma-.26))*.036*mg;
+ vec3 mUpRef=abs(uMoon.y)>.98?vec3(0.,0.,1.):vec3(0.,1.,0.);
+ vec3 mr=normalize(cross(uMoon,mUpRef)),mu=cross(mr,uMoon);
+ vec2 q=vec2(dot(d,mr),dot(d,mu))/.046;
+ float ql=length(q);
+ if(dot(d,uMoon)>0.&&ql<1.){
   vec4 mt=texture2D(uMoonTex,q*.5+.5);
-  col=mix(col,mt.rgb*1.08,mt.a*mg);
+  vec3 mDisk=mt.rgb*mix(vec3(1.,.99,.97),vec3(1.06,.88,.72),mLow*.42)*1.16;
+  mDisk+=vec3(.78,.86,1.)*smoothstep(.65,.98,ql)*(1.-smoothstep(.98,1.,ql))*.14;
+  col=mix(col,mDisk,mt.a*mg);
  }
 
  // Brillo tenue del horizonte nocturno (las estrellas se dibujan limpias aparte)
@@ -136,8 +226,8 @@ void main(){
   float fib=smoothstep(0.48,0.82,f1*0.68+f2*0.32);
   float msk=smoothstep(0.36,0.72,fbm(cp*0.38+11.0+wv*0.4));
   float cir=fib*msk*smoothstep(0.0,0.18,y);
-  float sdd=max(dot(d,uSun),0.0);
-  vec3 cirCol=mix(vec3(0.95,0.97,1.0),uSc*1.18,uDusk*0.82)*(0.58+0.85*pow(sdd,4.5))*(1.0-uNight*0.78)+vec3(0.11,0.14,0.25)*uNight;
+  float sdd=max(dot(d,uSun),0.0),mdd=max(dot(d,uMoon),0.0);
+  vec3 cirCol=mix(vec3(0.95,0.97,1.0),uSc*1.18,uDusk*0.82)*(0.58+0.85*pow(sdd,4.5))*(1.0-uNight*0.78)+vec3(0.11,0.14,0.25)*uNight+vec3(0.46,0.60,0.88)*pow(mdd,5.5)*uNight*uMoonK*0.42;
   cirCol*=0.88+0.24*f2;
   col=mix(col,cirCol,cir*0.58*(1.0-ovs*0.90));
  }
@@ -169,7 +259,7 @@ void main(){
    lit=clamp(shadow*0.65+heightLit*0.45,0.0,1.0);
   }
 
-  float sdd=max(dot(d,uSun),0.0);
+  float sdd=max(dot(d,uSun),0.0),mdd=max(dot(d,uMoon),0.0);
   vec3 sunCol=mix(vec3(1.0,0.97,0.93),uSc*1.28,uDusk*0.85);
   vec3 ambientCol=mix(vec3(0.42,0.58,0.88),vec3(0.54,0.34,0.62),uDusk);
   vec3 deepShade=mix(vec3(0.26,0.39,0.68),vec3(0.36,0.22,0.46),uDusk);
@@ -178,17 +268,27 @@ void main(){
   cloudCol=mix(cloudCol,sunCol,lit);
   cloudCol=cloudCol*(1.0-uNight*0.76)+vec3(0.07,0.10,0.20)*uNight;
 
-  // Silver lining (borde brillante cuando el sol está detrás de la nube)
+  // Silver lining (borde brillante solar de día y halo lunar nocturno)
   float rim=smoothstep(cov,cov+0.07,dens)*(1.0-smoothstep(cov+0.07,cov+0.20,dens));
   cloudCol+=sunCol*rim*(0.42+1.65*pow(sdd,2.5))*(1.0-uNight*0.85);
-  // Dispersión frontal cálida
+  cloudCol+=vec3(0.56,0.70,0.96)*rim*(0.16+1.15*pow(mdd,3.2))*uNight*uMoonK;
+  // Dispersión frontal cálida solar y plateada lunar
   cloudCol+=sunCol*pow(sdd,6.5)*den*0.36*(1.0-uNight);
+  cloudCol+=vec3(0.42,0.58,0.88)*pow(mdd,7.0)*den*0.26*uNight*uMoonK;
 
   // Fundido suave hacia el horizonte para que las nubes se integren con la bruma
   float horizonFade=smoothstep(-0.01,0.14,y);
   float alpha=den*horizonFade*mix(0.94,0.75,ovs);
   vec3 horizonFog=mix(uHor,vec3(0.72,0.76,0.82),ovs*0.6);
   cloudCol=mix(horizonFog,cloudCol,smoothstep(0.0,0.22,y));
+
+  // Destello eléctrico interno en nubes cerca del rayo
+  if(uFlash>0.002){
+   float fAng=max(dot(d,normalize(uFlashDir)),0.0);
+   float fCell=pow(fAng,3.0)*0.85+pow(fAng,9.0)*0.65+0.12;
+   float fThin=0.45+0.55*(1.0-heightLit*0.65);
+   cloudCol+=vec3(0.68,0.84,1.0)*uFlash*fCell*fThin*1.45;
+  }
 
   col=mix(col,cloudCol*(1.0-ovs*0.28),alpha);
  }
@@ -203,6 +303,11 @@ void main(){
   float under=pow(clamp(1.-t,0.,1.),1.9);
   vec3 lt=vec3(.56,.64,.34)*under*(.35+.65*(1.-n1));
   vec3 cl=dk+lt*(.55+.45*n2)+vec3(.05,.03,.09)*n3*(1.-under)*.6;
+  if(uFlash>.002){
+   float fAng=max(dot(d,normalize(uFlashDir)),0.0);
+   float fCore=pow(fAng,2.6)*0.95+pow(fAng,8.0)*0.75+0.10;
+   cl+=vec3(0.62,0.80,1.0)*uFlash*fCore*(0.38+0.72*n2)*1.75;
+  }
   cl*=.82+.36*n3*n2;
   float vis=smoothstep(-.03,.10,y);
   col=mix(col,cl,clamp(cov*1.15,0.,1.)*uCs*vis);
@@ -291,6 +396,7 @@ waterMat.onBeforeCompile=(shader)=>{
  Object.assign(shader.uniforms,{uWaterTime:{value:0},uWaterOff:{value:new THREE.Vector2(0,0)},uWaterNight:{value:0},uWaterStorm:{value:0},uWaterRain:{value:0},uWaterLowQ:{value:window.__boisIsSoftwareGl?1:0},
   uWDepth:{value:wdTex},uWDepthV:{value:wdTex},uWN:{value:waterN},uWTS:{value:new THREE.Vector2(TS,HR)},uWTSV:{value:new THREE.Vector2(TS,HR)},
   uSkyTop:su.uTop,uSkyMid:su.uMid,uSkyHor:su.uHor,uSunD:su.uSun,uMoonD:su.uMoon,uSkyNight:su.uNight,uSkyOv:su.uOv,uSkyDusk:su.uDusk,uSkySc:su.uSc,uSkyCs:su.uCs,
+  uSkyFlash:su.uFlash,uSkyFlashDir:su.uFlashDir,
   uFogH:(typeof spU!=='undefined'&&spU.uFogH)?spU.uFogH:{value:0}});
  shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
 uniform float uWaterTime;uniform float uWaterStorm;uniform float uWaterRain;uniform highp sampler2D uWDepthV;uniform vec2 uWTSV;
@@ -321,7 +427,7 @@ vWP=wpW+vec3(wds.x,wh,wds.y);vWG=wg;vWH=wh;`);
  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform float uWaterTime;uniform float uWaterNight;uniform float uWaterStorm;uniform float uWaterRain;uniform float uWaterLowQ;uniform float uFogH;
 uniform sampler2D uWDepth;uniform sampler2D uWN;uniform vec2 uWTS;
-uniform vec3 uSkyTop;uniform vec3 uSkyMid;uniform vec3 uSkyHor;uniform vec3 uSunD;uniform vec3 uMoonD;uniform float uSkyNight;uniform float uSkyOv;uniform float uSkyDusk;uniform vec3 uSkySc;uniform float uSkyCs;
+uniform vec3 uSkyTop;uniform vec3 uSkyMid;uniform vec3 uSkyHor;uniform vec3 uSunD;uniform vec3 uMoonD;uniform float uSkyNight;uniform float uSkyOv;uniform float uSkyDusk;uniform vec3 uSkySc;uniform float uSkyCs;uniform float uSkyFlash;uniform vec3 uSkyFlashDir;
 varying vec3 vWP;varying vec2 vWG;varying float vWH;
 float wHs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float wNs(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wHs(i),wHs(i+vec2(1.,0.)),f.x),mix(wHs(i+vec2(0.,1.)),wHs(i+vec2(1.,1.)),f.x),f.y);}
@@ -356,18 +462,31 @@ vec3 wSky(vec3 r){
  float mistK=clamp(uSkyOv*.75+uSkyCs*.45,0.,1.);
  vec3 mistC=vec3(dot(c,vec3(.28,.52,.20)))*mix(.95,.65,uSkyCs);
  c=mix(c,mistC,mistK*.62);
+ float wMoonH=pow(max(dot(normalize(r),uMoonD),0.),14.)*uSkyNight*step(0.,uMoonD.y)*(1.-uSkyOv*.75);
+ c+=vec3(.48,.62,.96)*wMoonH*.24;
+ if(uSkyFlash>.002){
+  float wf=max(dot(normalize(r),normalize(uSkyFlashDir)),0.);
+  c+=vec3(.65,.84,1.)*uSkyFlash*(pow(wf,3.5)*.95+.22);
+ }
  return pow(max(c,vec3(0.)),vec3(1.55));
 }
+vec2 wRipCell(vec2 p,float t,float sc,float sp,float seed){
+ vec2 q=p/sc;vec2 id=floor(q);vec2 f=fract(q)-.5;
+ float h1=wHs(id+seed);float h2=wHs(id+7.3+seed);
+ vec2 c=(vec2(h1,h2)-.5)*.34;
+ vec2 dv=(f-c)*sc;float d=length(dv);
+ float cyc=t*sp*(.72+h1*.58)+h2;
+ float ph=fract(cyc);float r=ph*.68;
+ float e=(d-r)*15.;float w=exp(-e*e);
+ float on=step(.28,wHs(id+3.1+seed+floor(cyc)));
+ return normalize(dv+vec2(1e-4))*w*(1.-ph)*(1.-ph)*on*sin((d-r)*46.);
+}
 vec2 wRip(vec2 p,float t){
- vec2 q=p/2.2;vec2 id=floor(q);vec2 f=fract(q)-.5;
- float h1=wHs(id);float h2=wHs(id+7.3);
- vec2 c=(vec2(h1,h2)-.5)*.3;
- vec2 dv=(f-c)*2.2;float d=length(dv);
- float cyc=t*.55*(.7+h1*.6)+h2;
- float ph=fract(cyc);float r=ph*.7;
- float e=(d-r)*14.;float w=exp(-e*e);
- float on=step(.35,wHs(id+3.1+floor(cyc)));
- return normalize(dv+vec2(1e-4))*w*(1.-ph)*(1.-ph)*on*sin((d-r)*45.);
+ vec2 r1=wRipCell(p,t,2.1,.58,0.);
+ if(uWaterRain>.38){
+  r1+=wRipCell(p+vec2(4.7,9.2),t,1.15,.92,13.1)*smoothstep(.35,.95,uWaterRain)*.85;
+ }
+ return r1;
 }`).replace('#include <map_fragment>',`#include <map_fragment>
 vec3 wV=normalize(cameraPosition-vWP);
 float wdist=length(cameraPosition-vWP);
@@ -384,7 +503,7 @@ vec2 wg=vWG*(1.-.55*smoothstep(60.,320.,wdist));
 wg+=wDet(vWP.xz,uWaterTime,.031,vec2(.012,.007),.3)*.22*wRough*(.35+.65*wfar)*wA1;
 wg+=wDet(vWP.xz,uWaterTime,.083,vec2(-.021,.015),1.1)*.14*wRough*wfar*wA2;
 if(uWaterLowQ<.5&&wdist<110.)wg+=wDet(vWP.xz,uWaterTime,.21,vec2(.03,-.026),-.8)*.08*wRough*wfar2*wA3;
-if(uWaterRain>.02){wg+=wRip(vWP.xz,uWaterTime)*.36*uWaterRain*(1.-smoothstep(10.,45.,wdist));}
+if(uWaterRain>.02){wg+=wRip(vWP.xz,uWaterTime)*(.36+.26*uWaterRain)*uWaterRain*(1.-smoothstep(10.,52.,wdist));}
 wg*=mix(.45,1.,smoothstep(.05,.5,wV.y));
 vec3 wN=normalize(vec3(-wg.x,1.,-wg.y));
 if(!gl_FrontFacing)wN=-wN;
@@ -424,11 +543,11 @@ normal=normalize((viewMatrix*vec4(wN,0.)).xyz);`).replace('#include <tonemapping
  vec3 wS=wSky(wR);
  float wSunUp=smoothstep(-.05,.12,uSunD.y);
  float wOvC=1.-uSkyOv*.72-uSkyCs*.45;wOvC=max(wOvC,0.);
- vec3 wSunC=mix(uSkySc,vec3(1.,.96,.86),.38);
+ vec3 wSunC=mix(uSkySc,vec3(1.,.96,.84),.36);
  float wsd=max(dot(wR,uSunD),0.);
- vec3 wGl=wSunC*(pow(wsd,880.)*11.5+pow(wsd,95.)*.92+pow(wsd,14.)*.16+pow(wsd,30.)*.22*(1.-wA2))*wSunUp*wOvC*(1.-uSkyNight);
+ vec3 wGl=wSunC*(pow(wsd,920.)*12.5+pow(wsd,105.)*1.02+pow(wsd,26.)*.25*(1.-wA2)+pow(wsd,12.)*.14)*wSunUp*wOvC*(1.-uSkyNight);
  float wmd=max(dot(wR,uMoonD),0.);
- wGl+=vec3(.76,.86,1.)*(pow(wmd,640.)*4.8+pow(wmd,54.)*.34)*uSkyNight*step(0.,uMoonD.y)*wOvC;
+ wGl+=vec3(.80,.89,1.)*(pow(wmd,620.)*5.8+pow(wmd,82.)*.48+pow(wmd,16.)*.10)*uSkyNight*step(0.,uMoonD.y)*wOvC;
  float wRF=wFr*(1.-wFoam);
  gl_FragColor.rgb=gl_FragColor.rgb*(1.-wRF)+wS*wRF+wGl*(wFr*1.55+.035)*(1.-wFoam);
  float wHorFade=smoothstep(420.,1150.,wdist)*wFront;

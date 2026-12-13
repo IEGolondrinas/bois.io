@@ -3,12 +3,12 @@
 // ---------- v23: césped (matas instanciadas por celdas de 16 m, con viento y desvanecido en el borde)
 // v123: césped denso y peludo: más matas por celda, más briznas por mata, radio más corto pero lleno.
 const CSZ=16,GR=2,GN=touch?360:1050,gGeo=new THREE.BufferGeometry(),GU={t:{value:0},w:{value:.7},r:{value:GR*CSZ-4}};
-{const P=[],C=[],N=[],R_=Math.random,NB=7,
+{const P=[],C=[],N=[],R_=Math.random,NB=8,
  // v132: colores calibrados al albedo del suelo (≈ .04,.11,.01 lineal). Antes la punta era ~5× más clara que el terreno y la base ~3× más oscura:
  // cada brizna fina brillaba como un "punto". Ahora base ≈ suelo y punta solo un poco más clara/amarillenta.
  b0=new THREE.Color().setRGB(.26,.44,.16).convertSRGBToLinear(),b1=new THREE.Color().setRGB(.47,.68,.24).convertSRGBToLinear()/* v133: verdes más vivos: antes (.16,.29,.085)/(.33,.5,.16) quedaban ~negros con la iluminación */,c0=new THREE.Color(),c1=new THREE.Color();
- for(let k=0;k<NB;k++){const an=k*(6.283/NB)+R_()*.7,r=.02+R_()*.12,bx=Math.cos(an)*r,bz=Math.sin(an)*r,th=R_()*6.283,hw=.038+R_()*.024,px=-Math.sin(th)*hw,pz=Math.cos(th)*hw,
-   h=.3+Math.pow(R_(),1.6)*.42,l=.05+R_()*.2,tx=bx+Math.cos(an)*l,tz=bz+Math.sin(an)*l,tv=.92+R_()*.16,ye=R_();
+ for(let k=0;k<NB;k++){const an=k*(6.283/NB)+R_*.7,r=.02+R_*.14,bx=Math.cos(an)*r,bz=Math.sin(an)*r,th=R_()*6.283,hw=.040+R_*.026,px=-Math.sin(th)*hw,pz=Math.cos(th)*hw,
+   h=.26+Math.pow(R_(),1.45)*.46,l=.06+R_*.22,tx=bx+Math.cos(an)*l,tz=bz+Math.sin(an)*l,tv=.92+R_*.16,ye=R_();
   c0.copy(b0).multiplyScalar(tv);c1.copy(b1).multiplyScalar(tv);c1.r*=1+ye*.25;c1.b*=1-ye*.3; // variación por brizna (algunas más amarillentas)
   const L=[bx+px,0,bz+pz],Rr=[bx-px,0,bz-pz],T=[tx,h,tz];
   for(const tri of[[L,Rr,T],[Rr,L,T]])for(const v of tri){P.push(...v);const c=v[1]>0?c1:c0;C.push(c.r,c.g,c.b);N.push(0,1,0)}}
@@ -40,6 +40,13 @@ const gPool=[],gE=new THREE.Euler(),gQ=new THREE.Quaternion(),gM=new THREE.Matri
 for(let i=0;i<(2*GR+1)**2-4;i++){const m=new THREE.InstancedMesh(gGeo,gMat,GN);m.count=0;m.frustumCulled=false;m.visible=false;m.receiveShadow=!touch;m.setColorAt(0,gC.setRGB(1,1,1));scene.add(m);gPool.push({m,k:null,ax:0,az:0,cy:0,fullCount:0})}
 const gNB=arNB;
 const gTB=atob(TRAIL_MASK_B64),gTO=[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]]/* v162e: constante hoisted (antes se creaba un array por brizna candidata) */,gOnTrail=(x,z)=>{for(const o of gTO){const ix=Math.max(0,Math.min(511,Math.round((500-x-o[0])*.511))),iy=Math.max(0,Math.min(511,Math.round((500-z-o[1])*.511))),k=iy*512+ix;if(gTB.charCodeAt(k>>3)&(1<<(k&7)))return true}return false};
+const gTreeShade=(x,z)=>{if(typeof tCells==='undefined'||typeof TRUNK_COLS==='undefined'||typeof CS==='undefined')return 1;
+ const ti=Math.floor(x/CS),tj=Math.floor(z/CS);let minD2=99,nearR=.3;
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=tCells.get((ti+a)*4096+(tj+b));if(!L)continue;
+  for(let k=0;k<L.length;k++){const c=TRUNK_COLS[L[k]],dx=x-c.x,dz=z-c.z,d2=dx*dx+dz*dz;if(d2<minD2){minD2=d2;nearR=c.r}}}
+ const clearR=nearR+.42;if(minD2<clearR*clearR)return -1;
+ if(minD2>=20.25)return 1;
+ return Math.max(0,Math.min(1,(Math.sqrt(minD2)-clearR)/(4.5-clearR)))};
 function gFill(p,cx,cz){const m=p.m;let n=0;const ca=AP.cr||[];
  for(let i=0;i<GN;i++){const k=((cx*73856+cz*19349)%100003)+i*83,x=(cx+hash(k,1.3))*CSZ,z=(cz+hash(k,2.7))*CSZ,h=hAt(x,z);
   if(h<3.25||h>54||gNB(x,z)||gOnTrail(x,z))continue;
@@ -47,8 +54,9 @@ function gFill(p,cx,cz){const m=p.m;let n=0;const ca=AP.cr||[];
   let bad=0;for(const c of ca)if((x-c[0])**2+(z-c[1])**2<144){bad=1;break}
   if(!bad&&typeof arSpots!=='undefined'&&Array.isArray(arSpots)){for(let s=0;s<arSpots.length;s++){const rLim=s===0?3.2:2.2,dx=x-arSpots[s].x,dz=z-arSpots[s].z;if(dx*dx+dz*dz<rLim*rLim){bad=1;break}}}
   if(bad)continue;
-  const s=.85+hash(k,3.9)*.35;gE.set(0,hash(k,5.1)*6.28,0);gQ.setFromEuler(gE);gM.compose(gP.set(x,h-.03,z),gQ,gS.set(s,s*(.85+hash(k,6.3)*.3),s));m.setMatrixAt(n,gM);
-  const v=.92+hash(k,7.7)*.16;m.setColorAt(n,gC.setRGB(v,v*(.97+hash(k,8.3)*.06),v*(.9+hash(k,9.1)*.14)));n++}
+  const sh=gTreeShade(x,z);if(sh<0)continue;
+  const s=(.85+hash(k,3.9)*.35)*(.76+.24*sh);gE.set(0,hash(k,5.1)*6.28,0);gQ.setFromEuler(gE);gM.compose(gP.set(x,h-.03,z),gQ,gS.set(s,s*(.82+hash(k,6.3)*.32),s));m.setMatrixAt(n,gM);
+  const v=(.92+hash(k,7.7)*.16)*(.80+.20*sh);m.setColorAt(n,gC.setRGB(v*(.94+.06*sh),v*(.97+hash(k,8.3)*.06),v*(.88+hash(k,9.1)*.14)));n++}
  p.fullCount=n;m.count=n;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
 let gcx=1e9,gcz=1e9,gLc=null,gVis=false;
 const gSph=new THREE.Sphere(),_gHave=new Set(),_gFree=[];
@@ -56,7 +64,7 @@ const gSph=new THREE.Sphere(),_gHave=new Set(),_gFree=[];
    v132: grass() NO se llamaba desde el bucle principal (solo quedaba el comentario "grass static"): las matas 3D no se dibujaban.
    Se reactiva, ahora con culling por celda (frustum + radio de desvanecido) para dibujar solo ~la mitad de las celdas activas. */
 let _lastGrassAu=-1;
-function grass(dt,tt){GU.t.value=tt;GU.w.value=.7+(WX.st.rain||0)*1.6+(WX.st.sc||0)*1.1;const au=WX.st.aut||0;if(Math.abs(au-_lastGrassAu)>1e-4){_lastGrassAu=au;gMat.color.setRGB(1+.5*au,1-.12*au,1-.5*au)}
+function grass(dt,tt){GU.t.value=tt;GU.w.value=.7+(WX.st.rain||0)*1.6+(WX.st.sc||0)*1.1+(WX.st.gust||0)*1.85;const au=WX.st.aut||0;if(Math.abs(au-_lastGrassAu)>1e-4){_lastGrassAu=au;gMat.color.setRGB(1+.5*au,1-.12*au,1-.5*au)}
  const gx=(typeof S!=='undefined'&&S.on)?S.x:cam.position.x,gy=(typeof S!=='undefined'&&S.on)?S.y:cam.position.y,gz=(typeof S!=='undefined'&&S.on)?S.z:cam.position.z;
  if(AP.lock||uw||PR.on||gy-Math.max(hAt(gx,gz),WL)>28||qi===0){if(gVis){for(const p of gPool)p.m.visible=false;gVis=false;gcx=1e9}return}
  const cx=Math.floor(gx/CSZ),cz=Math.floor(gz/CSZ),ca=AP.cr||[],lc=ca[ca.length-1];

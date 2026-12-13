@@ -468,7 +468,19 @@
  });
  const mPoolLakeSign=trackMat(regGlow(new THREE.MeshStandardMaterial({map:texPoolLakeSign,emissiveMap:texPoolLakeSign,emissive:new THREE.Color(0xffffff),roughness:.45}),.12,.58));
 
- const mPoolPortalVeil=trackMat(new THREE.MeshBasicMaterial({color:0x7ff2ff,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+ const mPoolPortalVeil=trackMat(new THREE.MeshBasicMaterial({color:0x7ff2ff,transparent:true,opacity:.36,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+ const mPoolShallowWater=trackMat(new THREE.MeshStandardMaterial({color:colorLin(.18,.78,.86),emissive:new THREE.Color(.08,.36,.42),roughness:.08,metalness:.12,transparent:true,opacity:.68}));
+ const texPoolPortalBack=makeCanvas(256,256,(x,w,h)=>{
+  const g=x.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#092730');g.addColorStop(.38,'#155b6c');g.addColorStop(.72,'#3dc9d8');g.addColorStop(1,'#bdf7fb');
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;
+  for(let i=1;i<8;i++){const p=i*(w/8);x.beginPath();x.moveTo(p,0);x.lineTo(p,h);x.stroke();x.beginPath();x.moveTo(0,p);x.lineTo(w,p);x.stroke()}
+  const rg=x.createRadialGradient(w/2,h*.56,8,w/2,h*.56,w*.56);
+  rg.addColorStop(0,'rgba(225,255,255,.92)');rg.addColorStop(.45,'rgba(105,235,245,.42)');rg.addColorStop(1,'rgba(12,50,62,0)');
+  x.fillStyle=rg;x.fillRect(0,0,w,h);
+ });
+ const mPoolPortalBack=trackMat(regGlow(new THREE.MeshStandardMaterial({map:texPoolPortalBack,emissiveMap:texPoolPortalBack,emissive:new THREE.Color(.85,1,1),roughness:.22}),.58,1.15));
  const mPoolGlowFloor=trackMat(regGlow(new THREE.MeshStandardMaterial({color:colorLin(.28,.86,.94),emissive:new THREE.Color(.32,.92,1),roughness:.20}),.55,.85));
 
  // ============================================================================
@@ -1867,7 +1879,7 @@
   loreGrp.add(pg);
  }
 
- // 3J) Galería del Lago (X[3.4..17.5], Z=104) — Acceso físico peatonal y acuático a los Poolrooms (Nivel 37)
+  // 3J) Galería del Lago (X[3.3..17.5], Z=104) — Acceso físico peatonal y acuático a los Poolrooms (Nivel 37)
  {
   const cz=104.0,deckY=2.52,entryPadY=2.36,basinY=1.15,roofY=5.45;
   const gg=new THREE.Group();gg.position.set(0,0,cz);
@@ -1877,14 +1889,26 @@
    }
   };
 
-  // Plataforma de acceso en la orilla este (conecta al sendero de la Plaza Central)
-  addBox(gg,1.8,2.8,4.8,16.65,entryPadY-1.40,0,mSlateCap);
-  addBox(gg,1.8,.08,4.8,16.65,entryPadY-.04,0,mPoolWall);
-  addWalk(15.75,17.65,.6,entryPadY,-2.4,2.4,'pool_entry_pad');
+  // Plataforma de acceso en la orilla este (bloques adyacentes sin caras coplanares para evitar Z-fighting)
+  addBox(gg,1.8,2.72,4.8,16.70,entryPadY-1.44,0,mSlateCap);
+  addBox(gg,1.8,.08,4.8,16.70,entryPadY-.04,0,mPoolWall);
+  addWalk(15.80,17.65,.6,entryPadY,-2.4,2.4,'pool_entry_pad');
 
-  addBox(gg,2.6,3.0,4.8,14.50,deckY-1.50,0,mSlateCap);
+  addBox(gg,2.6,2.91,4.8,14.50,deckY-1.545,0,mSlateCap);
   addBox(gg,2.6,.09,4.8,14.50,deckY-.045,0,mPoolWall);
-  addWalk(13.15,15.85,.6,deckY,-2.4,2.4,'pool_entry_deck');
+  addWalk(13.15,15.80,.6,deckY,-2.4,2.4,'pool_entry_deck');
+
+  // Muretes laterales cerrando los huecos de la terraza de llegada y barandillas de acceso
+  for(const sz of [-2.52,2.52]){
+   addBox(gg,2.56,1.18,.24,14.52,deckY+.59,sz,mPoolWall);
+   addBox(gg,2.58,.10,.28,14.52,deckY+1.23,sz,mSlateCap);
+   addSolidBox(14.52,deckY+.6,cz+sz,2.60,1.4,.32,'pool_deck_parapet_'+sz);
+   // Pasamanos sobre la rampa de acceso (X=15.9..17.45)
+   addCyl(gg,.035,.035,.92,8,16.05,entryPadY+.46,sz*.96,mSteelDark);
+   addCyl(gg,.035,.035,.92,8,17.30,entryPadY+.46,sz*.96,mSteelDark);
+   addCyl(gg,.032,.032,1.50,8,16.68,entryPadY+.92,sz*.96,mBrass,0,0,Math.PI/2);
+   addSolidBox(16.68,entryPadY+.5,cz+sz*.96,1.60,1.1,.24,'pool_entry_rail_'+sz);
+  }
 
   // Pilotes y bolardos de bronce/acero para frenar el auto y guiar el paso peatonal
   for(const lx of [13.5,16.2])for(const lz of [-2.15,2.15])addCyl(gg,.13,.15,3.2,8,lx,0.9,lz,mSlateCap);
@@ -1894,84 +1918,102 @@
    addSolidBox(16.95,entryPadY+.5,cz+lz,.42,1.1,.42,'pool_bollard_'+lz);
   }
 
-  // Poste indicador y caja de baldosas Lote #37 en la terraza de llegada
-  addCyl(gg,.06,.07,2.45,8,14.8,deckY+1.22,-2.28,mSteelDark);
-  addBox(gg,.08,.76,2.10,14.82,deckY+2.05,-2.28,mSlateCap);
-  addPlane(gg,2.02,.68,14.87,deckY+2.05,-2.28,mPoolHeader,Math.PI/2);
-  addCyl(gg,.12,.14,.22,8,14.8,deckY+2.56,-2.28,mLampClin,0,0,0,false);
-  addSolidBox(14.8,deckY+.8,cz-2.28,.45,2.2,.45,'pool_sign_post');
+  // Caja de suministros de servicio y linterna cálida (sin losa estirada de azulejo encima)
+  addBox(gg,.78,.46,.78,14.1,deckY+.23,1.88,mCrateWood);
+  addBox(gg,.82,.06,.82,14.1,deckY+.48,1.88,mWoodDark);
+  addCyl(gg,.09,.09,.04,8,14.1,deckY+.53,1.88,mBrass);
+  addCyl(gg,.07,.09,.22,8,14.1,deckY+.65,1.88,mLampWarm,0,0,0,false);
+  addSolidBox(14.1,deckY+.4,cz+1.88,.92,.9,.92,'pool_crate');
 
-  addBox(gg,.82,.48,.82,14.1,deckY+.24,1.92,mCrateWood);
-  addBox(gg,.74,.14,.74,14.1,deckY+.55,1.92,mPoolWall);
-  addCyl(gg,.08,.10,.22,8,14.1,deckY+.73,1.92,mLampWarm,0,0,0,false);
-  addSolidBox(14.1,deckY+.4,cz+1.92,.95,.9,.95,'pool_crate');
-
-  // Pabellón cerámico cubierto sobre el agua (X[3.4..13.2], Z[-3.8..+3.8])
-  // Muros laterales norte y sur de azulejo blanco + zócalo aguamarina
+  // Pabellón cerámico cubierto sobre el agua (X[3.11..13.23], Z[-3.82..+3.82])
+  // Muros laterales norte y sur (X=3.59..13.20): zócalo aguamarina abajo (0..1.65) y azulejo blanco arriba (1.65..roofY)
   for(const sz of [-3.6,3.6]){
-   addBox(gg,9.8,roofY-.1,0.44,8.3,(roofY+.1)*.5,sz,mPoolWall);
-   addBox(gg,9.85,1.65,0.48,8.3,1.0,sz,mPoolAqua);
-   addSolidBox(8.3,2.8,cz+sz,9.85,5.6,.56,'pool_wall_'+sz);
+   addBox(gg,9.61,roofY-1.65,0.44,8.395,1.65+(roofY-1.65)*.5,sz,mPoolWall);
+   addBox(gg,9.61,1.65,0.46,8.395,.825,sz,mPoolAqua);
+   addSolidBox(8.395,2.8,cz+sz,9.7,5.6,.56,'pool_wall_'+sz);
   }
-  // Pilares de entrada este (x=13.0) y compuerta oeste hacia el lago (x=3.5)
-  for(const px of [3.5,13.0])for(const sz of [-2.85,2.85]){
-   addBox(gg,.46,roofY-.2,1.50,px,(roofY)*.5,sz,mPoolWall);
-   addBox(gg,.50,1.65,1.54,px,1.0,sz,mPoolAqua);
-   addSolidBox(px,2.8,cz+sz,.56,5.6,1.62,'pool_pillar_'+px+'_'+sz);
+  // Pilares de entrada este (X=13.0, Z=±2.10..±3.38) cerrando a ras contra los muros laterales
+  for(const sz of [-2.74,2.74]){
+   addBox(gg,.46,roofY-1.65,1.28,13.0,1.65+(roofY-1.65)*.5,sz,mPoolWall);
+   addBox(gg,.48,1.65,1.28,13.0,.825,sz,mPoolAqua);
+   addSolidBox(13.0,2.8,cz+sz,.56,5.6,1.38,'pool_pillar_13_'+sz);
   }
-  // Dinteles y techumbre con tragaluz central y tiras fluorescentes Nivel 37
-  addBox(gg,.48,1.25,4.25,13.0,4.82,0,mPoolWall);
-  addPlane(gg,3.8,.95,13.26,4.82,0,mPoolHeader,Math.PI/2);
-  addBox(gg,.48,1.35,4.25,3.5,4.78,0,mPoolWall);
-  addPlane(gg,3.2,.82,3.24,4.78,0,mPoolLakeSign,-Math.PI/2);
+  // Muro de cierre oeste (X=3.35, Z=-3.82..+3.82): sella completamente el hueco al final de la escalera
+  addBox(gg,.48,roofY-1.65,7.64,3.35,1.65+(roofY-1.65)*.5,0,mPoolWall);
+  addBox(gg,.50,1.65,7.64,3.35,.825,0,mPoolAqua);
+  addSolidBox(3.35,2.8,cz,0.58,5.6,7.64,'pool_west_wall');
 
-  // Techo de pizarra y cielo raso con hueco de tragaluz
-  addBox(gg,10.2,.36,2.2,8.25,roofY+.18,-2.8,mSlateCap);
-  addBox(gg,10.2,.36,2.2,8.25,roofY+.18,2.8,mSlateCap);
+  // Dinteles entre pilares (Z=-2.10..+2.10) y letreros centrados sin solapamientos
+  addBox(gg,.46,1.35,4.20,13.0,4.775,0,mPoolWall);
+  addBox(gg,.08,1.02,3.72,13.27,4.52,0,mSlateCap);
+  addPlane(gg,3.60,.94,13.315,4.52,0,mPoolHeader,Math.PI/2);
+  addBox(gg,.44,1.35,4.20,5.4,4.775,0,mPoolWall);
+  addPlane(gg,3.2,.82,5.625,4.78,0,mPoolLakeSign,Math.PI/2);
+
+  // Techo de pizarra y cielo raso con hueco de tragaluz y zona oscura sobre el portal
+  addBox(gg,10.3,.36,2.2,8.20,roofY+.18,-2.8,mSlateCap);
+  addBox(gg,10.3,.36,2.2,8.20,roofY+.18,2.8,mSlateCap);
   addBox(gg,2.6,.36,3.4,12.0,roofY+.18,0,mSlateCap);
-  addBox(gg,2.4,.36,3.4,4.4,roofY+.18,0,mSlateCap);
-  addBox(gg,5.2,.10,3.4,8.2,roofY+.28,0,mCoolGlass,0,0,0,false);
-  for(const lx of [6.4,10.0])addBox(gg,1.8,.08,.46,lx,roofY-.04,0,mLampClin,0,0,0,false);
+  addBox(gg,2.8,.36,3.4,4.5,roofY+.18,0,mSlateCap);
+  addBox(gg,4.8,.10,3.4,8.3,roofY+.28,0,mCoolGlass,0,0,0,false);
+  for(const lx of [4.6,6.8,10.0])addBox(gg,1.8,.08,.46,lx,roofY-.04,0,mLampClin,0,0,0,false);
 
-  // 6 peldaños cerámicos descendentes hacia el vestíbulo inundado (X=13.2 -> 7.2)
+  // 6 peldaños cerámicos descendentes sin Z-fighting (cuerpo blanco abajo + huella aguamarina arriba)
   const stepYs=[2.38,2.22,2.06,1.90,1.74,1.56];
   for(let si=0;si<stepYs.length;si++){
    const sx1=13.2-si*1.0,sx0=sx1-1.0,sy=stepYs[si];
-   addBox(gg,1.04,sy+0.3,4.24,(sx0+sx1)*.5,(sy-0.3)*.5,0,mPoolWall);
-   addBox(gg,1.02,.07,4.26,(sx0+sx1)*.5,sy-.035,0,mPoolAqua);
-   addWalk(sx0,sx1,0.0,sy,-2.15,2.15,'pool_step_'+si);
+   addBox(gg,1.00,sy+0.24,4.20,(sx0+sx1)*.5,(sy-0.36)*.5,0,mPoolWall);
+   addBox(gg,1.02,.06,4.20,(sx0+sx1)*.5,sy-.03,0,mPoolAqua);
+   addWalk(sx0,sx1,0.0,sy,-2.10,2.10,'pool_step_'+si);
   }
-  // Bordillos laterales con pasamanos de bronce junto a la escalera
+  // Bordillos escalonados laterales con postes verticales uniformes y pasamanos paralelo a la escalera
+  const railSlope=Math.atan2(3.42-2.46,13.2-7.2);
+  const railLen=Math.hypot(6.0,0.96)+0.16;
   for(const sz of [-2.28,2.28]){
-   addBox(gg,6.2,1.6,0.34,10.2,1.8,sz,mPoolAqua);
-   addCyl(gg,.045,.045,6.2,8,10.2,2.95,sz,mBrass,0,0,Math.PI/2-.22);
+   for(let si=0;si<stepYs.length;si++){
+    const sx1=13.2-si*1.0,sx0=sx1-1.0,cx=(sx0+sx1)*.5,curbY=stepYs[si]+.34;
+    addBox(gg,1.00,curbY-.06,.36,cx,(curbY-.06)*.5,sz,mPoolAqua);
+    addBox(gg,1.00,.06,.38,cx,curbY-.03,sz,mPoolWall);
+    if(si===0||si===2||si===4||si===5){
+     const railY=2.94+(cx-10.2)*(0.96/6.0);
+     const postH=railY-curbY;
+     addCyl(gg,.035,.035,postH,8,cx,curbY+postH*.5,sz,mSteelDark);
+    }
+   }
+   addCyl(gg,.045,.045,railLen,8,10.2,2.94,sz,mBrass,0,0,-Math.PI/2+railSlope);
    addSolidBox(10.2,2.4,cz+sz,6.2,2.2,.38,'pool_rail_'+sz);
   }
 
   // Vestíbulo inundado de agua cristalina a la altura del tobillo (yTop=1.15 < WL=1.40, sin activar nado)
   addBox(gg,4.2,1.35,6.8,5.3,basinY-.675,0,mPoolAqua);
+  addPlane(gg,3.61,6.72,5.395,basinY+.10,0,mPoolShallowWater,0,-Math.PI/2);
   addWalk(3.2,7.4,-0.5,basinY,-3.4,3.4,'pool_basin_floor');
 
-  // Arco interior del umbral y rejilla sumergida luminosa (X=5.4)
-  for(const sz of [-2.75,2.75]){
-   addBox(gg,.44,roofY-.2,1.35,5.4,(roofY)*.5,sz,mPoolWall);
-   addSolidBox(5.4,2.8,cz+sz,.52,5.6,1.42,'pool_inner_pier_'+sz);
+  // Arco interior del umbral, fondo luminoso del portal (tapa el horizonte) y rejilla sumergida (X=5.4)
+  for(const sz of [-2.74,2.74]){
+   addBox(gg,.44,roofY-1.65,1.28,5.4,1.65+(roofY-1.65)*.5,sz,mPoolWall);
+   addBox(gg,.46,1.65,1.28,5.4,.825,sz,mPoolAqua);
+   addSolidBox(5.4,2.8,cz+sz,.52,5.6,1.36,'pool_inner_pier_'+sz);
   }
-  addBox(gg,.46,1.35,4.2,5.4,4.78,0,mPoolWall);
-  addBox(gg,1.4,.06,2.2,5.4,basinY+.03,0,mPoolGlowFloor,0,0,0,false);
-  addBox(gg,1.5,.08,2.3,5.4,basinY+.05,0,mBrass,0,0,0,false);
+  addBox(gg,1.52,.04,2.32,5.4,basinY+.02,0,mBrass,0,0,0,false);
+  addBox(gg,1.34,.05,2.14,5.4,basinY+.025,0,mPoolGlowFloor,0,0,0,false);
+
+  // Fondo luminoso del nicho oeste (X=3.615) para profundidad infinita de Poolrooms al mirar desde arriba
+  addPlane(gg,6.72,3.80,3.615,2.76,0,mPoolPortalBack,Math.PI/2);
 
   // Velo luminoso turquesa animado del umbral (noMerge)
-  const veil=new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(3.9,3.1)),mPoolPortalVeil);
-  veil.position.set(5.4,2.70,0);
+  const veil=new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(4.2,3.2)),mPoolPortalVeil);
+  veil.position.set(5.4,2.72,0);
   veil.rotation.y=Math.PI/2;
   veil.userData.noMerge=true;
   gg.add(veil);
   animParts.push({kind:'shimmer',obj:veil,base:.30,amp:.10});
-  addNightHalo(14.8,deckY+2.56,cz-2.28,[.55,.94,1],10.5,4.1);
+  addNightHalo(13.3,4.55,cz,[.55,.94,1],10.5,4.1);
   addNightHalo(8.2,roofY-.1,cz,[.45,.95,1],12.5,5.3);
+  addNightHalo(4.6,2.72,cz,[.50,.98,1],11.0,2.7);
   addNightPool(15.2,deckY+.04,cz,5.6,4.8,0,[.55,.92,1]);
   addNightLight(14.4,deckY+2.6,cz,[.55,.94,1],3.0);
+  addNightLight(5.2,3.1,cz,[.48,.96,1],3.6);
 
   loreGrp.add(gg);
 

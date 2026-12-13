@@ -233,17 +233,25 @@ vec3 tgMac(float sg){
  if(uWet>.002){
   float flatW=1.-smoothstep(.10,.30,vSl);
   float pudN=tgF(P*.135+vec2(4.2,8.9))*.75+tgV(P*.42+vec2(1.9,6.4))*.25;
-  float pudT=mix(.60,.50,sp.g);
+  float pudT=mix(.60,.50,sp.g)-smoothstep(.35,1.0,uRain)*.055;
   tgPud=smoothstep(pudT,pudT+.11,pudN)*flatW*smoothstep(1.65,2.35,vHt)*smoothstep(.12,.68,uWet);
   A*=mix(1.,mix(.58,.82,sp.b),tgWet);
   A=mix(A,A*.68+vec3(.012,.016,.020),tgPud*.65);
   bm*=1.-tgPud*.88;
-  if(tgPud>.04&&uRain>.05&&dist<38.){
+  if(tgPud>.04&&uRain>.05&&dist<42.){
    vec2 rq=P*1.2;vec2 rid=floor(rq);vec2 rf=fract(rq)-.5;
-   float rh=tgH(rid);float rph=fract(uTime*.75*(.7+rh*.5)+tgH(rid+4.3));
+   float rh=tgH(rid);float rph=fract(uTime*.78*(.7+rh*.5)+tgH(rid+4.3));
    float rd0=length(rf-(vec2(rh,tgH(rid+7.1))-.5)*.32)*2.2;
    float re=(rd0-rph*.75)*14.;
-   bm+=sin((rd0-rph*.75)*42.)*exp(-re*re)*(1.-rph)*tgPud*uRain*(1.-smoothstep(12.,38.,dist))*.016;
+   float rip=sin((rd0-rph*.75)*42.)*exp(-re*re)*(1.-rph);
+   if(uRain>.42){
+    vec2 rq2=P*2.15+vec2(5.4,11.7);vec2 rid2=floor(rq2);vec2 rf2=fract(rq2)-.5;
+    float rh2=tgH(rid2+9.1);float rph2=fract(uTime*1.12*(.75+rh2*.45)+tgH(rid2+2.9));
+    float rd2=length(rf2-(vec2(rh2,tgH(rid2+6.3))-.5)*.34)*2.2;
+    float re2=(rd2-rph2*.75)*15.;
+    rip+=sin((rd2-rph2*.75)*46.)*exp(-re2*re2)*(1.-rph2)*smoothstep(.40,.95,uRain)*.85;
+   }
+   bm+=rip*tgPud*uRain*(1.-smoothstep(12.,42.,dist))*.018;
   }
  }
  tgBmp=bm*mix(.25,1.,nF)*(1.-smoothstep(.012,.05,tgPw))*step(.5,uHQ);
