@@ -606,5 +606,80 @@ test('Night illumination lights all houses, commercial storefronts, parking leve
   assert.ok(trailLampStats.lampPosts >= 18, 'village streetlamps should populate Centro, Pueblo SO, and Pueblo NE');
 });
 
+test('All 14 commercial interiors are richly furnished with clear front/rear doors, walkable aisles, and night displays', () => {
+  const { sb } = createWorldEnv();
+  const res = vm.runInContext(`(() => {
+    const DIRS = { E:[1,0], W:[-1,0], S:[0,1], N:[0,-1] };
+    const COMS = [
+      { cx:-30.81, cz:-46.90, side:'E', kind:'pizza', idx:0 },
+      { cx:284.57, cz:-446.57, side:'E', kind:'pizza', idx:1 },
+      { cx:-405.38, cz:324.36, side:'E', kind:'pizza', idx:2 },
+      { cx:283.57, cz:-390.57, side:'N', kind:'pizza', idx:3 },
+      { cx:-4.22, cz:-44.40, side:'W', kind:'med', idx:0 },
+      { cx:311.16, cz:-445.72, side:'W', kind:'med', idx:1 },
+      { cx:-405.47, cz:381.00, side:'E', kind:'med', idx:2 },
+      { cx:364.25, cz:272.47, side:'E', kind:'med', idx:3 },
+      { cx:-30.80, cz:3.60, side:'S', kind:'cafe', idx:0 },
+      { cx:-381.56, cz:347.16, side:'W', kind:'cafe', idx:1 },
+      { cx:309.70, cz:-471.30, side:'W', kind:'cafe', idx:2 },
+      { cx:-381.57, cz:380.10, side:'N', kind:'sup', idx:0 },
+      { cx:-7.00, cz:10.49, side:'N', kind:'sup', idx:1 },
+      { cx:284.30, cz:-472.20, side:'E', kind:'sup', idx:2 }
+    ];
+
+    let frontBlocked = 0, rearBlocked = 0, aisleBlocked = 0;
+    for (const c of COMS) {
+      const [fx, fz] = DIRS[c.side], rx = -fz, rz = fx;
+      const fy = ground(c.cx + fx * 2 + rx * 2, c.cz + fz * 2 + rz * 2, hAt(c.cx, c.cz) + 0.35);
+      for (const f of [5.2, 4.0, 2.8]) {
+        if (blocked(c.cx + fx * f, fy, c.cz + fz * f, false)) frontBlocked++;
+      }
+      for (const f of [-6.5, -5.4, -4.0, -2.9]) {
+        if (blocked(c.cx + fx * f + rx * 4.35, fy, c.cz + fz * f + rz * 4.35, false)) rearBlocked++;
+      }
+      const interiorWalk =
+        c.kind === 'pizza' ? [[2.4, 0.8], [0.5, 0.8], [-2.5, 0.8], [-3.2, 4.2]] :
+        c.kind === 'med'   ? [[2.2, 0.0], [-2.5, 0.0], [1.4, -3.5], [-2.8, -1.6]] :
+        c.kind === 'cafe'  ? [[2.4, 0.5], [0.2, 0.5], [-3.0, 0.5], [-2.8, 3.6]] :
+                             [[2.2, 0.0], [-1.8, 0.0], [-2.0, -3.5], [0.2, -3.5]];
+      for (const [f, r] of interiorWalk) {
+        if (blocked(c.cx + fx * f + rx * r, fy, c.cz + fz * f + rz * r, false)) aisleBlocked++;
+      }
+    }
+
+    const expectedTags = [
+      'pizza_prep_0', 'pizza_cooler_0', 'pizza_counter_0', 'pizza_tbl1_0', 'pizza_tbl2_3',
+      'med_sink_0', 'med_wait_0', 'med_wait_3',
+      'cafe_shelf_0', 'cafe_tbl1_0', 'cafe_tbl2_0', 'cafe_sofa_0', 'cafe_lounge_2',
+      'sup_bench_0', 'sup_island_0', 'sup_island_2'
+    ];
+    const tags = new Set(BLOCK_BOXES.map(b => b.tag).filter(Boolean));
+    const missingTags = expectedTags.filter(t => !tags.has(t));
+
+    const grp = window.__boisLoreArchGroup;
+    const watcher = grp.children.find(c => c.userData && c.userData.noMerge);
+    const glows = [];
+    grp.traverse(o => {
+      if (o.isMesh && o.material && o.material.emissiveMap) glows.push(o.material);
+    });
+    WIN.u.value = 0;
+    watcher.onBeforeRender();
+    const minDay = Math.min(...glows.map(m => m.emissiveIntensity));
+    WIN.u.value = 1;
+    watcher.onBeforeRender();
+    const minNight = Math.min(...glows.map(m => m.emissiveIntensity));
+
+    return { frontBlocked, rearBlocked, aisleBlocked, missingTags, glowCount: glows.length, minDay, minNight };
+  })()`, sb);
+
+  assert.equal(res.frontBlocked, 0, 'all 14 commercial front entrances must remain clear');
+  assert.equal(res.rearBlocked, 0, 'all 14 commercial rear doors and exit corridors must remain clear');
+  assert.equal(res.aisleBlocked, 0, 'interior walking lanes inside all 14 commercial buildings must remain unobstructed');
+  assert.deepEqual(Array.from(res.missingTags), [], 'all new commercial interior colliders must be registered');
+  assert.ok(res.glowCount >= 6, 'commercial posters, menus, and X-ray displays should register emissive materials');
+  assert.ok(res.minNight > res.minDay + 0.25, 'commercial interior wall displays should brighten cleanly at night');
+});
+
+
 
 

@@ -213,6 +213,80 @@
  });
  const mSupplyNotice=trackMat(regGlow(new THREE.MeshStandardMaterial({map:texSupplyNotice,emissiveMap:texSupplyNotice,emissive:new THREE.Color(0xffffff),roughness:.64}),.05,.40));
 
+ const texPizzaArt=makeCanvas(384,256,(x,w,h)=>{
+  x.fillStyle='#2b1b14';x.fillRect(0,0,w,h);
+  x.strokeStyle='#d6ab6d';x.lineWidth=10;x.strokeRect(8,8,w-16,h-16);
+  x.fillStyle='#f4e8d2';x.fillRect(24,24,w-48,h-48);
+  x.fillStyle='#a62620';x.beginPath();x.arc(w/2,h/2-8,54,0,Math.PI*2);x.fill();
+  x.fillStyle='#e8b856';x.beginPath();x.arc(w/2,h/2-8,44,0,Math.PI*2);x.fill();
+  x.fillStyle='#a62620';
+  for(const [px,py] of [[-18,-14],[16,-18],[2,12],[-16,14],[20,8]]){x.beginPath();x.arc(w/2+px,h/2-8+py,7,0,Math.PI*2);x.fill();}
+  x.fillStyle='#243b2a';x.font='bold 22px Georgia,serif';x.textAlign='center';
+  x.fillText('MASA MADRE · HORNO DE LEÑA',w/2,h-36);
+ });
+ const mPizzaArt=trackMat(new THREE.MeshStandardMaterial({map:texPizzaArt,roughness:.74}));
+
+ const texXrayScreen=makeCanvas(256,256,(x,w,h)=>{
+  x.fillStyle='#0a1b24';x.fillRect(0,0,w,h);
+  x.strokeStyle='#88dce6';x.lineWidth=8;x.strokeRect(6,6,w-12,h-12);
+  x.strokeStyle='rgba(195,242,250,.72)';x.lineWidth=6;
+  x.beginPath();x.moveTo(w/2,38);x.lineTo(w/2,208);x.stroke();
+  for(let r=0;r<5;r++){
+   const y=62+r*26,hw=58-r*4;
+   x.beginPath();
+   for(let s=0;s<=8;s++){
+    const ang=Math.PI*.12+s*(Math.PI*.76/8);
+    const px=w/2+Math.cos(ang)*hw,py=y+Math.sin(ang)*12;
+    if(s===0)x.moveTo(px,py);else x.lineTo(px,py);
+   }
+   x.stroke();
+  }
+  x.fillStyle='#9ef0f8';x.font='bold 14px monospace';x.textAlign='center';
+  x.fillText('RX · ARCHIVO CLÍNICO',w/2,236);
+ });
+ const mXrayScreen=trackMat(regGlow(new THREE.MeshStandardMaterial({map:texXrayScreen,emissiveMap:texXrayScreen,emissive:new THREE.Color(0xffffff),roughness:.28}),.22,1.15));
+
+ const texClinicBoard=makeCanvas(384,256,(x,w,h)=>{
+  x.fillStyle='#f1f6f5';x.fillRect(0,0,w,h);
+  x.strokeStyle='#0e7c7b';x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);
+  x.fillStyle='#0e7c7b';x.fillRect(14,14,w-28,46);
+  x.fillStyle='#ffffff';x.font='bold 22px sans-serif';x.textAlign='center';
+  x.fillText('ENFERMERÍA · SECTOR ISLA BOIS',w/2,44);
+  x.fillStyle='#1b3a3c';x.font='17px monospace';x.textAlign='left';
+  x.fillText('• Botiquín y suero: ESTANTE OESTE',28,96);
+  x.fillText('• Guardias nocturnas: DRA. VALERIA',28,132);
+  x.fillText('• Evacuación: MUELLE SUR / HANGAR',28,168);
+  x.fillStyle='#c92622';x.font='bold 16px sans-serif';
+  x.fillText('EMERGENCIAS · CANAL 29.0 MHz',28,214);
+ });
+ const mClinicBoard=trackMat(regGlow(new THREE.MeshStandardMaterial({map:texClinicBoard,emissiveMap:texClinicBoard,emissive:new THREE.Color(0xffffff),roughness:.64}),.05,.38));
+
+ const texCafePoster=makeCanvas(256,320,(x,w,h)=>{
+  x.fillStyle='#241912';x.fillRect(0,0,w,h);
+  x.strokeStyle='#d6ab6d';x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);
+  x.fillStyle='#f2e4ca';x.fillRect(22,22,w-44,h-44);
+  x.fillStyle='#3b2416';x.beginPath();x.arc(w/2,124,42,0,Math.PI);x.fill();
+  x.strokeStyle='#3b2416';x.lineWidth=6;x.beginPath();x.arc(w/2+42,138,14,-Math.PI*.5,Math.PI*.5);x.stroke();
+  x.fillStyle='#a62620';x.font='bold 22px Georgia,serif';x.textAlign='center';
+  x.fillText('POSADA BOIS',w/2,216);
+  x.fillStyle='#3b2416';x.font='15px Georgia,serif';
+  x.fillText('Tueste de Octubre',w/2,248);
+  x.fillText('Abierta al refugio',w/2,272);
+ });
+ const mCafePoster=trackMat(new THREE.MeshStandardMaterial({map:texCafePoster,roughness:.76}));
+
+ const texToolPegboard=makeCanvas(384,224,(x,w,h)=>{
+  x.fillStyle='#262b30';x.fillRect(0,0,w,h);
+  x.strokeStyle='#6d747b';x.lineWidth=8;x.strokeRect(4,4,w-8,h-8);
+  x.fillStyle='#14181b';
+  for(let gy=20;gy<h-16;gy+=16)for(let gx=20;gx<w-16;gx+=16)x.fillRect(gx,gy,3,3);
+  x.fillStyle='#b8c0c8';
+  for(let i=0;i<5;i++){x.fillRect(36+i*68,36,14,96);x.fillRect(28+i*68,36,30,18);}
+  x.fillStyle='#e09f3e';x.fillRect(42,154,88,36);x.fillStyle='#a62620';x.fillRect(164,154,96,36);
+  x.fillStyle='#2b6b74';x.fillRect(288,154,62,36);
+ });
+ const mToolPegboard=trackMat(new THREE.MeshStandardMaterial({map:texToolPegboard,roughness:.62,metalness:.36}));
+
  const texBusMap=makeCanvas(640,320,(x,w,h)=>{
   x.fillStyle='#f6f1e4';x.fillRect(0,0,w,h);
   x.fillStyle='#7e1f1c';x.fillRect(0,0,w,58);
@@ -988,6 +1062,30 @@
   addNightHalo(rx,cf.floorY+3.8,rz,col,14.5,cf.cz*.02);
  };
 
+ const addComBoxCol=(cf,lx,y,lz,lw,lh,ld,tag)=>{
+  const [wx,wz]=cf.toWorld(lz,-lx);
+  const ew=Math.abs(cf.fx)>.5;
+  addSolidBox(wx,cf.floorY+y,wz,ew?ld:lw,lh,ew?lw:ld,tag);
+ };
+ const addComChair=(parent,x,y,z,ry,seatMat,backMat,legMat=mSteelDark)=>{
+  const sg=new THREE.Group();sg.position.set(x,y,z);if(ry)sg.rotation.y=ry;
+  addBox(sg,.44,.05,.42,0,.45,0,seatMat);
+  addBox(sg,.44,.42,.05,0,.68,-.18,backMat);
+  for(const lx of [-.17,.17])for(const lz of [-.16,.16])addBox(sg,.045,.45,.045,lx,.225,lz,legMat);
+  parent.add(sg);return sg;
+ };
+ const addComFramedArt=(parent,w,h,x,y,z,artMat,frameMat,ry=0)=>{
+  const fg=new THREE.Group();fg.position.set(x,y,z);if(ry)fg.rotation.y=ry;
+  addBox(fg,w+.12,h+.12,.05,0,0,-.03,frameMat,0,0,0,false);
+  addPlane(fg,w,h,0,0,0,artMat,0);
+  parent.add(fg);return fg;
+ };
+ const addComLantern=(parent,x,y,z,matBody=mBrass,matGlow=mLampWarm)=>{
+  addCyl(parent,.09,.10,.04,8,x,y+.02,z,matBody,0,0,0,false);
+  addCyl(parent,.065,.065,.14,8,x,y+.11,z,matGlow,0,0,0,false);
+  addCyl(parent,.08,.05,.04,8,x,y+.20,z,matBody,0,0,0,false);
+ };
+
  // 2A) 4 PIZZERÍAS
  [
   {cx:-30.81,cz:-46.90,side:'E'},
@@ -1000,35 +1098,87 @@
   const sf=glazeStorefront(cf,mWoodDark,mWarmGlass,mAwningPizza,true,2.80);
   addComNight(cf,sf,[1,.78,.40],3.4);
 
-  // Horno artesanal de ladrillo en esquina trasera izquierda (f=-3.8, r=-3.7 → lx=+3.7, lz=-3.8)
+  // Horno artesanal de ladrillo en esquina trasera izquierda (f=-3.75, r=-3.7 → lx=+3.7, lz=-3.75)
   const ox=3.7,oz=-3.75;
   addBox(g,1.95,.86,1.85,ox,.43,oz,mBrickOven);
   addBox(g,1.50,.50,.55,ox,.25,oz+.48,mSoot,0,0,0,false);
-  // Leña guardada debajo de la base del horno
   for(let k=-2;k<=2;k++)addCyl(g,.07,.08,.44,6,ox+k*.20,.14,oz+.64,mFirewood,0,Math.PI/2,0,false);
-  // Cúpula y chimenea
   const dome=new THREE.Mesh(trackGeo(new THREE.SphereGeometry(.86,14,10,0,Math.PI*2,0,Math.PI*.55)),mBrickOven);
   dome.position.set(ox,.86,oz);dome.castShadow=true;dome.receiveShadow=true;g.add(dome);
   addBox(g,.76,.58,.46,ox,1.12,oz+.76,mBrickOven);
   addBox(g,.54,.40,.14,ox,1.06,oz+.95,mSoot,0,0,0,false);
   addBox(g,.44,.12,.34,ox,.94,oz+.70,mEmberGlow,0,0,0,false);
   addCyl(g,.16,.18,1.55,10,ox,2.15,oz-.25,mSteelDark);
-  {const [wx,wz]=cf.toWorld(oz,-ox);addSolidBox(wx,cf.floorY+.9,wz,2.0,1.8,1.9,'pizza_oven_'+idxP);}
+  // Pala pizzera de madera apoyada junto al horno
+  addBox(g,.32,.36,.03,2.56,.44,oz+.45,mWoodWarm,0,0,-.14,false);
+  addCyl(g,.022,.024,1.25,6,2.48,1.12,oz+.45,mWoodWarm,0,0,-.14,false);
+  addComBoxCol(cf,ox,.9,oz,2.0,1.8,1.9,'pizza_oven_'+idxP);
 
-  // Mostrador de servicio frente al horno (f=+0.2, r=-2.5 → lx=+2.5, lz=+0.2)
+  // Mesa de preparación trasera + repisa de salsas e ingredientes (despeja puerta trasera lx in [-5.5..-3.3])
+  addBox(g,1.86,.88,.72,.45,.44,-4.68,mWoodDark);
+  addBox(g,1.92,.06,.78,.45,.91,-4.68,mWhiteClean);
+  addBox(g,.52,.03,.40,.20,.955,-4.66,mWoodWarm,0,0,0,false);
+  addCyl(g,.15,.15,.025,10,.20,.98,-4.66,mCanvasCream,0,0,0,false);
+  addCyl(g,.03,.03,.32,8,.52,.99,-4.58,mWoodWarm,.3,Math.PI/2,0,false);
+  addBox(g,.36,.34,.28,-.26,1.11,-4.72,mCanvasCream,.12,0,0,false);
+  for(let b=0;b<2;b++)addBox(g,.42,.06,.42,1.06,.97+b*.062,-4.68,mPizzaBox,-b*.08,0,0,false);
+  addBox(g,1.76,.05,.32,.45,1.68,-4.98,mWoodWarm,0,0,0,false);
+  for(const [sx,mat] of [[-.22,mRedAccent],[.12,mBuoyGreen],[.44,mFluePot],[.78,mBrass]]){
+   addCyl(g,.06,.065,.20,8,sx,1.80,-4.98,mat,0,0,0,false);
+  }
+  addComBoxCol(cf,.45,.5,-4.68,1.92,1.05,.78,'pizza_prep_'+idxP);
+
+  // Vitrina refrigerada alta de bebidas junto al fondo (lx=-1.75, lz=-4.65 — a más de 1.0m de puerta trasera)
+  addBox(g,1.12,1.98,.72,-1.75,.99,-4.65,mSteelLight);
+  addBox(g,.94,1.38,.05,-1.75,.96,-4.28,mCoolGlass,0,0,0,false);
+  addBox(g,.96,.22,.06,-1.75,1.80,-4.28,mRedAccent,0,0,0,false);
+  for(const sy of [.56,1.00,1.42]){
+   addBox(g,.96,.03,.48,-1.75,sy,-4.52,mWhiteClean,0,0,0,false);
+   for(let bi=0;bi<4;bi++){
+    const bMat=bi===0?mBuoyGreen:(bi===1?mRedAccent:(bi===2?mSafetyYel:mCoolGlass));
+    addCyl(g,.042,.045,.20,6,-2.08+bi*.22,sy+.11,-4.44,bMat,0,0,0,false);
+   }
+  }
+  addComBoxCol(cf,-1.75,1.0,-4.65,1.16,2.0,.76,'pizza_cooler_'+idxP);
+
+  // Mostrador de servicio frente al horno (lx=+1.6, lz=+0.2) + vitrina de porciones + taburetes
   addBox(g,3.2,.92,.72,1.6,.46,.2,mWoodWarm);
   addBox(g,3.28,.07,.82,1.6,.95,.2,mWhiteClean);
   for(let b=0;b<3;b++)addBox(g,.42,.06,.42,2.45,1.01+b*.062,.18,mPizzaBox,b*.09,0,0,false);
-  addBox(g,.38,.28,.32,.75,1.12,.22,mSteelDark,0,0,0,false);
-  addCyl(g,.07,.09,.18,8,1.5,1.07,.20,mBrass);
-  // Lámparas cálidas colgantes
-  for(const lx of [1.2,2.6,-2.2]){
-   addCyl(g,.015,.015,.65,6,lx,2.68,.25,mSteelDark,0,0,0,false);
-   addCyl(g,.18,.24,.14,10,lx,2.34,.25,mLampWarm,0,0,0,false);
+  addBox(g,.82,.32,.46,.72,1.14,.20,mCoolGlass,0,0,0,false);
+  addCyl(g,.17,.17,.025,10,.72,1.01,.20,mEmberGlow,0,0,0,false);
+  addBox(g,.38,.28,.32,1.72,1.12,.22,mSteelDark,0,0,0,false);
+  addCyl(g,.07,.09,.18,8,1.32,1.07,.20,mBrass);
+  addComBoxCol(cf,1.6,.52,.2,3.28,1.04,.82,'pizza_counter_'+idxP);
+  for(const slx of [1.05,2.25]){
+   addCyl(g,.19,.19,.06,10,slx,.68,.96,mLeather);
+   addCyl(g,.04,.05,.65,8,slx,.33,.96,mSteelDark);
+   addCyl(g,.18,.20,.03,8,slx,.02,.96,mSteelDark);
   }
-  // Menú en pared lateral izquierda (r=-5.15 → lx=+5.15)
+
+  // Dos mesas interiores con mantel a cuadros y sillas en el ala derecha (lx=-2.85, despejando pasillo central y puertas)
+  [1.85,-0.75].forEach((tz,ti)=>{
+   const tx=-2.85;
+   addCyl(g,.045,.045,.72,8,tx,.36,tz,mSteelDark);
+   addCyl(g,.32,.36,.04,10,tx,.02,tz,mSteelDark);
+   addBox(g,.96,.05,.96,tx,.74,tz,mWoodWarm);
+   addBox(g,.98,.03,.98,tx,.775,tz,mCheckCloth,0,0,0,false);
+   addCyl(g,.06,.08,.16,8,tx+.18,.86,tz-.12,mLampWarm,0,0,0,false);
+   addCyl(g,.045,.05,.24,8,tx-.18,.90,tz+.14,mBuoyGreen,0,0,0,false);
+   addBox(g,.34,.05,.34,tx-.06,.80,tz-.12,mPizzaBox,.20,0,0,false);
+   addComChair(g,tx,0,tz+.74,Math.PI,mWoodWarm,mWoodWarm);
+   addComChair(g,tx,0,tz-.74,0,mWoodWarm,mWoodWarm);
+   addComBoxCol(cf,tx,.45,tz,1.02,.9,1.02,'pizza_tbl'+(ti+1)+'_'+idxP);
+  });
+
+  // Lámparas cálidas colgantes + menú y cuadro mural en muros laterales
+  for(const [lx,lz] of [[1.2,.25],[2.6,.25],[-2.85,1.85],[-2.85,-.75]]){
+   addCyl(g,.015,.015,.65,6,lx,2.68,lz,mSteelDark,0,0,0,false);
+   addCyl(g,.18,.24,.14,10,lx,2.34,lz,mLampWarm,0,0,0,false);
+  }
   addBox(g,.08,1.35,2.25,5.12,1.88,-1.1,mWoodDark,0,0,0,false);
   addPlane(g,2.08,1.22,5.07,1.88,-1.1,mPizzaMenu,-Math.PI/2);
+  addComFramedArt(g,1.38,.92,-5.08,1.74,.55,mPizzaArt,mWoodDark,Math.PI/2);
 
   // Terraza exterior bajo cada ventanal (f=+5.15, r=±3.3) dejando libre el acceso central
   for(const tr of [-3.3,3.3]){
@@ -1053,7 +1203,6 @@
   const g=cf.g;
   const sf=glazeStorefront(cf,mTealClin,mCoolGlass,null,false,2.67);
   addComNight(cf,sf,[.70,.96,.95],3.2);
-  // Franja esmerilada inferior de privacidad clínica y cruz roja centradas en cada ventanal exacto
   for(const b of sf.bays){
    const bg=new THREE.Group();bg.position.set(b.lx,0,b.lz);if(b.ry)bg.rotation.y=b.ry;
    addBox(bg,b.w-.06,.78,.05,0,b.sillY+.41,0,mWhiteClean,0,0,0,false);
@@ -1061,44 +1210,98 @@
    addBox(bg,.34,.10,.06,0,b.sillY+1.34,0,mRedAccent,0,0,0,false);
    g.add(bg);
   }
-  // Marquesina de ingreso / ambulancia sobre la fachada alineada al muro
   const mg=new THREE.Group();mg.position.set((sf.bays[0].lx+sf.bays[1].lx)*.5,sf.yTop+.10,(sf.bays[0].lz+sf.bays[1].lz)*.5+.68);
   if(sf.ry)mg.rotation.y=sf.ry;
   addBox(mg,10.95,.14,1.35,0,0,0,mTealClin,0,0,0,true);
   for(const lx of [-3.45,3.45])addBox(mg,2.0,.07,.24,lx,-.09,.10,mLampClin,0,0,0,false);
   g.add(mg);
 
-  // Camilla de exploración clínica en esquina trasera izquierda (f=-3.1, r=-3.4 → lx=+3.4, lz=-3.1)
+  // Camilla de exploración clínica + mesa Mayo + taburete clínico + cubo pedal
   const bx=3.45,bz=-3.05;
   addBox(g,1.02,.12,2.04,bx,.58,bz,mSteelLight);
   addBox(g,.96,.16,1.96,bx,.72,bz,mWhiteClean);
   addBox(g,.76,.10,.42,bx,.83,bz-.68,mWhiteClean);
   addBox(g,.98,.10,.92,bx,.83,bz+.42,mTealClin);
   for(const px of [-.42,.42])for(const pz of [-.88,.88])addCyl(g,.03,.03,.54,6,bx+px,.27,bz+pz,mSteelLight);
-  // Soporte de suero y riel con cortina médica
   addCyl(g,.022,.025,1.85,6,bx-.72,.92,bz-.78,mSteelLight);
   addCyl(g,.24,.24,.04,8,bx-.72,.02,bz-.78,mSteelLight);
   addCyl(g,.05,.05,.24,8,bx-.62,1.62,bz-.78,mCoolGlass,0,0,0,false);
   addBox(g,.04,2.05,1.15,bx-1.08,1.52,bz-.1,mCanvasCream,0,0,0,false);
-  {const [wx,wz]=cf.toWorld(bz,-bx);addSolidBox(wx,cf.floorY+.5,wz,1.2,1.0,2.1,'med_bed_'+idxM);}
+  // Mesa auxiliar de instrumental Mayo y taburete rodante
+  addCyl(g,.22,.22,.04,8,2.28,.02,-3.42,mSteelLight);
+  addCyl(g,.02,.022,.88,6,2.28,.46,-3.42,mSteelLight);
+  addBox(g,.52,.04,.38,2.28,.91,-3.42,mSteelLight,0,0,0,false);
+  addBox(g,.20,.05,.16,2.20,.95,-3.42,mWhiteClean,0,0,0,false);
+  addCyl(g,.18,.18,.07,10,2.28,.54,-2.45,mTealClin);
+  addCyl(g,.03,.04,.48,6,2.28,.26,-2.45,mSteelLight);
+  addCyl(g,.20,.20,.03,8,2.28,.02,-2.45,mSteelDark);
+  // Papelera clínica roja de pedal junto a la camilla
+  addCyl(g,.16,.15,.44,10,4.45,.22,-4.25,mRedAccent);
+  addCyl(g,.17,.17,.04,10,4.45,.45,-4.25,mSteelLight,0,0,0,false);
+  addComBoxCol(cf,bx,.5,bz,1.2,1.0,2.1,'med_bed_'+idxM);
 
-  // Vitrina y botiquín colgados sobre el estante de pared izquierda (f=0.4, r=-4.92, encima de y=0.78)
+  // Vitrina y botiquín colgados sobre el mostrador Gold izquierdo (lx=+4.90, yMax=0.80)
   addBox(g,.38,1.08,1.48,4.90,1.42,.40,mWhiteClean);
   addBox(g,.05,.84,1.34,4.69,1.44,.40,mCoolGlass,0,0,0,false);
   for(let r=0;r<3;r++)addCyl(g,.04,.04,.16,6,4.86,1.22+r*.18,.05+.32*r,r%2?mTealClin:mRedAccent,0,0,0,false);
   addBox(g,.16,.36,.44,4.95,1.65,1.62,mWhiteClean,0,0,0,false);
   addBox(g,.04,.20,.07,4.86,1.65,1.62,mRedAccent,0,0,0,false);
   addBox(g,.04,.07,.20,4.86,1.65,1.62,mRedAccent,0,0,0,false);
-  // Cartel Snellen en muro trasero (f=-5.16, r=-1.0 → lx=+1.0, lz=-5.16)
+
+  // Equipo clínico y frascos sobre el mostrador Gold derecho antes vacío (lx in [-5.50..-4.50], yMax=0.80) + cartel de guardia
+  addBox(g,.36,.32,.46,-4.94,.96,.25,mWhiteClean);
+  addBox(g,.02,.18,.28,-4.75,.98,.25,mCrtScreen,0,0,0,false);
+  addBox(g,.30,.12,.38,-4.95,.86,1.08,mWhiteClean,0,0,0,false);
+  addBox(g,.30,.10,.34,-4.95,.85,1.56,mTealClin,.08,0,0,false);
+  for(let v=0;v<5;v++){
+   addCyl(g,.032,.032,.14,6,-4.94,.87,2.05+v*.13,mCoolGlass,0,0,0,false);
+   addCyl(g,.024,.024,.03,6,-4.94,.95,2.05+v*.13,v%2?mTealClin:mRedAccent,0,0,0,false);
+  }
+  addComFramedArt(g,1.56,1.04,-5.10,1.76,1.25,mClinicBoard,mTealClin,Math.PI/2);
+
+  // Autoclave, nevera de vacunas y archivadores sobre el mostrador Gold trasero (lz=-4.80, yMax=0.78) + negatoscopio RX + Snellen
+  addBox(g,.54,.36,.42,1.65,.96,-4.80,mSteelLight);
+  addCyl(g,.05,.05,.04,8,1.65,.98,-4.58,mBrass,0,Math.PI/2,0,false);
+  addBox(g,.48,.28,.36,.55,.92,-4.80,mWhiteClean);
+  addBox(g,.50,.06,.38,.55,1.07,-4.80,mTealClin,0,0,0,false);
+  for(let a=0;a<5;a++){
+   const am=a%3===0?mTealClin:(a%3===1?mBlueDrum:mRedAccent);
+   addBox(g,.08,.30,.26,-1.45+a*.11,.93,-4.80,am,0,0,0,false);
+  }
+  addBox(g,1.06,1.06,.09,-.55,1.76,-5.14,mSteelLight,0,0,0,false);
+  addPlane(g,.94,.94,-.55,1.76,-5.09,mXrayScreen,0);
   addPlane(g,.76,1.14,1.0,1.76,-5.16,mMedChart,0);
-  // Registro clínico sobre el mostrador Gold central (yMax=0.75)
+
+  // Lavamanos clínico con espejo entre estante Gold trasero y puerta trasera (lx=-2.65, lz=-4.86)
+  addBox(g,.76,.80,.52,-2.65,.40,-4.86,mWhiteClean);
+  addBox(g,.80,.06,.56,-2.65,.83,-4.86,mSteelLight);
+  addCyl(g,.022,.025,.22,6,-2.65,.96,-5.02,mSteelLight,0,0,0,false);
+  addBox(g,.68,.84,.05,-2.65,1.52,-5.12,mSteelLight,0,0,0,false);
+  addBox(g,.60,.76,.02,-2.65,1.52,-5.09,mCoolGlass,0,0,0,false);
+  addComBoxCol(cf,-2.65,.5,-4.86,.80,1.0,.58,'med_sink_'+idxM);
+
+  // Mostrador central Gold (yMax=0.75): registro, lámpara, monitor CRT y silla giratoria de guardia
   addBox(g,.54,.04,.40,.15,.775,-.12,mMedLedger,.18,0,0,false);
   addCyl(g,.07,.10,.26,8,-.45,.88,-.08,mLampClin,0,0,0,false);
+  addBox(g,.44,.34,.36,-1.18,.92,-.04,mSteelLight);
+  addBox(g,.36,.26,.02,-1.18,.93,.15,mCrtScreen,0,0,0,false);
+  addBox(g,.34,.04,.26,1.12,.77,.10,mWhiteClean,-.14,0,0,false);
+  addComChair(g,.12,0,-1.35,0,mTealClin,mTealClin,mSteelLight);
+
+  // Zona de espera interior (delante derecha lx=-2.65, lz=+2.35, despejando puerta central y estante Gold derecho)
+  addBox(g,1.56,.08,.50,-2.65,.44,2.35,mTealClin);
+  addBox(g,1.56,.42,.07,-2.65,.69,2.57,mTealClin);
+  for(const sx of [-3.30,-2.00])for(const sz of [2.14,2.56])addBox(g,.05,.42,.05,sx,.21,sz,mSteelLight);
+  addComBoxCol(cf,-2.65,.45,2.35,1.60,.9,.54,'med_wait_'+idxM);
+  addBox(g,.52,.05,.52,-3.82,.48,2.35,mWhiteClean);
+  for(const sx of [-4.02,-3.62])for(const sz of [2.15,2.55])addBox(g,.04,.46,.04,sx,.23,sz,mSteelLight);
+  addBox(g,.32,.04,.24,-3.82,.52,2.35,mMedLedger,.22,0,0,false);
+  addBox(g,1.80,.02,.92,0,.012,3.10,mTealClin,0,0,0,false);
+
   for(const lx of [-2.2,2.2]){
    addCyl(g,.015,.015,.60,6,lx,2.68,.4,mSteelLight,0,0,0,false);
    addBox(g,.95,.08,.20,lx,2.36,.4,mLampClin,0,0,0,false);
   }
-  // Banca de espera exterior bajo alero (f=+5.15, r=-2.5)
   const [wbx,wbz]=cf.toWorld(5.15,-2.5);
   if(!nearLadder(wbx,wbz,2.0)&&!isBlockedAt(wbx,cf.floorY+.5,wbz)){
    const by=groundAt(wbx,wbz,cf.floorY+.35)-cf.floorY;
@@ -1120,33 +1323,86 @@
   const sf=glazeStorefront(cf,mWoodWarm,mWarmGlass,mAwningCafe,true,2.80);
   addComNight(cf,sf,[1,.78,.42],3.3);
 
-  // Barra de espresso en el centro-izquierda (f=-1.8, r=-1.6 → lx=+1.6, lz=-1.8)
+  // Barra de espresso, vitrina de pastelería, molinillo y tazas (lx=+1.5, lz=-1.8)
   addBox(g,3.4,.96,.78,1.5,.48,-1.8,mWoodDark);
   addBox(g,3.5,.07,.88,1.5,.99,-1.8,mWoodWarm);
-  // Máquina de espresso + domo de panadería
   addBox(g,.68,.44,.48,2.1,1.24,-1.9,mSteelLight);
   addBox(g,.62,.12,.38,2.1,1.48,-1.92,mBrass,0,0,0,false);
-  addCyl(g,.22,.22,.20,10,.9,1.12,-1.75,mCoolGlass,0,0,0,false);
-  addCyl(g,.06,.05,.10,8,1.4,1.08,-1.65,mWhiteClean,0,0,0,false);
-  {const [wx,wz]=cf.toWorld(-1.8,-1.5);addSolidBox(wx,cf.floorY+.5,wz,3.4,1.1,.9,'cafe_bar_'+idxC);}
-  // Taburetes frente a la barra (f=-0.8)
+  addCyl(g,.12,.14,.32,8,2.82,1.18,-1.90,mSteelDark,0,0,0,false);
+  addCyl(g,.11,.05,.12,8,2.82,1.38,-1.90,mBrass,0,0,0,false);
+  addBox(g,.96,.42,.48,.62,1.22,-1.76,mCoolGlass,0,0,0,false);
+  addBox(g,.98,.04,.50,.62,1.44,-1.76,mWoodDark,0,0,0,false);
+  addCyl(g,.14,.14,.06,10,.42,1.06,-1.76,mCrateWood,0,0,0,false);
+  addCyl(g,.14,.14,.06,10,.82,1.06,-1.76,mSafetyYel,0,0,0,false);
+  addCyl(g,.06,.05,.10,8,1.40,1.08,-1.65,mWhiteClean,0,0,0,false);
+  addCyl(g,.06,.05,.10,8,1.56,1.08,-1.65,mTealClin,0,0,0,false);
+  addComBoxCol(cf,1.5,.55,-1.8,3.45,1.1,.9,'cafe_bar_'+idxC);
   for(const lx of [.6,1.5,2.4]){
    addCyl(g,.19,.19,.05,10,lx,.68,-.95,mLeather);
    addCyl(g,.04,.05,.66,8,lx,.33,-.95,mSteelDark);
+   addCyl(g,.18,.20,.03,8,lx,.02,-.95,mSteelDark);
   }
-  // Estantería trasera + menú pizarra (f=-4.85)
+
+  // Estantería trasera + menú pizarra + librero de lectura (lz=-4.85, despejando puerta trasera lx in [-5.5..-3.3])
   addBox(g,3.4,1.9,.38,1.5,.95,-4.85,mWoodDark);
   addPlane(g,2.2,1.28,1.5,2.08,-4.64,mCafeMenu,0);
-  // Mesa de lectura interior junto al ventanal derecho (f=+1.4, r=+2.1 → lx=-2.1, lz=+1.4)
+  for(let ti=0;ti<4;ti++){
+   addCyl(g,.07,.07,.22,8,-.05+ti*.24,2.01,-4.82,ti%2?mBrass:mRedAccent,0,0,0,false);
+   addCyl(g,.07,.07,.22,8,2.40+ti*.22,2.01,-4.82,ti%2?mTealClin:mCrateWood,0,0,0,false);
+  }
+  // Librero abierto de madera junto al mostrador trasero (lx=-1.45, lz=-4.78)
+  for(const sx of [-2.18,-.72])addBox(g,.06,2.04,.42,sx,1.02,-4.78,mWoodDark);
+  for(const sy of [.08,.56,1.06,1.56,2.02])addBox(g,1.48,.04,.42,-1.45,sy,-4.78,mWoodDark);
+  for(let bi=0;bi<6;bi++){
+   const row=bi<3?0:1,colIdx=bi%3;
+   const bMat=bi%3===0?mRedAccent:(bi%3===1?mTealClin:mSafetyYel);
+   addBox(g,.32,.26,.24,-1.88+colIdx*.42,row===0?.71:1.21,-4.78,bMat,0,0,0,false);
+  }
+  addComBoxCol(cf,-1.45,1.0,-4.78,1.52,2.05,.46,'cafe_shelf_'+idxC);
+
+  // Mesa de lectura #1 (lx=-2.1, lz=+1.4) con 2 sillas y mesa #2 junto al ventanal izquierdo (lx=+3.25, lz=+1.85)
   addCyl(g,.56,.56,.05,12,-2.1,.74,1.4,mWoodWarm);
   addCyl(g,.05,.24,.72,8,-2.1,.36,1.4,mSteelDark);
   addBox(g,.28,.04,.22,-2.22,.78,1.35,mWhiteClean,.25,0,0,false);
   addCyl(g,.06,.08,.16,8,-1.92,.84,1.50,mLampWarm,0,0,0,false);
+  addCyl(g,.05,.04,.09,8,-2.05,.81,1.20,mWhiteClean,0,0,0,false);
+  addComChair(g,-2.1,0,2.14,Math.PI,mLeather,mWoodWarm);
+  addComChair(g,-2.1,0,.66,0,mLeather,mWoodWarm);
+  addComBoxCol(cf,-2.1,.45,1.4,1.12,.9,1.12,'cafe_tbl1_'+idxC);
+
+  addCyl(g,.52,.52,.05,12,3.25,.74,1.85,mWoodWarm);
+  addCyl(g,.05,.22,.72,8,3.25,.36,1.85,mSteelDark);
+  addCyl(g,.06,.08,.16,8,3.38,.84,1.92,mLampWarm,0,0,0,false);
+  addCyl(g,.05,.04,.09,8,3.10,.81,1.76,mTealClin,0,0,0,false);
+  addComChair(g,3.25,0,2.56,Math.PI,mLeather,mWoodWarm);
+  addComChair(g,3.25,0,1.14,0,mLeather,mWoodWarm);
+  addComBoxCol(cf,3.25,.45,1.85,1.06,.9,1.06,'cafe_tbl2_'+idxC);
+
+  // Rincón de lectura con alfombra, sofá de cuero y mesita baja en pared derecha (lx=-4.55, lz=+0.65)
+  addBox(g,2.0,.02,2.45,-3.85,.012,.65,mCheckCloth,0,0,0,false);
+  addBox(g,.82,.26,1.98,-4.65,.15,.65,mWoodDark);
+  addBox(g,.72,.14,1.82,-4.60,.35,.65,mLeather);
+  addBox(g,.20,.42,1.82,-4.92,.62,.65,mLeather);
+  for(const sz of [-.34,1.64])addBox(g,.78,.28,.14,-4.65,.44,sz,mLeather);
+  addComBoxCol(cf,-4.65,.45,.65,.88,.9,2.04,'cafe_sofa_'+idxC);
+  addBox(g,.54,.05,1.06,-3.70,.42,.65,mWoodWarm);
+  for(const lx of [-3.90,-3.50])for(const lz of [.22,1.08])addBox(g,.05,.40,.05,lx,.20,lz,mWoodDark);
+  addBox(g,.26,.04,.20,-3.70,.46,.52,mMedLedger,.15,0,0,false);
+  addCyl(g,.05,.07,.14,8,-3.70,.51,.88,mLampWarm,0,0,0,false);
+  addComBoxCol(cf,-3.70,.3,.65,.58,.6,1.10,'cafe_lounge_'+idxC);
+
+  // Póster en pared izquierda + macetas en esquinas de fachada
+  addComFramedArt(g,1.08,1.36,5.08,1.78,-.35,mCafePoster,mWoodDark,-Math.PI/2);
+  for(const px of [-4.45,4.45]){
+   addBox(g,.44,.42,.44,px,.21,3.18,mPlanterWood);
+   addCyl(g,.24,.18,.52,8,px,.66,3.18,mFoliage,0,0,0,false);
+   addCyl(g,.16,.10,.34,8,px,.98,3.18,mFoliage,0,0,0,false);
+  }
+
   for(const lx of [-2.4,0,2.4]){
    addCyl(g,.014,.014,.70,6,lx,2.65,1.2,mSteelDark,0,0,0,false);
    addCyl(g,.16,.22,.16,10,lx,2.24,1.2,mLampWarm,0,0,0,false);
   }
-  // Banca exterior en veranda (f=+5.15, r=-2.5)
   const [cbx,cbz]=cf.toWorld(5.15,-2.5);
   if(!nearLadder(cbx,cbz,2.0)&&!isBlockedAt(cbx,cf.floorY+.5,cbz)){
    const by=groundAt(cbx,cbz,cf.floorY+.35)-cf.floorY;
@@ -1167,26 +1423,73 @@
   const g=cf.g;
   const sf=glazeStorefront(cf,mSteelDark,mWarmGlass,null,true,2.67);
   addComNight(cf,sf,[1,.80,.46],3.2);
-  // Caja metálica de persiana enrollable sobre cada ventanal exacto + focos
   for(const b of sf.bays){
    const bg=new THREE.Group();bg.position.set(b.lx,b.yTop-.12,b.lz+.14);if(b.ry)bg.rotation.y=b.ry;
    addBox(bg,b.w+.04,.34,.34,0,0,0,mSteelDark,0,0,0,true);
    addBox(bg,.34,.14,.26,0,-.06,.24,mLampWarm,0,0,0,false);
    g.add(bg);
   }
-  // Estantería metálica de piso en esquina trasera izquierda (despeja el estante Gold r in [-2.56..1.86])
+  // Estantería metálica de piso en esquina trasera izquierda + cajas extra
   addBox(g,1.8,2.15,.68,3.9,1.08,-4.65,mSteelDark);
   addBox(g,.65,.38,.46,3.45,.92,-4.65,mCrateWood,.06,0,0,false);
   addBox(g,.58,.36,.44,4.28,1.52,-4.65,mSafetyYel,-.08,0,0,false);
-  {const [wx,wz]=cf.toWorld(-4.65,-3.9);addSolidBox(wx,cf.floorY+1.0,wz,1.9,2.1,.75,'sup_rack_'+idxS);}
-  // Cajas y equipo sobre el estante Gold trasero (y=0.77) y mostrador central (y=0.75) + repisa superior colgada
+  addBox(g,.56,.32,.42,3.42,1.90,-4.65,mBlueDrum,.04,0,0,false);
+  addComBoxCol(cf,3.9,1.0,-4.65,1.9,2.1,.75,'sup_rack_'+idxS);
+
+  // Equipo sobre mostrador Gold trasero (y=0.77) y mostrador central (y=0.75) + caja registradora + radio F29 + taburete
   addBox(g,3.2,1.15,.44,.35,1.62,-4.92,mSteelDark);
   addBox(g,.62,.36,.38,-.45,1.52,-4.88,mCrateWood,.05,0,0,false);
   addBox(g,.58,.34,.38,.85,.94,-4.78,mSafetyYel,-.07,0,0,false);
+  addBox(g,.52,.34,.38,-.75,.94,-4.78,mHangarCrate,.04,0,0,false);
   addCyl(g,.08,.10,.26,8,-.45,.88,-.05,mLampWarm,0,0,0,false);
-  addBox(g,.42,.04,.32,.35,.77,-.10,mMedLedger,.15,0,0,false);
-  // Tablero de inventario en pared lateral izquierda
+  addBox(g,.42,.04,.32,.20,.77,-.10,mMedLedger,.15,0,0,false);
+  addBox(g,.40,.28,.34,1.05,.89,-.05,mSteelDark);
+  addBox(g,.32,.08,.14,1.05,.79,.12,mBrass,0,0,0,false);
+  addBox(g,.38,.22,.24,-1.25,.86,-.05,mSteelDark);
+  addBox(g,.26,.11,.02,-1.25,.87,.08,mBrass,0,0,0,false);
+  addCyl(g,.01,.012,.34,6,-1.12,1.12,-.10,mSteelLight,0,0,0,false);
+  addCyl(g,.19,.19,.05,10,.15,.68,-1.35,mLeather);
+  addCyl(g,.04,.05,.65,8,.15,.33,-1.35,mSteelDark);
+  addCyl(g,.18,.20,.03,8,.15,.02,-1.35,mSteelDark);
+
+  // Surtido sobre el mostrador Gold izquierdo (lx=+4.92, y=0.80): faroles y batería + tablero perforado de herramientas
+  for(const lz of [.25,.95,1.65])addComLantern(g,4.92,.80,lz,mBrass,mLampWarm);
+  addBox(g,.42,.30,.36,4.94,.95,2.38,mSafetyYel);
+  addBox(g,.12,.06,.12,4.88,1.12,2.28,mSteelDark,0,0,0,false);
+  addComFramedArt(g,1.80,1.05,5.10,1.76,1.35,mToolPegboard,mSteelDark,-Math.PI/2);
+
+  // Surtido sobre el mostrador Gold derecho (lx=-4.92, y=0.80): maletines, rollos de cuerda y tablero perforado
+  addBox(g,.44,.22,.56,-4.94,.91,.35,mSteelDark,.05,0,0,false);
+  addBox(g,.40,.20,.50,-4.94,.90,1.25,mBlueDrum,-.06,0,0,false);
+  for(let r=0;r<2;r++){
+   const rope=new THREE.Mesh(trackGeo(new THREE.TorusGeometry(.20,.055,8,16)),mCanvasCream);
+   rope.rotation.x=Math.PI/2;rope.position.set(-4.92,.855+r*.105,2.28);rope.receiveShadow=true;g.add(rope);
+  }
+  addComFramedArt(g,1.80,1.05,-5.10,1.76,1.35,mToolPegboard,mSteelDark,Math.PI/2);
+
+  // Banco de taller e inspección (lx=-2.15, lz=-2.80 — despeja puerta trasera, estante Gold y mostrador central)
+  addBox(g,1.45,.07,.72,-2.15,.88,-2.80,mCrateWood);
+  for(const lx of [-2.78,-1.52])for(const lz of [-3.08,-2.52])addBox(g,.07,.85,.07,lx,.425,lz,mSteelDark);
+  addBox(g,.50,.22,.28,-2.45,1.02,-2.82,mRedAccent,.08,0,0,false);
+  addBox(g,.16,.14,.22,-1.65,.98,-2.65,mSteelDark);
+  addComLantern(g,-2.05,.915,-2.72,mBrass,mLampWarm);
+  addComBoxCol(cf,-2.15,.5,-2.80,1.50,1.05,.76,'sup_bench_'+idxS);
+
+  // Tarima expositora delantera izquierda (lx=+2.85, lz=+2.15, despeja entrada central y mostrador izquierdo)
+  addBox(g,1.22,.12,1.02,2.85,.06,2.15,mCrateWood);
+  addBox(g,.64,.52,.58,2.68,.38,2.15,mHangarCrate,.08,0,0,true);
+  addBox(g,.32,.40,.22,3.22,.32,2.24,mRedAccent,-.15,0,0,false);
+  addComLantern(g,2.68,.64,2.15,mBrass,mLampWarm);
+  addComBoxCol(cf,2.85,.45,2.15,1.26,.9,1.06,'sup_island_'+idxS);
+
+  // Lámparas industriales colgantes + tablero de inventario en pared lateral izquierda
+  for(const lx of [-2.2,2.2]){
+   addCyl(g,.015,.015,.65,6,lx,2.68,1.4,mSteelDark,0,0,0,false);
+   addCyl(g,.12,.28,.16,10,lx,2.30,1.4,mSteelDark,0,0,0,false);
+   addCyl(g,.08,.08,.08,8,lx,2.22,1.4,mLampWarm,0,0,0,false);
+  }
   addPlane(g,1.35,.90,5.12,1.76,-1.2,mSupplyNotice,-Math.PI/2);
+
   // Cajas y bidón en porche exterior (f=+5.1, r=-2.9 → lx=+2.9, lz=+5.1)
   const [sx,sz]=cf.toWorld(5.1,-2.9);
   if(!nearLadder(sx,sz,2.0)&&!isBlockedAt(sx,cf.floorY+.5,sz)){
