@@ -47,7 +47,7 @@ function detailMat(mat,brick,wood){
 }
 
 const special={pizzaLogo:[.78,.22,.18],medicine_logo:[.22,.62,.38],igunlogo:[.17,.23,.42],Billboard_1:[.93,.93,.9]};
-const solid=[],GM={};
+const solid=[],GM={},__boisBuildingMeshes=[];
 let __treeGroup=null;
 for(const G of META.groups){
  if(G.name==='Tree'){__treeGroup=G;continue}
@@ -143,7 +143,7 @@ for(const G of META.groups){
    g.boundingSphere=new THREE.Sphere(new THREE.Vector3(bx,by,bz),Math.hypot(mxX-bx,mxY-by,mxZ-bz)+1);
   }
  }
- GM[G.name]=mat;const m=new THREE.Mesh(g,mat);m.frustumCulled=!!g.boundingSphere;if(G.name!=='Default-Diffuse'){m.castShadow=true;m.receiveShadow=true}scene.add(m);
+ GM[G.name]=mat;const m=new THREE.Mesh(g,mat);m.frustumCulled=!!g.boundingSphere;if(G.name!=='Default-Diffuse'){m.castShadow=true;m.receiveShadow=true}scene.add(m);__boisBuildingMeshes.push(m);
  if(G.name!=='Default-Diffuse')solid.push(sub);
 }
 const __treeHouseComps=[],__treeWatchtowers=[],__boisRawLadders=[];
@@ -242,7 +242,7 @@ if(__treeGroup){
    const bx=(mnX+mxX)*.5,by=(mnY+mxY)*.5,bz=(mnZ+mxZ)*.5;
    g.boundingSphere=new THREE.Sphere(new THREE.Vector3(bx,by,bz),Math.hypot(mxX-bx,mxY-by,mxZ-bz)+1);
   }
-  const m=new THREE.Mesh(g,GM[target]||GM.Gray);m.frustumCulled=!!g.boundingSphere;m.castShadow=true;m.receiveShadow=true;scene.add(m);
+  const m=new THREE.Mesh(g,GM[target]||GM.Gray);m.frustumCulled=!!g.boundingSphere;m.castShadow=true;m.receiveShadow=true;scene.add(m);__boisBuildingMeshes.push(m);
   solid.push(sub);
  }
 }
@@ -750,4 +750,27 @@ if(__treeGroup){
  addBox(cityGrp,.16,.10,4.4,283.55+5.8,8.4,-390.55,mBulb,0,0,0,false);
  window.__boisMergeStaticGroup?.(cityGrp);
  cityGrp.updateMatrix();cityGrp.matrixAutoUpdate=false;
+ let __bldDisposed=false;
+ const __bldDispose=()=>{
+  if(__bldDisposed)return;__bldDisposed=true;
+  for(const m of __boisBuildingMeshes){
+   try{typeof scene!=='undefined'&&scene&&scene.remove?.(m)}catch(_){}
+   try{m.geometry?.dispose?.()}catch(_){}
+  }
+  __boisBuildingMeshes.length=0;
+  for(const k of Object.keys(GM)){try{GM[k]?.dispose?.()}catch(_){}delete GM[k]}
+  try{typeof scene!=='undefined'&&scene&&scene.remove?.(cityGrp)}catch(_){}
+  try{
+   cityGrp.traverse?.(o=>{
+    try{if(o.geometry&&!(o.geometry.userData&&o.geometry.userData.shared))o.geometry.dispose?.()}catch(_){}
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    for(const mt of ms)try{mt?.dispose?.()}catch(_){}
+   });
+  }catch(_){}
+  try{unitBoxGeo.dispose?.()}catch(_){}
+  for(const t of [texPizza,texMed,texGun,texPark,texCafe,texStop,texHangar,texTower,texWingStalls,texCenterBay,...texBillboards]){try{t?.dispose?.()}catch(_){}}
+  for(const mt of [mPizzaSign,mMedSign,mGunSign,mParkSign,mCafeSign,mStopSign,mHangarSign,mTowerSign,mDarkSteel,mWoodTrim,mDoorWood,mConcrete,mAsphaltDeck,mBrickRed,mTealTrim,mYellowSafety,mWinGlass,mBulb,mCrossRed,mWingDecal,mBayDecal,...mBillSigns]){try{mt?.dispose?.()}catch(_){}}
+  glowRegs.length=0;
+ };
+ if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(__bldDispose);
 })();

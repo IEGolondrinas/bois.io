@@ -940,15 +940,29 @@ function carInitFx() {
   gr.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = gr;
   x.fillRect(0, 0, 64, 64);
-  const tex = new THREE.CanvasTexture(c), arr = [];
-  for (let i = 0; i < 20; i++) {
-    const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0xd0d3d2 });
-    const sp = new THREE.Sprite(sm);
-    sp.visible = false;
-    scene.add(sp);
-    arr.push({ sp: sp, life: 0, max: 1, vx: 0, vy: 0, vz: 0 });
+  const tex = new THREE.CanvasTexture(c), SM_N = 20, arr = [];
+  const pos = new Float32Array(SM_N * 3), col = new Float32Array(SM_N * 3), sz = new Float32Array(SM_N), al = new Float32Array(SM_N);
+  for (let i = 0; i < SM_N; i++) {
+    col[i * 3] = 0.82; col[i * 3 + 1] = 0.83; col[i * 3 + 2] = 0.82;
+    arr.push({ x: 0, y: 0, z: 0, life: 0, max: 1, vx: 0, vy: 0, vz: 0, _baseOp: 0.42, active: false });
   }
-  CAR.smoke = { arr: arr, i: 0, t: 0 };
+  const sGeo = new THREE.BufferGeometry();
+  sGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  sGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
+  sGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(sz, 1));
+  sGeo.setAttribute('aAlpha', new THREE.Float32BufferAttribute(al, 1));
+  const sMat = typeof THREE.ShaderMaterial === 'function' ? new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: tex } },
+    vertexShader: 'attribute vec3 aColor;attribute float aSize,aAlpha;varying vec3 vC;varying float vA;void main(){vC=aColor;vA=aAlpha;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*(520.0/max(-mv.z,0.5)),2.0,220.0);}',
+    fragmentShader: 'uniform sampler2D uMap;varying vec3 vC;varying float vA;void main(){if(vA<=0.004)discard;vec4 t=texture2D(uMap,gl_PointCoord);float a=t.a*vA;if(a<=0.004)discard;gl_FragColor=vec4(vC*t.rgb,a);}',
+    transparent: true, depthWrite: false, fog: false
+  }) : new THREE.PointsMaterial({ size: 0.9, map: tex, color: 0xd0d3d2, transparent: true, opacity: 0.4, depthWrite: false });
+  const pts = new THREE.Points(sGeo, sMat);
+  pts.frustumCulled = false;
+  pts.renderOrder = 2;
+  pts.visible = false;
+  scene.add(pts);
+  CAR.smoke = { pts: pts, geo: sGeo, mat: sMat, tex: tex, pos: pos, col: col, sz: sz, al: al, arr: arr, i: 0, t: 0 };
 }
 
 function updateCarLights() {
@@ -1285,5 +1299,45 @@ function checkCarNearby() {
     if (cp) cp.classList.remove('on');
     CAR.near = false;
   }
+}
+
+let __carDisposed = false;
+window.__boisCarDispose = function () {
+  if (__carDisposed) return;
+  __carDisposed = true;
+  try { typeof carSoundOff === 'function' && carSoundOff(); } catch (_) {}
+  try { typeof stopCarRadioAudio === 'function' && stopCarRadioAudio(); } catch (_) {}
+  try { typeof carHudOff === 'function' && carHudOff(); } catch (_) {}
+  CAR.on = false; CAR.near = false;
+  const disposeMesh = root => {
+    if (!root) return;
+    try { typeof scene !== 'undefined' && scene && scene.remove?.(root); } catch (_) {}
+    try {
+      root.traverse?.(o => {
+        try { o.geometry?.dispose?.(); } catch (_) {}
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of ms) {
+          if (!m) continue;
+          for (const tk of ['map', 'emissiveMap']) {
+            try { m[tk]?.dispose?.(); } catch (_) {}
+          }
+          try { m.dispose?.(); } catch (_) {}
+        }
+      });
+    } catch (_) {}
+  };
+  if (CAR.g) { disposeMesh(CAR.g); CAR.g = null; }
+  if (CAR.skid && CAR.skid.im) { disposeMesh(CAR.skid.im); CAR.skid = null; }
+  if (CAR.smoke) {
+    if (CAR.smoke.pts) disposeMesh(CAR.smoke.pts);
+    try { CAR.smoke.tex?.dispose?.(); } catch (_) {}
+    CAR.smoke = null;
+  }
+  CAR.body = null; CAR.blob = null; CAR.windshield = null; CAR.windshieldTrim = null;
+  CAR.wheels = []; CAR.frontWheels = []; CAR.wheelPivots = []; CAR.lights = []; CAR.wipers = [];
+  CAR.modelBuilt = false;
+};
+if (typeof window !== 'undefined' && typeof window.__boisRegisterDisposable === 'function') {
+  window.__boisRegisterDisposable(window.__boisCarDispose);
 }
 

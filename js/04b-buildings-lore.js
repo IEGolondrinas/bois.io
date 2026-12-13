@@ -962,11 +962,12 @@
   const floorY=groundAt(cx+fx*2.0+rx*2.0,cz+fz*2.0+rz*2.0,hBase+.35);
   const g=new THREE.Group();
   g.position.set(cx,floorY,cz);
-  g.rotation.y=Math.atan2(fx,fz);
+  const ang=Math.atan2(fx,fz);
+  g.rotation.y=ang;
   // Nota: con rotation.y = atan2(fx, fz), el eje local +Z apunta a (fx, fz) y local +X apunta a (fz, -fx) = -R.
   // Para trabajar con (r, f) sin confusión: f = local +Z, r = -local +X (así lx = -r, lz = f).
   const toWorld=(f,r)=>[cx+fx*f+rx*r,cz+fz*f+rz*r];
-  return{g,cx,cz,floorY,fx,fz,rx,rz,toWorld};
+  return{g,cx,cz,floorY,fx,fz,rx,rz,ang,toWorld};
  };
 
  const measureStorefront=(cf,defaultTop=2.80)=>{

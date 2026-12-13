@@ -18,3 +18,12 @@ function aurFrame(dt,tt){rpFrame(dt,tt);msFrame(dt,tt);
  if(uw||(typeof PR!=='undefined'&&PR.on))return;
  const night=PC?Math.max(0,(PC.night-.12)/.88):0;
  {const wm=water.material;if(wm&&wm.emissive){wm.emissive.setRGB(.03,.16,.2);wm.emissiveIntensity=.1*(1-.65*night)}}}
+let __wlaDisposed=false;
+if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function'){
+ window.__boisRegisterDisposable(()=>{
+  if(__wlaDisposed)return;__wlaDisposed=true;
+  for(const sp of msA){try{typeof scene!=='undefined'&&scene&&scene.remove?.(sp);sp.material?.dispose?.()}catch(_){}}
+  msA.length=0;
+  try{msT.dispose?.()}catch(_){}
+ });
+}

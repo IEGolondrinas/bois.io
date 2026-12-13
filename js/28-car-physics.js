@@ -416,28 +416,41 @@ function carFxStep(dt, sf) {
   if (((on && CAR.slip > 0.3) || spray || dust) && SM.t <= 0) {
     const isSkid = on && CAR.slip > 0.3;
     SM.t = isSkid ? 0.05 : 0.095;
-    const p = carWheelWorld(2 + (Math.random() < 0.5 ? 0 : 1), __cwwTmp), q = SM.arr[SM.i];
+    const p = carWheelWorld(2 + (Math.random() < 0.5 ? 0 : 1), __cwwTmp), idx = SM.i, q = SM.arr[idx];
     SM.i = (SM.i + 1) % SM.arr.length;
-    q.sp.position.set(p[0], __cwh[2] + (isSkid ? 0.25 : 0.18), p[1]);
-    q.sp.material.color.setHex(spray ? 0xddecf4 : (sf.sand || dust ? 0xd8c79a : 0xcfd3d2));
+    q.x = p[0]; q.y = __cwh[2] + (isSkid ? 0.25 : 0.18); q.z = p[1];
+    const hex = spray ? 0xddecf4 : (sf.sand || dust ? 0xd8c79a : 0xcfd3d2);
+    SM.col[idx * 3] = ((hex >> 16) & 255) / 255;
+    SM.col[idx * 3 + 1] = ((hex >> 8) & 255) / 255;
+    SM.col[idx * 3 + 2] = (hex & 255) / 255;
     q.life = 0; q.max = isSkid ? 0.9 + Math.random() * 0.5 : 0.45 + Math.random() * 0.3;
     q.vx = (Math.random() - 0.5) * 0.8 + vx * (isSkid ? 0.1 : -0.05);
     q.vy = (isSkid ? 0.5 : 0.35) + Math.random() * 0.45;
     q.vz = (Math.random() - 0.5) * 0.8 + vz * (isSkid ? 0.1 : -0.05);
     q._baseOp = isSkid ? 0.42 : (spray ? 0.24 : 0.20);
-    q.sp.visible = true;
+    q.active = true;
+    if (SM.geo && SM.geo.attributes && SM.geo.attributes.aColor) SM.geo.attributes.aColor.needsUpdate = true;
   }
-  for (const q of SM.arr) {
-    if (!q.sp.visible) continue;
+  let anyActive = false;
+  for (let i = 0; i < SM.arr.length; i++) {
+    const q = SM.arr[i];
+    if (!q.active) { SM.al[i] = 0; continue; }
     q.life += dt;
     const t = q.life / q.max;
-    if (t >= 1) { q.sp.visible = false; q.sp.material.opacity = 0; continue; }
-    q.sp.position.x += q.vx * dt;
-    q.sp.position.y += q.vy * dt;
-    q.sp.position.z += q.vz * dt;
-    const s = 0.5 + t * (q._baseOp < 0.3 ? 1.5 : 2.2);
-    q.sp.scale.set(s, s, s);
-    q.sp.material.opacity = (1 - t) * (q._baseOp || 0.42);
+    if (t >= 1) { q.active = false; SM.al[i] = 0; continue; }
+    q.x += q.vx * dt;
+    q.y += q.vy * dt;
+    q.z += q.vz * dt;
+    SM.pos[i * 3] = q.x; SM.pos[i * 3 + 1] = q.y; SM.pos[i * 3 + 2] = q.z;
+    SM.sz[i] = 0.5 + t * (q._baseOp < 0.3 ? 1.5 : 2.2);
+    SM.al[i] = (1 - t) * (q._baseOp || 0.42);
+    anyActive = true;
+  }
+  if (SM.pts) SM.pts.visible = anyActive;
+  if (anyActive && SM.geo && SM.geo.attributes) {
+    SM.geo.attributes.position.needsUpdate = true;
+    SM.geo.attributes.aSize.needsUpdate = true;
+    SM.geo.attributes.aAlpha.needsUpdate = true;
   }
 }
 

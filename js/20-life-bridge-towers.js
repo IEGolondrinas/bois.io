@@ -42,6 +42,27 @@ function mkLife(){const g=new THREE.Group();scene.add(g);const R_=Math.random;
    if(m){m.t+=stepDt;_msH.copy(m.A).multiplyScalar(2000).addScaledVector(m.D,m.t*900).add(cam.position);_msT.copy(_msH).addScaledVector(m.D,-220);const p=lg.attributes.position.array;p[0]=_msT.x;p[1]=_msT.y;p[2]=_msT.z;p[3]=_msH.x;p[4]=_msH.y;p[5]=_msH.z;lg.attributes.position.needsUpdate=true;ml.material.opacity=Math.max(0,1-m.t/.9);ml.visible=true;if(m.t>.9){m=null;ml.visible=false}}}}}
 function lifeFrame(dt,tt){if(LIFE_OFF)return;try{if(!LIFE){LIFE=mkLife();LIFE.g.visible=false;return}const on=!PR.on&&!uw;LIFE.g.visible=on;if(on)LIFE.upd(dt,tt)}catch(e){LIFE_OFF=true;console.error('Vida',e);if(LIFE)LIFE.g.visible=false}}
 window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'||typeof scene==='undefined'||!scene)return false;try{LIFE=mkLife();LIFE.g.visible=false;return true}catch(e){return false}};
+const __boisDisposeSceneObj=root=>{
+ if(!root)return;
+ try{typeof scene!=='undefined'&&scene&&scene.remove?.(root)}catch(_){}
+ try{
+  root.traverse?.(o=>{
+   try{if(o.geometry&&!(o.geometry.userData&&o.geometry.userData.shared))o.geometry.dispose?.()}catch(_){}
+   const ms=Array.isArray(o.material)?o.material:[o.material];
+   for(const m of ms){
+    if(!m)continue;
+    try{m.map&&!m.map.userData?.shared&&m.map.dispose?.()}catch(_){}
+    try{m.dispose?.()}catch(_){}
+   }
+  });
+ }catch(_){}
+};
+const __boisLifeTowerCleanups=[];
+__boisLifeTowerCleanups.push(()=>{
+ if(!LIFE)return;
+ __boisDisposeSceneObj(LIFE.g);
+ LIFE=null;LIFE_OFF=true;
+});
 // ---------- v58: puente. Mejora de la losa negra original ("floor (1)": 141 x 10 m a ras del agua): cubierta de asfalto con marcas,
 // bordillos, barandas, farolas, pilares hasta el fondo y dos torres con cables. La losa original se conserva debajo (como viga y como colisión).
 {const BR={cx:99,cz:-174.4,ang:.98283,L:140.7,W:9.8,yt:1.97,yb:1.43},hw=BR.W/2,hl=BR.L/2,yt=BR.yt,cs=Math.cos(BR.ang),sn=Math.sin(BR.ang);
@@ -72,11 +93,13 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
   add(new THREE.BoxGeometry(.9,.7,2*(hw+.6)+1),tw,px,yt+23.6,0,true);add(new THREE.BoxGeometry(.9,.5,2*(hw+.6)+1),tw,px,yt+14,0,true);
   for(const s of[-1,1])for(let d=6;d<=50;d+=6)for(const q of[-1,1]){const x=px+q*d;if(Math.abs(x)>hl-1)continue;cp.push(px,yt+22.8,s*(hw+.6),x,yt+.4,s*(hw-.1))}}
  const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));const cb=new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0xe7ebee}));cb.userData.noMerge=true;cb.frustumCulled=false;g.add(cb);
- window.__boisMergeStaticGroup?.(g);g.updateMatrix();g.matrixAutoUpdate=false}
+ window.__boisMergeStaticGroup?.(g);g.updateMatrix();g.matrixAutoUpdate=false;
+ __boisLifeTowerCleanups.push(()=>{__boisDisposeSceneObj(g);try{dk.dispose?.()}catch(_){}});
+}
 // ---------- v59 + v191: Torres Gemelas fieles al lore ("Diapasones huecos, Reloj Astronómico y Repetidor Frecuencia 29")
 // Arquitectura de vidrio resonante hueca desde planta baja hasta la coronación en diapasón, aros astronómicos móviles, ascensor y barandillas doradas.
 {const TWR=[[-46.67, -24.97, -27.23, -6.53, 4.0, 110.17], [-10.09, 11.61, -26.6, -5.9, 4.0, 110.17]],glowM=[],bcM=new THREE.SpriteMaterial({map:sunTex,color:0xff3b2a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}),
- bmM=new THREE.MeshBasicMaterial({color:0xb8e8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}),beams=[],animGimbals=[],animHands=[],animCoreMats=[];
+ bmM=new THREE.MeshBasicMaterial({color:0xb8e8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}),beams=[],animGimbals=[],animHands=[],animCoreMats=[],twrGroups=[],twrBeacons=[],twrWalls=[];
  const twrLin=c=>new THREE.Color(c).convertSRGBToLinear();
  const slateMat=new THREE.MeshStandardMaterial({color:twrLin(0x415362),roughness:.36,metalness:.68});
  const stoneCollarMat=new THREE.MeshStandardMaterial({color:twrLin(0xc4bba9),roughness:.82,metalness:.03});
@@ -131,21 +154,21 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
   const gm=new THREE.MeshBasicMaterial({map:eT,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide,opacity:0});glowM.push(gm);
   const addWallPair=(pw,pd,px,py,pz,ry)=>{
    const sk=new THREE.Mesh(new THREE.PlaneGeometry(pw,hGlass),glassMat);
-   sk.position.set(px,py,pz);if(ry)sk.rotation.y=ry;sk.renderOrder=1;scene.add(sk);
+   sk.position.set(px,py,pz);if(ry)sk.rotation.y=ry;sk.renderOrder=1;scene.add(sk);twrWalls.push(sk);
    const gl=new THREE.Mesh(new THREE.PlaneGeometry(pw+.14,hGlass),gm);
    gl.position.set(px+(ry?Math.sign(px-cx)*.09:0),py,pz+(ry?0:Math.sign(pz-cz)*.09));
-   if(ry)gl.rotation.y=ry;gl.renderOrder=2;scene.add(gl);
+   if(ry)gl.rotation.y=ry;gl.renderOrder=2;scene.add(gl);twrWalls.push(gl);
   };
   addWallPair(w,d,cx,cyGlass,cz-d/2,0);
   addWallPair(w,d,cx,cyGlass,cz+d/2,Math.PI);
   addWallPair(d,w,cx-w/2,cyGlass,cz,-Math.PI/2);
   addWallPair(d,w,cx+w/2,cyGlass,cz,Math.PI/2);
 
-  for(const sx of[-1,1])for(const sz of[-1,1]){const s=new THREE.Sprite(bcM);s.scale.setScalar(15);s.position.set(cx+sx*(w/2-.55),y1_+1.1,cz+sz*(d/2-.55));scene.add(s)}
+  for(const sx of[-1,1])for(const sz of[-1,1]){const s=new THREE.Sprite(bcM);s.scale.setScalar(15);s.position.set(cx+sx*(w/2-.55),y1_+1.1,cz+sz*(d/2-.55));scene.add(s);twrBeacons.push(s)}
   const bm=new THREE.Mesh(new THREE.CylinderGeometry(1.75,2.6,540,16,1,true),bmM);bm.position.set(cx,y1_+278,cz);bm.frustumCulled=false;scene.add(bm);beams.push(bm);
 
   // v153 + v191: DIAPASÓN REALMENTE HUECO por dentro (anillos perimetrales abiertos, tensores dorados en las esquinas y cielo reflejado arriba)
-  {const twrGrp=new THREE.Group();scene.add(twrGrp);
+  {const twrGrp=new THREE.Group();scene.add(twrGrp);twrGroups.push(twrGrp);
    const ad=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;twrGrp.add(m);return m};
    const addHollowRing=(bw,bd,th,bh,y,mat)=>{
     ad(new THREE.BoxGeometry(bw,bh,th),mat,cx,y,cz-bd/2+th/2);
@@ -399,8 +422,8 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
   {id:'east',name:'Torre Este',x:-4.8,z:-16.25,yBot:4.50,yTop:64.17}
  ];
  const liftGrp=new THREE.Group();scene.add(liftGrp);
- const padRingGeo=new THREE.TorusGeometry(1.15,.075,10,32);padRingGeo.rotateX(Math.PI/2);
- const padDiscGeo=new THREE.CylinderGeometry(1.08,1.12,.09,24);
+ const padRingGeo=new THREE.TorusGeometry(1.15,.075,10,32);padRingGeo.rotateX(Math.PI/2);padRingGeo.userData={shared:true};
+ const padDiscGeo=new THREE.CylinderGeometry(1.08,1.12,.09,24);padDiscGeo.userData={shared:true};
  const liftPlatforms=LIFTS.map(st=>{
   for(const py of[st.yBot,st.yTop]){
    const base=new THREE.Mesh(padRingGeo,brass);base.position.set(st.x,py+.05,st.z);liftGrp.add(base);
@@ -419,6 +442,7 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
   scene.add(plat);
   return {st,plat};
  });
+ window.__boisMergeStaticGroup?.(liftGrp);liftGrp.updateMatrix();liftGrp.matrixAutoUpdate=false;
 
  const liftPrompt=document.createElement('div');
  liftPrompt.id='towerLiftPrompt';
@@ -542,8 +566,25 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
    }
    return false;
   };
+  let towerLiftDisposed=false;
   window.__boisTowerLiftDispose=()=>{
    activeRide=null;setLiftPrompt('');liftPrompt.remove?.();
+   if(towerLiftDisposed)return;
+   towerLiftDisposed=true;
+   while(__boisLifeTowerCleanups.length){try{__boisLifeTowerCleanups.pop()()}catch(_){}}
+   for(const grp of twrGroups)__boisDisposeSceneObj(grp);
+   for(const w of twrWalls)__boisDisposeSceneObj(w);
+   for(const b of twrBeacons)try{scene?.remove?.(b)}catch(_){}
+   for(const bm of beams)__boisDisposeSceneObj(bm);
+   for(const h of animHands)__boisDisposeSceneObj(h.grp);
+   for(const g_ of animGimbals){__boisDisposeSceneObj(g_.a);__boisDisposeSceneObj(g_.b)}
+   __boisDisposeSceneObj(skywalkGrp);
+   __boisDisposeSceneObj(liftGrp);
+   for(const lp of liftPlatforms)__boisDisposeSceneObj(lp.plat);
+   try{padRingGeo.dispose?.()}catch(_){}
+   try{padDiscGeo.dispose?.()}catch(_){}
+   for(const m of [bcM,bmM,slateMat,stoneCollarMat,copperMat,goldRailMat,darkFrameMat,dialFaceMat,cyanGlowMat,amberGlowMat,steel,darkSteel,brass,glass,floorGlass,floor,glow,warmGlow]){try{m?.dispose?.()}catch(_){}}
+   twrGroups.length=0;twrWalls.length=0;twrBeacons.length=0;beams.length=0;animHands.length=0;animGimbals.length=0;glowM.length=0;animCoreMats.length=0;liftPlatforms.length=0;
   };
   typeof window.__boisRegisterDisposable==='function'&&window.__boisRegisterDisposable(window.__boisTowerLiftDispose);
  }

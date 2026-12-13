@@ -235,4 +235,22 @@
   for(const f of fish){if(f.t>=.9)continue;f.t+=dt;const u=Math.min(1,f.t/.9);f.x+=f.vx*dt;f.z+=f.vz*dt;f.m.position.set(f.x,WL+Math.sin(Math.PI*u)*1.1,f.z);
    f.m.rotation.set(Math.cos(Math.PI*u)*.9,Math.atan2(f.vx,f.vz),0);if(f.t>=.9)f.m.visible=false}};
  globalThis.BOIS_LIFE=LIFE;
+ let __fbfDisposed=false;
+ if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function'){
+  window.__boisRegisterDisposable(()=>{
+   if(__fbfDisposed)return;__fbfDisposed=true;
+   try{typeof scene!=='undefined'&&scene&&scene.remove?.(bm)}catch(_){}
+   try{bg.dispose?.();bmat.dispose?.()}catch(_){}
+   for(const b of boats){
+    try{typeof scene!=='undefined'&&scene&&scene.remove?.(b.g)}catch(_){}
+    try{b.g.traverse?.(o=>{try{if(o.geometry&&!(o.geometry.userData&&o.geometry.userData.shared))o.geometry.dispose?.()}catch(_){}const ms=Array.isArray(o.material)?o.material:[o.material];for(const mt of ms)try{mt?.dispose?.()}catch(_){}})}catch(_){}
+   }
+   boats.length=0;
+   try{mL.dispose?.()}catch(_){}
+   for(const f of fish){try{typeof scene!=='undefined'&&scene&&scene.remove?.(f.m)}catch(_){}}
+   fish.length=0;
+   try{fGeo.dispose?.();fMat.dispose?.()}catch(_){}
+   LIFE=()=>{};
+  });
+ }
 }catch(e){console.warn('v62: detalles de vida no disponibles',e)}}

@@ -129,16 +129,49 @@ app.get('/bois-game.js', (req, res) => {
 
 const staticOpts = { dotfiles: 'deny', index: false };
 const assetStaticOpts = { dotfiles: 'deny', index: false, maxAge: '1d' };
+const ASSETS_ROOT = path.resolve(ROOT, 'public', 'assets');
+
+function classifyAssetRequest(rawReqPath) {
+  let decoded = String(rawReqPath || '');
+  if (decoded.includes('\0') || decoded.includes('\\')) return 'blocked';
+  for (let i = 0; i < 3; i++) {
+    let next;
+    try {
+      next = decodeURIComponent(decoded);
+    } catch (_) {
+      return 'malformed';
+    }
+    if (next.includes('\0') || next.includes('\\')) return 'blocked';
+    if (next === decoded) break;
+    decoded = next;
+  }
+  const stripped = decoded.replace(/^\/+/, '');
+  const normRel = stripped ? path.posix.normalize(stripped) : '.';
+  const resolved = path.resolve(ASSETS_ROOT, normRel);
+  if (resolved !== ASSETS_ROOT && !resolved.startsWith(ASSETS_ROOT + path.sep)) {
+    return 'blocked';
+  }
+  const relFromRoot = path.relative(ASSETS_ROOT, resolved);
+  const segments = relFromRoot ? relFromRoot.split(path.sep) : [];
+  if (segments.some((seg) => seg.toLowerCase() === 'aistudio')) return 'blocked';
+  if (/\.(?:txt|md)$/i.test(resolved)) return 'blocked';
+  return 'ok';
+}
+
 app.use('/css', express.static(path.join(ROOT, 'css'), staticOpts));
 app.use('/js', express.static(path.join(ROOT, 'js'), staticOpts));
 app.use('/data', express.static(path.join(ROOT, 'data'), staticOpts));
 app.use('/vendor', express.static(path.join(ROOT, 'vendor'), assetStaticOpts));
 app.use('/public/assets', (req, res, next) => {
-  if (/\.(?:txt|md)$/i.test(req.path) || /^\/aistudio(?:\/|$)/i.test(req.path)) {
+  const status = classifyAssetRequest(req.path);
+  if (status === 'malformed') {
+    return res.status(400).type('text/plain').send('Bad request');
+  }
+  if (status === 'blocked') {
     return res.status(404).type('text/plain').send('Not found');
   }
   return next();
-}, express.static(path.join(ROOT, 'public', 'assets'), assetStaticOpts));
+}, express.static(ASSETS_ROOT, assetStaticOpts));
 
 app.use((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {

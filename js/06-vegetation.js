@@ -261,4 +261,15 @@ function merge(parts){const gs=parts.map(p=>p.g.index?p.g.toNonIndexed():p.g);le
    im.boundingSphere=sph;im.frustumCulled=true;im.castShadow=!touch;im.receiveShadow=true;scene.add(im);
    const tc={m:im,s:sph,a:a,sp:sp,hid:-1};
    treeChunks.push(tc)}}
- if(typeof syncTreeCols==='function')syncTreeCols();}
+ if(typeof syncTreeCols==='function')syncTreeCols();
+ let __vegDisposed=false;
+ if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function'){
+  window.__boisRegisterDisposable(()=>{
+   if(__vegDisposed)return;__vegDisposed=true;
+   for(const tc of treeChunks){try{tc&&tc.m&&typeof scene!=='undefined'&&scene&&scene.remove?.(tc.m)}catch(_){}}
+   treeChunks.length=0;
+   for(const vars of SPG_VARS)for(const g of vars){try{g?.dispose?.()}catch(_){}}
+   try{mt_.dispose?.()}catch(_){}
+  });
+ }
+}

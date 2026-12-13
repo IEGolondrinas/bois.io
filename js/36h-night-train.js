@@ -10,7 +10,8 @@ try{(()=>{
  const K=TRN.scale,STEP=2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),inM=(x,z)=>Math.abs(x)<465&&Math.abs(z)<465;
  const isDec=()=>{try{return new Date().getMonth()===11}catch(e){return false}};
  let forced=false,warned=false,last=0;
- let G=null,P=null,L=0,N=0,train=null,smoke=null;
+ let G=null,P=null,L=0,N=0,train=null,smoke=null,smokePts=null,smokePos=null,smokeSize=null,smokeAlpha=null;
+ const _wPos=new THREE.Vector3(),_wQuat=new THREE.Quaternion(),_wSc=new THREE.Vector3(),_wMat=new THREE.Matrix4(),_wZero=(_wMat&&typeof _wMat.makeScale==='function')?new THREE.Matrix4().makeScale(0,0,0):_wMat;
  let prepPhase=0,prepTries=0,prepBest=null,prepRoute=null,trackBuild=null,trainBuild=null,warmCooldown=0,warmQueue=null,warmAll=null,warmRT=null,warmCam=null;
  const ST={mode:'wait',wait:TRN.firstWait,s:0,dir:1,told:false,w1:false,w2:false,chug:0,puff:0};
 
@@ -93,7 +94,6 @@ try{(()=>{
    posts.instanceMatrix.needsUpdate=true;heads.instanceMatrix.needsUpdate=true;
    if(window.__boisComputeInstBounds){window.__boisComputeInstBounds(posts);window.__boisComputeInstBounds(heads)}else posts.frustumCulled=heads.frustumCulled=false;
    G.add(posts,heads);G.updateMatrix();G.matrixAutoUpdate=false;scene.add(G);trackBuild=null;
-   console.log('[BOIS] vía secreta construida: de ('+P[0].x.toFixed(0)+', '+P[0].z.toFixed(0)+') a ('+P[N-1].x.toFixed(0)+', '+P[N-1].z.toFixed(0)+'), '+L.toFixed(0)+' m');
    return true;
   }
   function buildTrack(pts){startTrackBuild(pts);while(!stepTrackBuild()){}}
@@ -445,11 +445,36 @@ try{(()=>{
     }
     b.mergeTarget=c;b.step++;return false;
    }
-   const sm=[],sg=getGeo('smoke',()=>new THREE.SphereGeometry(.62,8,6));
-   for(let i=0;i<16;i++){const m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:glowTex,color:0x9eeeff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=2;m.visible=false;m.userData.t=0;m.userData.vx=0;m.userData.vy=0;m.userData.vz=0;scene.add(m);sm.push(m)}
-   const wp=[],wg=getGeo('wisp',()=>new THREE.SphereGeometry(.18,6,5));
-   for(let i=0;i<14;i++){const m=new THREE.Mesh(wg,new THREE.MeshBasicMaterial({color:i%2?0x9ffcff:0x78c8ff,transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=2;m.visible=false;m.userData.ph=i*1.17;m.userData.spd=1.4+(i%5)*.35;m.userData.off=(i/14);scene.add(m);wp.push(m)}
-   train={T:b.T,loco:b.loco,cars:b.cars,offs:b.offs,wheels:b.wheels,rods:b.rods,wisps:wp,len:b.offs[b.offs.length-1]+(4.1+4.8)*K};smoke=sm;trainBuild=null;
+   const SM_N=16,sm=[],sPos=new Float32Array(SM_N*3),sSz=new Float32Array(SM_N),sAl=new Float32Array(SM_N);
+   for(let i=0;i<SM_N;i++)sm.push({visible:false,t:0,x:0,y:0,z:0,vx:0,vy:0,vz:0});
+   const sGeo=new THREE.BufferGeometry();
+   sGeo.setAttribute('position',new THREE.Float32BufferAttribute(sPos,3));
+   sGeo.setAttribute('aSize',new THREE.Float32BufferAttribute(sSz,1));
+   sGeo.setAttribute('aAlpha',new THREE.Float32BufferAttribute(sAl,1));
+   const sMat=typeof THREE.ShaderMaterial==='function'?new THREE.ShaderMaterial({
+    uniforms:{uCol:{value:mkColor(0x9eeeff)},uMap:{value:glowTex||null},uHasMap:{value:glowTex?1:0}},
+    vertexShader:'attribute float aSize,aAlpha;varying float vA;void main(){vA=aAlpha;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*(360.0/max(-mv.z,1.0)),2.0,160.0);}',
+    fragmentShader:'uniform vec3 uCol;uniform sampler2D uMap;uniform float uHasMap;varying float vA;void main(){if(vA<=0.004)discard;vec2 uv=gl_PointCoord;float r=length(uv-0.5)*2.0;if(r>1.0)discard;float m=uHasMap>0.5?texture2D(uMap,uv).a:exp(-r*r*3.6);gl_FragColor=vec4(uCol,m*vA);}',
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false
+   }):new THREE.PointsMaterial({size:1.2,color:0x9eeeff,map:glowTex||null,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending});
+   const sPts=new THREE.Points(sGeo,sMat);
+   sPts.renderOrder=2;sPts.frustumCulled=false;sPts.visible=false;scene.add(sPts);
+   smokePts=sPts;smokePos=sPos;smokeSize=sSz;smokeAlpha=sAl;
+
+   const WP_N=14,wp=[],wg=getGeo('wisp',()=>new THREE.SphereGeometry(.18,6,5));
+   const wMat=matCache['wisp']||(matCache['wisp']=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));
+   const wMesh=new THREE.InstancedMesh(wg,wMat,WP_N);
+   wMesh.renderOrder=2;wMesh.frustumCulled=false;wMesh.visible=false;
+   const cTmp=mkColor(0x9ffcff);
+   for(let i=0;i<WP_N;i++){
+    wp.push({ph:i*1.17,spd:1.4+(i%5)*.35,off:i/WP_N,visible:false});
+    if(typeof wMesh.setMatrixAt==='function')wMesh.setMatrixAt(i,_wZero);
+    if(typeof wMesh.setColorAt==='function'){if(cTmp.setHex)cTmp.setHex(i%2?0x9ffcff:0x78c8ff);wMesh.setColorAt(i,cTmp)}
+   }
+   if(wMesh.instanceMatrix)wMesh.instanceMatrix.needsUpdate=true;
+   if(wMesh.instanceColor)wMesh.instanceColor.needsUpdate=true;
+   scene.add(wMesh);
+   train={T:b.T,loco:b.loco,cars:b.cars,offs:b.offs,wheels:b.wheels,rods:b.rods,wisps:wp,wispMesh:wMesh,len:b.offs[b.offs.length-1]+(4.1+4.8)*K};smoke=sm;trainBuild=null;
    return true;
   }
   function buildTrain(){
@@ -475,7 +500,7 @@ try{(()=>{
    whistleTimers.add(wt)}catch(e){typeof __bw==='function'&&__bw('36h-night-train#w',e)}}
 
   // ---------- control ----------
-  function stop(){ST.mode='wait';ST.wait=rnd(TRN.minWait,TRN.maxWait);if(train){train.T.visible=false;if(train.wisps)for(const m of train.wisps)m.visible=false}if(smoke)for(const m of smoke)m.visible=false}
+  function stop(){ST.mode='wait';ST.wait=rnd(TRN.minWait,TRN.maxWait);if(train){train.T.visible=false;if(train.wispMesh)train.wispMesh.visible=false;if(train.wisps)for(const m of train.wisps)m.visible=false}if(smokePts)smokePts.visible=false;if(smoke)for(const m of smoke)m.visible=false}
   function ensureRoute(){disposeWarmTmp();if(P&&train){prepPhase=4;return true}if(!P){const r=findRoute();if(!r){console.warn('[BOIS] no hay tierra firme suficiente para la vía');return false}buildTrack(r)}buildTrain();prepPhase=4;return true}
   function disposeWarmTmp(){
    if(warmAll){for(const r of warmAll){r.m.visible=r.mv;r.m.frustumCulled=r.mc}warmAll=null}
@@ -487,7 +512,7 @@ try{(()=>{
    if(!warmQueue){
     const seen=new Set();warmQueue=[];warmAll=[];
     const collect=root=>{if(!root||typeof root.traverse!=='function')return;root.traverse(o=>{if(!o.isMesh||!o.material)return;const rec={m:o,mv:o.visible,mc:o.frustumCulled,p:root};warmAll.push(rec);o.visible=false;const ms=Array.isArray(o.material)?o.material:[o.material],gid=o.geometry?o.geometry.uuid:'';let add=false;for(const m of ms){if(!m)continue;const k=`${m.uuid}:${o.castShadow?1:0}:${gid}`;if(!seen.has(k)){seen.add(k);add=true}}if(add)warmQueue.push(rec)})};
-    collect(G);if(train){collect(train.T);if(train.wisps&&train.wisps[0])warmQueue.push({m:train.wisps[0],mv:train.wisps[0].visible,mc:train.wisps[0].frustumCulled,p:null})}if(smoke&&smoke[0])warmQueue.push({m:smoke[0],mv:smoke[0].visible,mc:smoke[0].frustumCulled,p:null});
+    collect(G);if(train){collect(train.T);if(train.wispMesh)warmQueue.push({m:train.wispMesh,mv:train.wispMesh.visible,mc:train.wispMesh.frustumCulled,p:null})}if(smokePts)warmQueue.push({m:smokePts,mv:smokePts.visible,mc:smokePts.frustumCulled,p:null});
    }
    if(!warmQueue.length){disposeWarmTmp();prepPhase=4;return true}
    if(!warmRT)warmRT=new THREE.WebGLRenderTarget(8,8,{depthBuffer:true,stencilBuffer:false});
@@ -529,7 +554,7 @@ try{(()=>{
    disposeWarmTmp();buildTrain();ST.mode='run';ST.dir=Math.random()<.5?1:-1;ST.s=0;ST.told=false;ST.w1=ST.w2=false;ST.chug=0;ST.puff=0;train.T.visible=true}
 
    function tick(p,tt){
-    if(typeof PR!=='undefined'&&PR.on){if(G)G.visible=false;if(train)train.T.visible=false;if(smoke)for(const m of smoke)m.visible=false;if(train&&train.wisps)for(const m of train.wisps)m.visible=false;return}
+    if(typeof PR!=='undefined'&&PR.on){if(G)G.visible=false;if(smoke)for(const m of smoke)m.visible=false;if(smokePts)smokePts.visible=false;if(train){train.T.visible=false;if(train.wispMesh)train.wispMesh.visible=false;if(train.wisps)for(const m of train.wisps)m.visible=false}return}
     const dt=Math.min(.1,Math.max(0,tt-last));last=tt;if(!dt)return;
     GHOST_U.t.value=tt;GHOST_U.pulse.value=.82+.18*Math.sin(tt*3.4);
     if(!forced&&!isDec()){if(G&&G.visible){G.visible=false;stop()}return}
@@ -567,20 +592,46 @@ try{(()=>{
      if(!ST.w2&&d<90){ST.w2=true;whistle(Math.min(1,prox+.3))}
      if(!ST.told&&d<45){ST.told=true;showMsg('Un tren fantasma se desliza entre los árboles. No sale en ningún mapa.')}
      if((ST.chug-=dt)<=0){ST.chug=.3;if(prox>.05)auHit(190+Math.random()*75,.12,.045*prox*prox)}
-     if((ST.puff-=dt)<=0){ST.puff=.17;const m=smoke.find(q=>!q.visible);if(m){const w=train.loco.localToWorld(_trnV.set(3.0,4.5,0));m.position.copy(w);const u=m.userData;u.t=0;u.vx=rnd(-.45,.45);u.vy=rnd(1.5,2.5);u.vz=rnd(-.45,.45);m.scale.setScalar(.72*K);m.visible=true}}
+     if((ST.puff-=dt)<=0){ST.puff=.17;const m=smoke.find(q=>!q.visible);if(m){const w=train.loco.localToWorld(_trnV.set(3.0,4.5,0));m.x=w.x;m.y=w.y;m.z=w.z;m.t=0;m.vx=rnd(-.45,.45);m.vy=rnd(1.5,2.5);m.vz=rnd(-.45,.45);m.visible=true}}
     }
-    if(train.wisps){
+    if(train.wisps&&train.wispMesh){
+     let anyWisp=false;
      for(let i=0;i<train.wisps.length;i++){
-      const w=train.wisps[i],u=w.userData,span=u.off*train.len,tPos=ST.s-span;
-      if(tPos<0||tPos>L||d>260){w.visible=false;continue}
+      const u=train.wisps[i],span=u.off*train.len,tPos=ST.s-span;
+      if(tPos<0||tPos>L||d>260){
+       if(u.visible){u.visible=false;train.wispMesh.setMatrixAt(i,_wZero)}
+       continue;
+      }
       const pPos=at(ST.dir>0?tPos:L-tPos);
-      w.position.set(pPos.x+Math.cos(tt*u.spd+u.ph)*2.4*K,pPos.y+(1.4+Math.sin(tt*1.6+u.ph)*1.3)*K,pPos.z+Math.sin(tt*u.spd*1.2+u.ph)*2.4*K);
-      w.scale.setScalar((.55+.35*Math.sin(tt*4.2+u.ph))*K);
-      w.visible=true;
+      _wPos.set(pPos.x+Math.cos(tt*u.spd+u.ph)*2.4*K,pPos.y+(1.4+Math.sin(tt*1.6+u.ph)*1.3)*K,pPos.z+Math.sin(tt*u.spd*1.2+u.ph)*2.4*K);
+      _wSc.setScalar((.55+.35*Math.sin(tt*4.2+u.ph))*K);
+      _wMat.compose(_wPos,_wQuat,_wSc);
+      train.wispMesh.setMatrixAt(i,_wMat);
+      u.visible=true;anyWisp=true;
+     }
+     train.wispMesh.visible=anyWisp;
+     if(anyWisp&&train.wispMesh.instanceMatrix)train.wispMesh.instanceMatrix.needsUpdate=true;
+    }
+    let anySmoke=false;
+    for(let i=0;i<smoke.length;i++){
+     const m=smoke[i];
+     if(!m.visible){smokeAlpha[i]=0;continue}
+     m.t+=dt;
+     if(m.t>4.2){m.visible=false;smokeAlpha[i]=0;continue}
+     m.x+=m.vx*dt;m.y+=m.vy*dt;m.z+=m.vz*dt;
+     smokePos[i*3]=m.x;smokePos[i*3+1]=m.y;smokePos[i*3+2]=m.z;
+     smokeSize[i]=(.72+m.t*.95)*K*1.15;
+     smokeAlpha[i]=.46*(1-m.t/4.2);
+     anySmoke=true;
+    }
+    if(smokePts){
+     smokePts.visible=anySmoke;
+     if(anySmoke&&smokePts.geometry&&smokePts.geometry.attributes){
+      smokePts.geometry.attributes.position.needsUpdate=true;
+      smokePts.geometry.attributes.aSize.needsUpdate=true;
+      smokePts.geometry.attributes.aAlpha.needsUpdate=true;
      }
     }
-    for(const m of smoke){if(!m.visible)continue;const u=m.userData;u.t+=dt;if(u.t>4.2){m.visible=false;continue}
-     m.position.x+=u.vx*dt;m.position.y+=u.vy*dt;m.position.z+=u.vz*dt;m.scale.setScalar((.72+u.t*.95)*K);m.material.opacity=.46*(1-u.t/4.2)}
     if(ST.s>L+train.len+10)stop()}
 
   const prev=globalThis.BOIS_LIFE;
@@ -604,8 +655,9 @@ try{(()=>{
    whistleTimers.clear();
    if(G){disposeObj(G);G=null}
    if(trainBuild){disposeObj(trainBuild.T);trainBuild=null}
-   if(train){if(train.wisps)for(const m of train.wisps)disposeObj(m);disposeObj(train.T);train=null}
-   if(smoke){for(const m of smoke)disposeObj(m);smoke=null}
+   if(train){if(train.wispMesh)disposeObj(train.wispMesh);disposeObj(train.T);train=null}
+   if(smokePts){disposeObj(smokePts);smokePts=null}
+   smoke=null;smokePos=null;smokeSize=null;smokeAlpha=null;
    for(const k of Object.keys(geoCache)){try{geoCache[k]&&geoCache[k].dispose&&geoCache[k].dispose()}catch(_){}delete geoCache[k]}
    for(const k of Object.keys(matCache)){try{matCache[k]&&matCache[k].dispose&&matCache[k].dispose()}catch(_){}delete matCache[k]}
    if(glowTex&&glowTex.dispose){glowTex.dispose();glowTex=null}

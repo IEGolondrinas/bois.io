@@ -6,7 +6,7 @@
    Optimizado: pilares instanciados (3 llamadas), agua/cáusticas/haces por chunk, culling espacial,
    selección de luces sin asignaciones y precarga completa sin tirones. */
 const PR=(()=>{
- const PY=-300,CW=18,N=7,O=-N*CW/2,WH=5.8,WH_ATRIUM=9.2,WH_GALLERY=7.0,WH_CORR=4.2,TW=.45,K=touch?3:6;
+ const PY=-300,CW=18,N=7,O=-N*CW/2,WH=5.8,WH_ATRIUM=9.2,WH_GALLERY=7.0,WH_CORR=4.2,TW=.45,K=touch?3:6,KS=touch?2:3;
  const hs=(a,b)=>{const s=Math.sin(a*127.1+b*311.7+7.7)*43758.5453;return s-Math.floor(s)};
 
  // Mapa prediseñado 7×7 (i=col X, j=row Z):
@@ -436,7 +436,7 @@ const PR=(()=>{
 
   // Iluminación Nivel 37: ambiente celeste + focos de checkpoint dinámicos
   const hm=new THREE.HemisphereLight(0xe4f8ff,0x276270,.68);sc.add(hm);P.hm=hm;P.L=[];
-  for(let i=0;i<K;i++){const l=new THREE.SpotLight(0xfff6e2,0,36,1.02,.82,1.15);l.castShadow=true;l.shadow.mapSize.set(touch?256:512,touch?256:512);l.shadow.camera.near=.4;l.shadow.camera.far=36;l.shadow.bias=-.0006;l.shadow.normalBias=.04;sc.add(l,l.target);P.L.push({l,fx:-1})}
+  for(let i=0;i<K;i++){const l=new THREE.SpotLight(0xfff6e2,0,36,1.02,.82,1.15);l.castShadow=i<KS;l.shadow.mapSize.set(touch?256:512,touch?256:512);l.shadow.camera.near=.4;l.shadow.camera.far=36;l.shadow.bias=-.0006;l.shadow.normalBias=.04;sc.add(l,l.target);P.L.push({l,fx:-1})}
 
   const NDU=touch?55:120,dp=new Float32Array(NDU*3);for(let i=0;i<NDU*3;i++)dp[i]=(Math.random()*2-1)*(i%3===1?2.6:16);P.du=dp;const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
   const du=new THREE.Points(dg,new THREE.PointsMaterial({size:.055,color:0xf2fdff,transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));du.frustumCulled=false;sc.add(du);P.dust=du;P.dg=dg;
@@ -479,8 +479,29 @@ const PR=(()=>{
   const t0=performance.now();
   const prevShadowNeed=R.shadowMap?R.shadowMap.needsUpdate:false;
   const prevShadowAuto=R.shadowMap?R.shadowMap.autoUpdate:null;
+  const savedLights=[];
+  if(Array.isArray(P.L)){
+   for(let j=0;j<P.L.length;j++){
+    const L=P.L[j];
+    if(!L||!L.l)continue;
+    savedLights.push({
+     L,
+     fx:L.fx,
+     int:L.l.intensity,
+     ang:L.l.angle,
+     px:L.l.position.x,py:L.l.position.y,pz:L.l.position.z,
+     tx:L.l.target?L.l.target.position.x:0,
+     ty:L.l.target?L.l.target.position.y:PY-1,
+     tz:L.l.target?L.l.target.position.z:0
+    });
+    L.l.position.set(0,PY+4.5,0);
+    if(L.l.target&&L.l.target.position)L.l.target.position.set(0,PY-1,0);
+    L.l.angle=1.02;
+    L.l.intensity=1.6;
+   }
+  }
   try{
-   if(R.shadowMap)R.shadowMap.autoUpdate=false;
+   if(R.shadowMap){R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true}
    withWarmupScene(()=>{
     let rt=null;
     try{
@@ -489,15 +510,27 @@ const PR=(()=>{
      cam.lookAt(0,PY+2.5,1);cam.updateMatrixWorld();
      R.render(P.scene,cam);
     }finally{
+     for(let j=0;j<savedLights.length;j++){
+      const s=savedLights[j],l=s.L.l;
+      s.L.fx=s.fx;l.intensity=s.int;l.angle=s.ang;
+      l.position.set(s.px,s.py,s.pz);
+      if(l.target&&l.target.position)l.target.position.set(s.tx,s.ty,s.tz);
+     }
      if(R.shadowMap){R.shadowMap.needsUpdate=prevShadowNeed;if(prevShadowAuto!==null)R.shadowMap.autoUpdate=prevShadowAuto}
      if(R.setRenderTarget)R.setRenderTarget(null);
      if(rt&&rt.dispose)rt.dispose();
     }
    });
    const dt=performance.now()-t0;
-   loadMark('gpu_warmup',dt,{target:'24x24'});
+   loadMark('gpu_warmup',dt,{target:'24x24',shadows:savedLights.length});
    return dt;
   }catch(e){
+   for(let j=0;j<savedLights.length;j++){
+    const s=savedLights[j],l=s.L.l;
+    s.L.fx=s.fx;l.intensity=s.int;l.angle=s.ang;
+    l.position.set(s.px,s.py,s.pz);
+    if(l.target&&l.target.position)l.target.position.set(s.tx,s.ty,s.tz);
+   }
    if(R.shadowMap){R.shadowMap.needsUpdate=prevShadowNeed;if(prevShadowAuto!==null)R.shadowMap.autoUpdate=prevShadowAuto}
    try{R.setRenderTarget(null)}catch(_){}
    const dt=performance.now()-t0;
@@ -580,7 +613,7 @@ const PR=(()=>{
    let p=K-1;while(p>0&&d<_topD[p-1]){_topD[p]=_topD[p-1];_topI[p]=_topI[p-1];p--}_topD[p]=d;_topI[p]=i;
   }
   let changed=!!force;
-  for(let j=0;j<P.L.length;j++){const L=P.L[j];if(L.fx<0)continue;for(let i=0;i<K;i++)if(_topI[i]===L.fx){_keep[j]=1;_taken[i]=1;break}}
+  if(!force){for(let j=0;j<P.L.length;j++){const L=P.L[j];if(L.fx<0)continue;for(let i=0;i<K;i++)if(_topI[i]===L.fx){_keep[j]=1;_taken[i]=1;break}}}
   let ti=0;
   for(let j=0;j<P.L.length;j++){
    if(_keep[j])continue;
@@ -598,7 +631,7 @@ const PR=(()=>{
  let lt_=0,tt_=0;
  P.upd=dt=>{
   tt_+=dt;lt_-=dt;
-  if(P.shOn!==R.shadowMap.enabled){P.shOn=R.shadowMap.enabled;P.scene.traverse(o=>{const m=o.material;if(!m)return;const ms=Array.isArray(m)?m:[m];for(const mat of ms)if(mat&&!mat.isMeshBasicMaterial)mat.needsUpdate=true});for(const L of P.L)L.l.castShadow=P.shOn;lights(true)}
+  if(P.shOn!==R.shadowMap.enabled){P.shOn=R.shadowMap.enabled;P.scene.traverse(o=>{const m=o.material;if(!m)return;const ms=Array.isArray(m)?m:[m];for(const mat of ms)if(mat&&!mat.isMeshBasicMaterial)mat.needsUpdate=true});for(let idx=0;idx<P.L.length;idx++)P.L[idx].l.castShadow=P.shOn&&idx<KS;lights(true)}
   if(lt_<=0){lt_=.35;lights(false);cullChunks()}
   for(const f of FXS){if(f.dead||f.sky||!f.flick||f.cp>cpStage+1)continue;f.pt-=dt;if(f.pt<=0){const burst=Math.random()<.35;f.on=burst?(Math.random()<.5?0:1):(Math.random()<.9?1:0);f.pt=burst?.03+Math.random()*.09:.4+Math.random()*3.5;setPanel(f,(f.on?1:.22)*(f.cp<=cpStage?1:.5))}f.f=f.on?1:.15}
   for(const L of P.L){
@@ -704,6 +737,25 @@ const PR=(()=>{
  };
 
  eb.onclick=()=>P.exit();
- addEventListener('keydown',e=>{if(e.code!=='Backspace'||!P.on)return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(window.__boisGuideOverlayOpen)return;const ca=typeof camAlbum!=='undefined'?camAlbum:document.getElementById('camAlbum');if(ca&&ca.style&&ca.style.display!=='none')return;e.preventDefault();P.exit()});
+ const onPrKeyDown=e=>{if(e.code!=='Backspace'||!P.on)return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(window.__boisGuideOverlayOpen)return;const ca=typeof camAlbum!=='undefined'?camAlbum:document.getElementById('camAlbum');if(ca&&ca.style&&ca.style.display!=='none')return;e.preventDefault();P.exit()};
+ addEventListener('keydown',onPrKeyDown);
+ let prDisposed=false;
+ P.dispose=()=>{
+  if(prDisposed)return;prDisposed=true;
+  P.on=false;
+  if(A.offTimer){clearTimeout(A.offTimer);A.offTimer=0}
+  if(A.nodes){const n=A.nodes;A.nodes=null;try{n.o1.stop();n.o2.stop();n.ns.stop();n.lf.stop();n.g.disconnect();n.sm.disconnect();n.echo.disconnect();n.fb.disconnect();n.wet.disconnect()}catch(_){}}
+  try{typeof removeEventListener==='function'&&removeEventListener('keydown',onPrKeyDown)}catch(_){}
+  try{fd.remove?.()}catch(_){}
+  try{eb.remove?.()}catch(_){}
+  if(P.scene){
+   const dMat=m=>{if(!m)return;for(const tk of['map','bumpMap','roughnessMap','normalMap'])try{m[tk]?.dispose?.()}catch(_){}try{m.dispose?.()}catch(_){}};
+   try{P.scene.traverse?.(o=>{try{o.geometry?.dispose?.()}catch(_){}const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)dMat(m)})}catch(_){}
+   P.scene=null;
+  }
+  for(const k of['rip','ca','cb','sm','dg']){try{P[k]?.dispose?.()}catch(_){}P[k]=null}
+  P.chunks=[];P.pillars=null;P.L=[];P.built=false;
+ };
+ if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(P.dispose);
  P.geo={O,CW,N,PY,WH,ty,fyAt,hit,CB,cpAt,rooms:ROOMS};return P;
 })();

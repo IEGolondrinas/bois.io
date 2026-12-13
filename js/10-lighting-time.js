@@ -147,3 +147,4 @@ function setUW(v){if(v===uw)return;uw=v;$('uwv').style.display=v?'block':'none';
  }
  cam.far=v?160:2600;cam.updateProjectionMatrix();
  if(!subOn){sky.visible=sunSpr.visible=!v;for(const c of clouds)c.visible=!v;stars.visible=!v&&!!PC&&PC.night>.02}}
+let __litDisposed=false;if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(()=>{if(__litDisposed)return;__litDisposed=true;for(const o of [hemi,sun,sun.target,forestMood]){try{typeof scene!=='undefined'&&scene&&scene.remove?.(o)}catch(_){}}try{sun.shadow?.map?.dispose?.()}catch(_){}try{dustGeo.dispose?.()}catch(_){}try{dustMat.dispose?.()}catch(_){}try{__boisEnv.mats.clear()}catch(_){}});

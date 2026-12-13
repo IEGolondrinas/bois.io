@@ -572,3 +572,15 @@ function waterH(x,z,ttIn){
  for(const w of WVJ){const k=6.2831853/w[1];h+=w[2]*am*Math.sin((Math.cos(w[0])*x+Math.sin(w[0])*z)*k-Math.sqrt(9.81*k)*.7*tt)}
  return h;
 }
+let __skyDisposed=false;
+if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function'){
+ window.__boisRegisterDisposable(()=>{
+  if(__skyDisposed)return;__skyDisposed=true;
+  for(const o of [sky,stars,water]){try{typeof scene!=='undefined'&&scene&&scene.remove?.(o)}catch(_){}}
+  for(const c of clouds){try{typeof scene!=='undefined'&&scene&&scene.remove?.(c);c.material?.dispose?.()}catch(_){}}
+  clouds.length=0;
+  for(const g of [sky.geometry,starG,waterGeo]){try{g?.dispose?.()}catch(_){}}
+  for(const m of [sky.material,sunSpr.material,cloudMat,stars.material,waterMat]){try{m?.dispose?.()}catch(_){}}
+  for(const t of [moonTex,sunTex,cloudTex,waterN,wdTex]){try{t?.dispose?.()}catch(_){}}
+ });
+}

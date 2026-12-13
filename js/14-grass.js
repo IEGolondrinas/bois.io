@@ -82,3 +82,13 @@ function grass(dt,tt){GU.t.value=tt;GU.w.value=.7+(WX.st.rain||0)*1.6+(WX.st.sc|
    if(d2>lim)v=false;else if(d2>400){gSph.center.set(px+dx,p.cy,pz+dz);gSph.radius=17;v=FR.intersectsSphere(gSph)}}
   if(p.m.visible!==v)p.m.visible=v;if(v){const cnt=gScale<1?Math.floor(p.fullCount*gScale):p.fullCount;if(p.m.count!==cnt)p.m.count=cnt}}}
 // v52: mecánica del DeLorean retirada; se conserva el mundo y su ambientación.
+let __grassDisposed=false;
+if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function'){
+ window.__boisRegisterDisposable(()=>{
+  if(__grassDisposed)return;__grassDisposed=true;
+  for(const p of gPool){try{p&&p.m&&typeof scene!=='undefined'&&scene&&scene.remove?.(p.m)}catch(_){}}
+  gPool.length=0;_gFree.length=0;_gHave.clear();
+  try{gGeo.dispose?.()}catch(_){}
+  try{gMat.dispose?.()}catch(_){}
+ });
+}

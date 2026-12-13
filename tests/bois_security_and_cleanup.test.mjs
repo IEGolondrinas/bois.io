@@ -60,15 +60,25 @@ test('server.js serves allowlisted game assets and blocks private diaries, tools
       '/tools/build.py',
       '/tests/bois_film_script.test.mjs',
       '/dist/BOIS_IO.html',
-      '/public/assets/aistudio/Mi_rcoles__29_de_octubre_de_2025_3aab634b.txt',
-      '/public/assets/aistudio/S_bado__1_de_noviembre_de_2025_984340d4.txt',
-      '/public/assets/aistudio/bois_telemetria_test.md',
-      '/public/assets/aistudio/captura.png',
+      '/public/assets/aistudio/bois-io-1796862554718_06380815.png',
+      '/public/assets/aistudio/bois_telemetria_20261213_1212_b9e7edec.md',
+      '/public/assets/%61istudio/bois-io-1796862554718_06380815.png',
+      '/public/assets/%41istudio/bois_telemetria_20261213_1212_b9e7edec.md',
+      '/public/assets/./aistudio/bois-io-1796862554718_06380815.png',
+      '/public/assets//aistudio/bois_telemetria_20261213_1212_b9e7edec.md',
+      '/public/assets/music/../aistudio/bois-io-1796862554718_06380815.png',
+      '/public/assets/%2561istudio/bois-io-1796862554718_06380815.png',
+      '/public/assets/aistudio/bois_telemetria_20261213_1212_b9e7edec.%6dd',
+      '/public/assets/music/..%2f..%2fserver.js',
       '/public/assets/notas.md',
+      '/public/assets/notas.%6dd',
     ]) {
       const res = await httpGet(server, blockedPath);
       assert.equal(res.status, 404, `${blockedPath} must be blocked with 404`);
     }
+
+    const malformed = await httpGet(server, '/public/assets/%ZZ');
+    assert.equal(malformed.status, 400, 'malformed percent-encoding must return 400');
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

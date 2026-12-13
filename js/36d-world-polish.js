@@ -11,6 +11,7 @@ try {
   const fillWarm = new THREE.Color(0xe8bda0), fillCool = new THREE.Color(0xa9c8e5);
   const fillPoint = new THREE.Vector3();
 
+  const _wpMeshes = [], _wpGeos = [], _wpMats = [], _wpTexs = [];
   let aoMesh = null;
   let nightGlowMat = null;
   let updatePetals = null;
@@ -149,6 +150,7 @@ try {
       mesh.frustumCulled = true;
     }
     scene.add(mesh);
+    _wpMeshes.push(mesh);
     return mesh;
   };
 
@@ -172,6 +174,7 @@ try {
   ]);
   const shrubMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98,flatShading:true});
   applyLowPolyRim(shrubMat, .22);
+  _wpGeos.push(shrubGeo); _wpMats.push(shrubMat);
   window.__boisPolishMats = { shrub: shrubMat };
   const shrubs = sample(touch?135:260, 101, 8.5);
   const forestShrubs = sampleForest(touch?120:260, 211, 5.2, 1.8, 6.5);
@@ -222,6 +225,7 @@ try {
   const fernGeo = makeFernGeo();
   const fernMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:THREE.DoubleSide,flatShading:true});
   applyLowPolyRim(fernMat, .18);
+  _wpGeos.push(fernGeo); _wpMats.push(fernMat);
   window.__boisPolishMats.fern = fernMat;
   const ferns = sampleForest(touch?220:520, 419, 3.8, 1.3, 5.8);
   addInstances(fernGeo,fernMat,ferns,(o,p,i)=>{
@@ -242,6 +246,7 @@ try {
   ]);
   const mushroomMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,flatShading:true,emissive:new THREE.Color(0x46caa8),emissiveIntensity:0});
   nightGlowMat = mushroomMat;
+  _wpGeos.push(mushroomGeo); _wpMats.push(mushroomMat);
   const mushrooms = sample(touch?34:72, 307, 12);
   const forestMushrooms = sampleForest(touch?42:96, 353, 4.5, .9, 2.8);
   for (let i = 0; i < forestMushrooms.length; i++) mushrooms.push(forestMushrooms[i]);
@@ -276,6 +281,7 @@ try {
     {g:new THREE.CylinderGeometry(.08,.04,.26,5).rotateZ(-1.05).rotateY(.9).translate(-.26,.07,.16),c:lin(.25,.16,.09)},
     {g:new THREE.CylinderGeometry(.08,.04,.25,5).rotateX(1.0).rotateY(-.5).translate(-.04,.06,-.28),c:lin(.25,.16,.09)}
   ]);
+  _wpGeos.push(logGeo, stumpGeo); _wpMats.push(logMat);
   const stumps = sampleForest(touch?22:48, 619, 8.0, 2.2, 6.8);
   addInstances(stumpGeo,logMat,stumps,(o,p,i)=>{
     const s = .78 + hash(i, 62.1) * .56;
@@ -321,6 +327,7 @@ try {
   const boulderGeoB = makeLowPolyRock(0, 5.4, .52);
   const rockMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98,flatShading:true});
   applyLowPolyRim(rockMat, .16);
+  _wpGeos.push(rockGeo, boulderGeoA, boulderGeoB); _wpMats.push(rockMat);
   window.__boisPolishMats.rock = rockMat;
 
   const rocks = sample(touch?56:110, 701, 6.8);
@@ -439,6 +446,7 @@ try {
     if (typeof window.__boisComputeInstBounds==='function') window.__boisComputeInstBounds(aoMesh);
     else { if (typeof aoMesh.computeBoundingSphere==='function') aoMesh.computeBoundingSphere(); aoMesh.frustumCulled=true; }
     scene.add(aoMesh);
+    _wpMeshes.push(aoMesh); _wpGeos.push(shGeo); _wpMats.push(shMat); _wpTexs.push(shTex);
   }
 
   // Pétalos y hojas ambientales low-poly que flotan suavemente en bosques de cerezos u otoño.
@@ -464,6 +472,7 @@ try {
       });
     }
     scene.add(ptMesh);
+    _wpMeshes.push(ptMesh); _wpGeos.push(ptGeo); _wpMats.push(ptMat);
     const ptSakCol = lin(.98,.72,.80), ptAutCol = lin(.92,.54,.18);
     let sakTick = 0, nearSak = 0;
     updatePetals = (dt, tt, hide) => {
@@ -512,7 +521,21 @@ try {
     stumps:stumps.length, rocks:rocks.length, boulders:bouldersA.length + bouldersB.length,
     treeShadows:activeTrees.length, contactShadows:shItems.length, fillLight:true
   };
-  console.info('BOIS.IO · entorno añadido',window.__boisWorldPolish);
+  let __wpDisposed = false;
+  const __wpDispose = ()=>{
+    if (__wpDisposed) return; __wpDisposed = true;
+    __boisWorldPolishFrame = ()=>{};
+    try { scene?.remove?.(skyFill); scene?.remove?.(skyFill.target); } catch(_){}
+    for (let i=0;i<_wpMeshes.length;i++) { try { scene?.remove?.(_wpMeshes[i]); } catch(_){} }
+    for (let i=0;i<_wpGeos.length;i++) { try { _wpGeos[i]?.dispose?.(); } catch(_){} }
+    for (let i=0;i<_wpMats.length;i++) { try { _wpMats[i]?.dispose?.(); } catch(_){} }
+    for (let i=0;i<_wpTexs.length;i++) { try { _wpTexs[i]?.dispose?.(); } catch(_){} }
+    _wpMeshes.length = 0; _wpGeos.length = 0; _wpMats.length = 0; _wpTexs.length = 0;
+    aoMesh = null; nightGlowMat = null; updatePetals = null;
+    if (typeof window!=='undefined' && window.__boisPolishMats) delete window.__boisPolishMats;
+  };
+  if (typeof window!=='undefined' && typeof window.__boisRegisterDisposable==='function') window.__boisRegisterDisposable(__wpDispose);
+  if (typeof window!=='undefined' && window.BOIS_DEV) console.info('BOIS.IO · entorno añadido',window.__boisWorldPolish);
 } catch (e) {
   console.warn('BOIS.IO · la capa de detalle ambiental no se pudo crear:',e);
 }
