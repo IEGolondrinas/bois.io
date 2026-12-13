@@ -1,4 +1,4 @@
-/* BOIS.IO · 03-terrain-heights.js — Mapa de alturas suavizado, triangulación adaptativa, hAt(), espuma costera
+/* BOIS.IO · 03-terrain-heights.js — Mapa de alturas suavizado, triangulación adaptativa y hAt()
    (líneas 514–566 de BOIS_IO_v119_Optimizado.html) */
 // ---------- terrain
 const HR=META.hres,TS=META.tscale,HS=META.hscale;let TER=null;
@@ -114,28 +114,4 @@ const AB=[],AP={lock:false,fly:false,dead:0,step(){},cam(){}};
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(tp,3));g.setAttribute('color',new THREE.BufferAttribute(tc,3));g.setAttribute('uv',new THREE.BufferAttribute(tu,2));g.setIndex(new THREE.BufferAttribute(ti,1));g.computeVertexNormals();
  const m=new THREE.Mesh(g,terrMat());m.receiveShadow=true;scene.add(m);TER={g,tp,tc,m}}
-// v107 · Costuras de espuma + persistencia/configuración + resolución adaptativa estabilizada:
-// v106 · Costuras de espuma: una línea costera muy sutil ayuda a leer la separación
-// entre tierra y agua desde lejos. Se genera una sola geometría estática.
-{
- const level=1.50,foamPos=[];
- const edgePoint=(i0,j0,i1,j1,a,b)=>{
-   const den=b-a,t=Math.abs(den)<1e-8?.5:Math.max(0,Math.min(1,(level-a)/den));
-   return [500-(i0+(i1-i0)*t)*TS,1.60,-500+(j0+(j1-j0)*t)*TS];
- };
- for(let j=0;j<HR-1;j++)for(let i=0;i<HR-1;i++){
-   const a=hRaw(i,j),b=hRaw(i+1,j),c=hRaw(i+1,j+1),d=hRaw(i,j+1),pts=[];
-   if((a<level)!==(b<level))pts.push(edgePoint(i,j,i+1,j,a,b));
-   if((b<level)!==(c<level))pts.push(edgePoint(i+1,j,i+1,j+1,b,c));
-   if((c<level)!==(d<level))pts.push(edgePoint(i+1,j+1,i,j+1,c,d));
-   if((d<level)!==(a<level))pts.push(edgePoint(i,j+1,i,j,d,a));
-   if(pts.length===2)foamPos.push(...pts[0],...pts[1]);
-   else if(pts.length===4)foamPos.push(...pts[0],...pts[1],...pts[2],...pts[3]);
- }
- if(foamPos.length){
-   const fg=new THREE.BufferGeometry();
-   fg.setAttribute('position',new THREE.Float32BufferAttribute(foamPos,3));
-   const fm=new THREE.LineBasicMaterial({color:0xd8eee9,transparent:true,opacity:.16,depthWrite:false});
-   const coastFoam=new THREE.LineSegments(fg,fm);coastFoam.frustumCulled=false;coastFoam.renderOrder=2;scene.add(coastFoam);
- }
-}
+

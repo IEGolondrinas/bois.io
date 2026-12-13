@@ -73,6 +73,50 @@ for(const G of META.groups){
    for(const t of it.c)mArr.push(t[0],t[1],t[2]);
   }
   sub=new Uint16Array(mArr);
+ }else if(G.name==='Gray'){
+  const TWRS=[
+   {x0:-46.8,x1:-24.8,z0:-27.4,z1:-6.3,ix0:-45.32,ix1:-26.32,iz0:-25.88,iz1:-7.88},
+   {x0:-10.2,x1:11.8,z0:-26.8,z1:-5.7,ix0:-8.74,ix1:10.26,iz0:-25.25,iz1:-7.25}
+  ];
+  const matchTwr=(cx,cy,cz)=>{if(cy<3.5)return null;for(let i=0;i<TWRS.length;i++){const t=TWRS[i];if(cx>=t.x0&&cx<=t.x1&&cz>=t.z0&&cz<=t.z1)return t}return null};
+  const outArr=[],twrTris=[];
+  for(let k=0;k<sub.length;k+=3){
+   const a=sub[k],b2=sub[k+1],c=sub[k+2];
+   const cx=(pos[a*3]+pos[b2*3]+pos[c*3])/3,cy=(pos[a*3+1]+pos[b2*3+1]+pos[c*3+1])/3,cz=(pos[a*3+2]+pos[b2*3+2]+pos[c*3+2])/3;
+   const tw=matchTwr(cx,cy,cz);
+   if(tw)twrTris.push({a,b:b2,c,tw});else outArr.push(a,b2,c);
+  }
+  if(twrTris.length){
+   const tPar=new Int32Array(twrTris.length);for(let i=0;i<twrTris.length;i++)tPar[i]=i;
+   const tFind=x=>{while(tPar[x]!==x){tPar[x]=tPar[tPar[x]];x=tPar[x]}return x};
+   const tKey=vi=>`${Math.round(pos[vi*3]*20)},${Math.round(pos[vi*3+1]*20)},${Math.round(pos[vi*3+2]*20)}`;
+   const tMap=new Map();
+   for(let t=0;t<twrTris.length;t++)for(const vi of[twrTris[t].a,twrTris[t].b,twrTris[t].c]){
+    const k=tKey(vi),p=tMap.get(k);
+    if(p!==undefined){const ra=tFind(t),rb=tFind(p);if(ra!==rb)tPar[ra]=rb}else tMap.set(k,t);
+   }
+   const tComps=new Map();
+   for(let t=0;t<twrTris.length;t++){const r=tFind(t);let c=tComps.get(r);if(!c){c=[];tComps.set(r,c)}c.push(twrTris[t])}
+   for(const c of tComps.values()){
+    if(c.length===44||c.length===200)continue;
+    if(c.length===164){
+     const tw=c[0].tw;
+     for(const tr of c){
+      let mnX=1e9,mxX=-1e9,mnY=1e9,mxY=-1e9,mnZ=1e9,mxZ=-1e9;
+      for(const vi of[tr.a,tr.b,tr.c]){
+       const vx=pos[vi*3],vy=pos[vi*3+1],vz=pos[vi*3+2];
+       if(vx<mnX)mnX=vx;if(vx>mxX)mxX=vx;if(vy<mnY)mnY=vy;if(vy>mxY)mxY=vy;if(vz<mnZ)mnZ=vz;if(vz>mxZ)mxZ=vz;
+      }
+      const isCeiling=(Math.abs(mnY-9.17)<.08&&Math.abs(mxY-9.17)<.08)||(Math.abs(mnY-10.17)<.08&&Math.abs(mxY-10.17)<.08&&(mxX-mnX>4||mxZ-mnZ>4));
+      const isStairBox=mxY<=10.25&&mnX>tw.ix0+.15&&mxX<tw.ix1-.15&&mnZ>=tw.iz0-.05&&mxZ<=tw.iz1+.05&&(mxX-mnX<12&&mxZ-mnZ<12);
+      if(!isCeiling&&!isStairBox)outArr.push(tr.a,tr.b,tr.c);
+     }
+     continue;
+    }
+    for(const tr of c)outArr.push(tr.a,tr.b,tr.c);
+   }
+  }
+  sub=new Uint16Array(outArr);
  }
  g.setIndex(new THREE.BufferAttribute(sub,1));
  const col=special[G.name]||G.color;let mat;
@@ -212,7 +256,7 @@ if(__treeGroup){
  watcher.position.set(0,-120,0);watcher.frustumCulled=false;watcher.userData.noMerge=true;
  watcher.onBeforeRender=()=>{
   const w=WIN&&WIN.u?WIN.u.value:0;
-  if(Math.abs(w-lastW)>.005){lastW=w;for(let i=0;i<glowRegs.length;i++)glowRegs[i].mat.emissiveIntensity=glowRegs[i].base+glowRegs[i].night*w;mWinGlass.opacity=.44+.44*w}
+  if(Math.abs(w-lastW)>.005){lastW=w;for(let i=0;i<glowRegs.length;i++)glowRegs[i].mat.emissiveIntensity=glowRegs[i].base+glowRegs[i].night*w;mWinGlass.opacity=.32+.52*w}
  };
  cityGrp.add(watcher);
 
@@ -388,7 +432,7 @@ if(__treeGroup){
  const mYellowSafety=new THREE.MeshStandardMaterial({color:lin(.92,.68,.12),roughness:.48});
  const mWinGlass=regGlow(new THREE.MeshStandardMaterial({
   color:lin(.16,.28,.38),emissive:new THREE.Color(1.,.75,.36),roughness:.12,metalness:.36,
-  transparent:true,opacity:.44,depthWrite:false,side:THREE.DoubleSide
+  transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide
  }),.05,2.70);
  const mBulb=regGlow(new THREE.MeshStandardMaterial({
   color:lin(1.,.95,.82),emissive:new THREE.Color(1.,.78,.42),roughness:.25
@@ -603,16 +647,24 @@ if(__treeGroup){
      sillMatrices.push(dummy.matrix.clone());
     }else{
      if(dn.w>4.5)continue;
-     // Puerta 100% paralela al muro + vidrio superior + escalón + farol exterior
+     // Puerta entreabierta ~58 grados hacia adentro + vidrio superior + marco hueco (jambas y dintel) + escalón + farol
      const vh=Math.max(2.0,dn.y-mnY),vw=Math.max(1.1,dn.w);
      const nx=Math.sin(dn.ang),nz=Math.cos(dn.ang);
      const tx=Math.cos(dn.ang),tz=-Math.sin(dn.ang);
      const sign=((dn.x-hcx)*nx+(dn.z-hcz)*nz)>=0?1:-1;
-     dummy.position.set(dn.x,mnY+vh/2,dn.z);dummy.rotation.set(0,dn.ang,0);
-     dummy.scale.set(vw-.06,vh-.04,.28);dummy.updateMatrix();doorMatrices.push(dummy.matrix.clone());
-     dummy.scale.set(vw+.05,vh+.04,.27);dummy.updateMatrix();doorFrameMatrices.push(dummy.matrix.clone());
-     dummy.position.set(dn.x,mnY+vh*.68,dn.z);dummy.scale.set(vw*.52,vh*.26,.30);dummy.updateMatrix();
-     doorGlassMatrices.push(dummy.matrix.clone());
+     const openAng=1.02,cO=Math.cos(openAng),sO=Math.sin(openAng);
+     const hingeX=dn.x-tx*(vw*.47),hingeZ=dn.z-tz*(vw*.47);
+     const leafDx=tx*cO-nx*sign*sO,leafDz=tz*cO-nz*sign*sO;
+     const ryDoor=Math.atan2(-leafDz,leafDx),midLeaf=(vw-.06)*.5;
+     dummy.position.set(hingeX+leafDx*midLeaf,mnY+vh/2,hingeZ+leafDz*midLeaf);dummy.rotation.set(0,ryDoor,0);
+     dummy.scale.set(vw-.06,vh-.04,.10);dummy.updateMatrix();doorMatrices.push(dummy.matrix.clone());
+     dummy.position.set(hingeX+leafDx*midLeaf,mnY+vh*.68,hingeZ+leafDz*midLeaf);dummy.rotation.set(0,ryDoor,0);
+     dummy.scale.set(vw*.52,vh*.26,.12);dummy.updateMatrix();doorGlassMatrices.push(dummy.matrix.clone());
+     // Marco hueco en 3 piezas (jamba izquierda, jamba derecha y dintel) para dejar el paso totalmente despejado
+     dummy.rotation.set(0,dn.ang,0);
+     dummy.position.set(dn.x-tx*(vw*.50),mnY+vh/2,dn.z-tz*(vw*.50));dummy.scale.set(.11,vh+.04,.30);dummy.updateMatrix();doorFrameMatrices.push(dummy.matrix.clone());
+     dummy.position.set(dn.x+tx*(vw*.50),mnY+vh/2,dn.z+tz*(vw*.50));dummy.scale.set(.11,vh+.04,.30);dummy.updateMatrix();doorFrameMatrices.push(dummy.matrix.clone());
+     dummy.position.set(dn.x,mnY+vh-.02,dn.z);dummy.scale.set(vw+.14,.11,.30);dummy.updateMatrix();doorFrameMatrices.push(dummy.matrix.clone());
      dummy.position.set(dn.x+nx*sign*.34,mnY+.06,dn.z+nz*sign*.34);dummy.scale.set(vw+.22,.12,.68);dummy.updateMatrix();
      doorStepMatrices.push(dummy.matrix.clone());
      dummy.position.set(dn.x+nx*sign*.20+tx*(vw*.52),mnY+vh-.18,dn.z+nz*sign*.20+tz*(vw*.52));

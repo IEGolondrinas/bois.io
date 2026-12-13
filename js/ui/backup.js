@@ -68,7 +68,10 @@
     && (o.hb === undefined || typeof o.hb === 'boolean')
     && (o.iy === undefined || typeof o.iy === 'boolean')
     && (o.fg === undefined || (Number.isFinite(o.fg) && o.fg >= 0 && o.fg <= 1))
-    && (o.mb === undefined || (Number.isFinite(o.mb) && o.mb >= 0 && o.mb <= 1));
+    && (o.mb === undefined || (Number.isFinite(o.mb) && o.mb >= 0 && o.mb <= 1))
+    && (o.bl === undefined || (Number.isFinite(o.bl) && o.bl >= 0 && o.bl <= 1))
+    && (o.ca === undefined || (Number.isFinite(o.ca) && o.ca >= 0 && o.ca <= 1))
+    && (o.cf === undefined || (Number.isInteger(o.cf) && o.cf >= 0 && o.cf <= 4));
   },
   bois_pos: v => {
    const o = bkJ(v);

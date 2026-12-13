@@ -106,7 +106,7 @@ test('Resume fallbacks sync camera transform on load and allow paused flush afte
   assert.equal(ctx.S.y, 10);
   assert.equal(ctx.S.crouch, false);
   assert.equal(ctx.S.ladder, null);
-  assert.deepEqual(camPos, [42.5, 11.7, -18.2]);
+  assert.deepEqual(camPos, [42.5, 11.54, -18.2]);
   assert.deepEqual(camRot, [0.1, 1.25, 0, 'YXZ']);
   assert.equal(matrixUpdated, 1);
 

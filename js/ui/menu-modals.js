@@ -14,12 +14,15 @@
   layer.querySelectorAll('[data-close]').forEach(b=>listen(b,'click',closeModal));
   listen(layer,'click',e=>{if(e.target===layer)closeModal()});
   listen(document,'keydown',e=>{if(e.key==='Escape'&&layer.classList.contains('open')){e.preventDefault();closeModal()}});
-  const q=document.getElementById('menuQuality'),grain=document.getElementById('menuGrain'),grainVal=document.getElementById('menuGrainVal'),mb=document.getElementById('menuMotionBlur'),mbVal=document.getElementById('menuMotionBlurVal'),sound=document.getElementById('menuSound'),music=document.getElementById('menuMusic'),nature=document.getElementById('menuNature');
+  const q=document.getElementById('menuQuality'),grain=document.getElementById('menuGrain'),grainVal=document.getElementById('menuGrainVal'),mb=document.getElementById('menuMotionBlur'),mbVal=document.getElementById('menuMotionBlurVal'),bloom=document.getElementById('menuBloom'),bloomVal=document.getElementById('menuBloomVal'),chrom=document.getElementById('menuChromatic'),chromVal=document.getElementById('menuChromaticVal'),cfilter=document.getElementById('menuColorFilter'),sound=document.getElementById('menuSound'),music=document.getElementById('menuMusic'),nature=document.getElementById('menuNature');
   const sens=document.getElementById('menuSens'),wxs=document.getElementById('menuWeather'),vol=document.getElementById('menuVol'),bob=document.getElementById('menuBob'),invy=document.getElementById('menuInvY');
   const fmtPct=v=>v<=0.005?'Apagado':Math.round(v*100)+'%';
-  const sync=()=>{if(sens&&typeof SENS==='number')sens.value=String(SENS);if(vol&&typeof BOIS_OPT==='object')vol.value=String(BOIS_OPT.vol);if(grain&&typeof BOIS_OPT==='object'){const gv=Number.isFinite(BOIS_OPT.grain)?BOIS_OPT.grain:0.25;grain.value=String(gv);if(grainVal)grainVal.textContent=fmtPct(gv)}if(mb&&typeof BOIS_OPT==='object'){const mv=Number.isFinite(BOIS_OPT.motionBlur)?BOIS_OPT.motionBlur:0.35;mb.value=String(mv);if(mbVal)mbVal.textContent=fmtPct(mv)}if(bob&&typeof BOIS_OPT==='object')bob.textContent=BOIS_OPT.bob?'Activado':'Desactivado';if(invy&&typeof BOIS_OPT==='object')invy.textContent=BOIS_OPT.invY?'Sí':'No';if(q)q.value=String(typeof qi==='number'?qi:2);if(wxs&&typeof WX!=='undefined'&&WX.st)wxs.value=String(WX.st.mode);if(sound)sound.textContent=AU.on?'Activado':'Silenciado';if(music)music.textContent=(window.BOIS_SCORE?window.BOIS_SCORE.on:true)?'Activada':'Silenciada';if(nature)nature.textContent=MU.on?'Activados':'Silenciados'};
+  const sync=()=>{if(sens&&typeof SENS==='number')sens.value=String(SENS);if(vol&&typeof BOIS_OPT==='object')vol.value=String(BOIS_OPT.vol);if(grain&&typeof BOIS_OPT==='object'){const gv=Number.isFinite(BOIS_OPT.grain)?BOIS_OPT.grain:0.25;grain.value=String(gv);if(grainVal)grainVal.textContent=fmtPct(gv)}if(mb&&typeof BOIS_OPT==='object'){const mv=Number.isFinite(BOIS_OPT.motionBlur)?BOIS_OPT.motionBlur:0.35;mb.value=String(mv);if(mbVal)mbVal.textContent=fmtPct(mv)}if(bloom&&typeof BOIS_OPT==='object'){const bv=Number.isFinite(BOIS_OPT.bloom)?BOIS_OPT.bloom:0.45;bloom.value=String(bv);if(bloomVal)bloomVal.textContent=fmtPct(bv)}if(chrom&&typeof BOIS_OPT==='object'){const cv=Number.isFinite(BOIS_OPT.chromatic)?BOIS_OPT.chromatic:0.15;chrom.value=String(cv);if(chromVal)chromVal.textContent=fmtPct(cv)}if(cfilter&&typeof BOIS_OPT==='object'){const fv=Number.isInteger(BOIS_OPT.colorFilter)?BOIS_OPT.colorFilter:0;cfilter.value=String(fv)}if(bob&&typeof BOIS_OPT==='object')bob.textContent=BOIS_OPT.bob?'Activado':'Desactivado';if(invy&&typeof BOIS_OPT==='object')invy.textContent=BOIS_OPT.invY?'Sí':'No';if(q)q.value=String(typeof qi==='number'?qi:2);if(wxs&&typeof WX!=='undefined'&&WX.st)wxs.value=String(WX.st.mode);if(sound)sound.textContent=AU.on?'Activado':'Silenciado';if(music)music.textContent=(window.BOIS_SCORE?window.BOIS_SCORE.on:true)?'Activada':'Silenciada';if(nature)nature.textContent=MU.on?'Activados':'Silenciados'};
   listen(grain,'input',()=>{const v=Number(grain.value);if(Number.isFinite(v)&&typeof BOIS_OPT==='object'){BOIS_OPT.grain=Math.max(0,Math.min(1,v));if(grainVal)grainVal.textContent=fmtPct(BOIS_OPT.grain);window.BOIS_FX?.syncGrain?.();window.__saveBoisCfg?.()}});
   listen(mb,'input',()=>{const v=Number(mb.value);if(Number.isFinite(v)&&typeof BOIS_OPT==='object'){BOIS_OPT.motionBlur=Math.max(0,Math.min(1,v));if(mbVal)mbVal.textContent=fmtPct(BOIS_OPT.motionBlur);window.BOIS_FX?.setMotionBlur?.(BOIS_OPT.motionBlur);window.__saveBoisCfg?.()}});
+  listen(bloom,'input',()=>{const v=Number(bloom.value);if(Number.isFinite(v)&&typeof BOIS_OPT==='object'){BOIS_OPT.bloom=Math.max(0,Math.min(1,v));if(bloomVal)bloomVal.textContent=fmtPct(BOIS_OPT.bloom);window.BOIS_FX?.setBloom?.(BOIS_OPT.bloom);window.__saveBoisCfg?.()}});
+  listen(chrom,'input',()=>{const v=Number(chrom.value);if(Number.isFinite(v)&&typeof BOIS_OPT==='object'){BOIS_OPT.chromatic=Math.max(0,Math.min(1,v));if(chromVal)chromVal.textContent=fmtPct(BOIS_OPT.chromatic);window.BOIS_FX?.setChromatic?.(BOIS_OPT.chromatic);window.__saveBoisCfg?.()}});
+  listen(cfilter,'change',()=>{const v=Number(cfilter.value)|0;if(typeof BOIS_OPT==='object'){BOIS_OPT.colorFilter=Math.max(0,Math.min(4,v));window.BOIS_FX?.setColorFilter?.(BOIS_OPT.colorFilter);window.__saveBoisCfg?.()}});
   listen(vol,'input',()=>{const v=Number(vol.value);if(Number.isFinite(v)&&typeof boisSetVol==='function'){boisSetVol(v);window.__saveBoisCfg?.()}});
   listen(bob,'click',()=>{BOIS_OPT.bob=!BOIS_OPT.bob;sync();window.__saveBoisCfg?.();if(typeof showMsg==='function')showMsg(BOIS_OPT.bob?'Balanceo al caminar activado':'Balanceo al caminar desactivado')});
   listen(invy,'click',()=>{BOIS_OPT.invY=!BOIS_OPT.invY;sync();window.__saveBoisCfg?.();if(typeof showMsg==='function')showMsg(BOIS_OPT.invY?'Eje vertical invertido':'Eje vertical normal')});
@@ -45,7 +48,7 @@
     if(window.BOIS_SCORE)window.BOIS_SCORE.on=true;
     if(typeof SENS==='number')SENS=0.0022;
     if(typeof boisSetVol==='function')boisSetVol(1);
-    if(typeof BOIS_OPT==='object'&&BOIS_OPT){BOIS_OPT.bob=true;BOIS_OPT.invY=false;BOIS_OPT.grain=0.25;BOIS_OPT.motionBlur=0.35}
+    if(typeof BOIS_OPT==='object'&&BOIS_OPT){BOIS_OPT.bob=true;BOIS_OPT.invY=false;BOIS_OPT.grain=0.25;BOIS_OPT.motionBlur=0.35;BOIS_OPT.bloom=0.45;BOIS_OPT.chromatic=0.15;BOIS_OPT.colorFilter=0}
     if(typeof WX!=='undefined'&&WX.setMode)WX.setMode(0);
     if(typeof setQ==='function'){
       const sw=!!window.__boisIsSoftwareGl;
@@ -54,6 +57,9 @@
     }
     window.BOIS_FX?.syncGrain?.();
     window.BOIS_FX?.setMotionBlur?.(0.35);
+    window.BOIS_FX?.setBloom?.(0.45);
+    window.BOIS_FX?.setChromatic?.(0.15);
+    window.BOIS_FX?.setColorFilter?.(0);
     sync();
     window.__saveBoisCfg?.();
     if(typeof showMsg==='function')showMsg('Ajustes restablecidos a los valores iniciales');

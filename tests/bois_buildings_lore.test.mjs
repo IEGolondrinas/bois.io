@@ -274,18 +274,31 @@ test('04-buildings.js makes residential glass translucent, builds 3 distinct bil
     const lore9Blocked = blocked(-17.5, ground(-17.5, 400.0, 12), 400.0, false);
     const watcher = grp.children.find(c => c.userData && c.userData.noMerge);
     watcher.onBeforeRender();
-    const interiorCounts = insts.slice(-8).map(im => im.count);
+    const houseInteriorCounts = insts.filter(im => im.userData && im.userData.houseInterior).map(im => im.count);
+    const houseFloorWalks = WALK_BOXES.filter(w => w.tag && w.tag.startsWith('house_floor_'));
+    let houseFloorBuried = 0;
+    for (const f of houseFloorWalks) {
+      const cx = (f.x0 + f.x1) * 0.5, cz = (f.z0 + f.z1) * 0.5;
+      if (ground(cx, cz, f.yTop + 0.5) > f.yTop + 0.01) houseFloorBuried++;
+    }
+    const fridgeCandidates = insts.filter(im => im.userData && im.userData.houseInterior && im.material && im.material.color && im.material.color.r > 0.7 && im.count === 78 && !im.material.map);
     const parkFloorH = hAt(52.1, 7.25);
     const parkFloorG = ground(52.1, 7.25, 6);
     const parkSeH = hAt(66.0, 22.0);
     const parkSeG = ground(66.0, 22.0, 6);
+    const fm = new THREE.Matrix4(), fp = new THREE.Vector3(), fq = new THREE.Quaternion(), fs = new THREE.Vector3();
+    let fridgeH = 0;
+    for (const im of fridgeCandidates) { im.getMatrixAt(0, fm); fm.decompose(fp, fq, fs); if (fs.y > fridgeH) fridgeH = fs.y; }
     return {
       winTransparent: !!winMesh,
       winOpacity: winMesh ? winMesh.material.opacity : 1,
       bleacherTierCount: bleacherWalk.length,
       bleacherGround,
       lore9Blocked,
-      interiorCounts,
+      houseInteriorCounts,
+      houseFloorCount: houseFloorWalks.length,
+      houseFloorBuried,
+      fridgeH,
       parkFloorH,
       parkFloorG,
       parkSeH,
@@ -298,7 +311,11 @@ test('04-buildings.js makes residential glass translucent, builds 3 distinct bil
   assert.equal(check.bleacherTierCount, 3, 'Graderías del Sur should expose 3 walkable tiers');
   assert.ok(check.bleacherGround > 4.8);
   assert.equal(check.lore9Blocked, false, 'Lore #09 lectern at (-17.5, 400.0) must stay unblocked');
-  assert.deepEqual(check.interiorCounts, [78, 78, 312, 156, 156, 78, 78, 78]);
+  assert.equal(check.houseFloorCount, 78, 'all 78 researcher cabins must register interior walkable wood floors');
+  assert.equal(check.houseFloorBuried, 0, 'all 78 house wood floors must sit cleanly above metal floorSlabs');
+  assert.ok(check.fridgeH >= 1.90, 'full-size refrigerator should stand taller than eye height');
+  assert.ok(check.houseInteriorCounts.length >= 34, 'expected full multi-zone interior furniture instanced groups');
+  assert.ok(check.houseInteriorCounts.every(cnt => cnt >= 78 && cnt % 78 === 0), 'every house interior prop group must populate all 78 cabins');
   assert.ok(check.parkFloorH <= 4.30 && Math.abs(check.parkFloorG - 4.38) < 0.02, 'parking Level 1 concrete slab must sit cleanly above terrain');
   assert.ok(check.parkSeH <= 4.30 && Math.abs(check.parkSeG - 4.38) < 0.02, 'parking SE wing Level 1 slab must clear sloped terrain');
 

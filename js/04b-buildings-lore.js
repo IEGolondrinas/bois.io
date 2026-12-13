@@ -241,6 +241,32 @@
  });
  const mHangarCrate=trackMat(new THREE.MeshStandardMaterial({map:texHangarCrate,roughness:.86}));
 
+ const texFloorPlank=makeCanvas(256,256,(x,w,h)=>{
+  x.fillStyle='#6c472b';x.fillRect(0,0,w,h);
+  for(let r=0;r<8;r++){
+   const y=r*(h/8);
+   x.fillStyle=r%2?'#764f31':'#654126';
+   x.fillRect(0,y+2,w,h/8-3);
+   x.fillStyle='rgba(36,20,10,.32)';
+   x.fillRect(0,y,w,2);
+   x.fillRect(((r*97)%w),y,2,h/8);
+  }
+ });
+ const mFloorPlank=trackMat(new THREE.MeshStandardMaterial({map:texFloorPlank,roughness:.80,metalness:.03}));
+ if(texFloorPlank){texFloorPlank.wrapS=texFloorPlank.wrapT=THREE.RepeatWrapping;texFloorPlank.repeat.set(4,3);texFloorPlank.needsUpdate=true}
+
+ const texCrtScreen=makeCanvas(128,128,(x,w,h)=>{
+  x.fillStyle='#081c22';x.fillRect(0,0,w,h);
+  x.strokeStyle='#194e5a';x.lineWidth=2;
+  for(let g=24;g<w;g+=24){x.beginPath();x.moveTo(g,8);x.lineTo(g,h-8);x.stroke()}
+  x.strokeStyle='#6be8f2';x.lineWidth=3;x.beginPath();
+  for(let i=8;i<=w-8;i+=6){const yy=h*.52+Math.sin(i*.18)*18+Math.cos(i*.07)*8;if(i===8)x.moveTo(i,yy);else x.lineTo(i,yy)}
+  x.stroke();
+  x.fillStyle='#ffd27a';x.font='bold 14px monospace';x.fillText('29.0 MHz',12,24);
+  x.fillStyle='#9eeaf2';x.font='11px monospace';x.fillText('BOIS · LOG',12,h-14);
+ });
+ const mCrtScreen=trackMat(regGlow(new THREE.MeshStandardMaterial({map:texCrtScreen,emissiveMap:texCrtScreen,emissive:new THREE.Color(0xffffff),roughness:.24}),.24,1.35));
+
  const texHangarSeal=makeCanvas(512,128,(x,w,h)=>{
   x.fillStyle='#1f2622';x.fillRect(0,0,w,h);
   x.fillStyle='#f2be38';
@@ -422,16 +448,25 @@
   const mailPostMats=[],mailBoxMats=[],mailBoxCols=[],mailFlagMats=[];
   const capMats=[],flueMats=[];
   const benchSeatMats=[],benchLegMats=[],firewoodMats=[];
+  const floorDeckMats=[],houseTrimDarkMats=[],extUnitMats=[],extCrateMats=[];
+  const bedFrameMats=[],bedMattressMats=[],bedPillowMats=[],bedBlanketMats=[],bedBlanketCols=[];
+  const nightStandMats=[],deskTopMats=[],deskLegMats=[],monitorBodyMats=[],monitorScreenMats=[];
+  const radioBodyMats=[],radioDialMats=[],radioAntMats=[],shelfWoodMats=[],bookMats=[],bookCols=[];
+  const counterBaseMats=[],counterTopMats=[],stoveMats=[],kettleMats=[],fridgeBodyMats=[],fridgeHandleMats=[];
+  const lockerMats=[],trunkMats=[],sofaFrameMats=[],sofaCushionMats=[],sofaCushionCols=[];
+  const pendantCordMats=[],pendantCapMats=[],pendantShadeMats=[],mugMats=[];
   const rugMats=[],rugCols=[],tableTopMats=[],tableLegMats=[],chairSeatMats=[],chairBackMats=[],inLampBaseMats=[],inLampShadeMats=[],inCupMats=[];
 
   const shutterPalette=[[0.23,0.34,0.42],[0.24,0.36,0.28],[0.48,0.20,0.16],[0.42,0.27,0.15],[0.54,0.45,0.31]];
   const mailboxPalette=[[0.20,0.24,0.28],[0.18,0.36,0.48],[0.52,0.22,0.18],[0.28,0.38,0.28]];
   const foliagePalette=[[0.20,0.40,0.16],[0.26,0.44,0.18],[0.52,0.34,0.16],[0.44,0.24,0.18]];
   const rugPalette=[[0.56,0.24,0.20],[0.22,0.38,0.34],[0.54,0.42,0.24],[0.28,0.32,0.46]];
+  const bookPalette=[[0.58,0.20,0.17],[0.18,0.38,0.42],[0.62,0.48,0.22],[0.26,0.34,0.24],[0.30,0.34,0.48],[0.76,0.70,0.58]];
 
   const dummy=new THREE.Object3D();
   for(let hi=0;hi<houses.length;hi++){
    const H=houses[hi],h=H.h;
+   let doorRect=null,doorSign=1;
    const hCol=shutterPalette[Math.floor(loreHash(hi,1.7)*shutterPalette.length)];
    const mbCol=mailboxPalette[Math.floor(loreHash(hi,3.9)*mailboxPalette.length)];
    const flCol=foliagePalette[Math.floor(loreHash(hi,6.3)*foliagePalette.length)];
@@ -508,6 +543,7 @@
      const lwx=dn.x+onx*1.65,lwz=dn.z+onz*1.65,lwy=groundAt(lwx,lwz,H.mnY+.35);
      if(Math.abs(lwy-H.mnY)<1.1)addNightPool(lwx,lwy+.05,lwz,vw*2.8,3.8,dn.ang,hGlow);
     }else if(dn.w<=4.5){
+     doorRect=dn;doorSign=sign;
      const vh=Math.max(2.0,dn.y-H.mnY),vw=Math.max(1.1,dn.w);
      // Tejadillo de porche inclinado sobre la puerta + ménsulas laterales
      dummy.position.set(dn.x+onx*.44,H.mnY+vh+.24,dn.z+onz*.44);
@@ -557,44 +593,179 @@
      }
     }
    }
-   // Interior habitado visible tras las ventanas (alfombra, mesa, sillas, taza y lámpara cálida)
+   // Vivienda temporal completa de investigadores/técnicos (suelo de duela, cama, escritorio F29, librero, cocineta, nevera y estar)
    {
-    const floorY=Math.max(H.mnY,groundAt(H.cx,H.cz,H.mnY+.6));
-    const ryIn=(loreHash(hi,15.3)<.5?0:Math.PI*.5)+(loreHash(hi,17.1)-.5)*.18;
-    const offX=(loreHash(hi,19.9)-.5)*.75,offZ=(loreHash(hi,21.7)-.5)*.75;
-    const tx0=H.cx+offX,tz0=H.cz+offZ;
+    const nxD=doorRect?Math.sin(doorRect.ang):0,nzD=doorRect?Math.cos(doorRect.ang):1;
+    const onx=nxD*doorSign,onz=nzD*doorSign;
+    const ryH=Math.atan2(onx,onz),ux=onz,uz=-onx;
+    const mirror=loreHash(hi,13.7)<.5?1:-1;
+
+    // Medir suelo interior (terreno + losa metálica previa) para que la duela de madera quede siempre por encima
+    let maxH=H.mnY;
+    for(const su of [-2.8,0,2.8])for(const sv of [-2.2,0,2.2]){
+     const sxW=H.cx+ux*su+onx*sv,szW=H.cz+uz*su+onz*sv;
+     const hy=typeof hAt==='function'?hAt(sxW,szW):H.mnY;
+     const gy=typeof ground==='function'?ground(sxW,szW,H.mnY+.40):hy;
+     if(Number.isFinite(hy)&&hy>maxH)maxH=hy;
+     if(Number.isFinite(gy)&&gy>maxH)maxH=gy;
+    }
+    const floorY=Math.max(H.mnY+.05,Math.min(H.mnY+.64,maxH+.025));
+    const wallH=Math.max(2.8,H.mxY-H.mnY);
+    const ceilOff=Math.max(2.65,H.mxY-floorY-.06);
+
+    if(typeof window!=='undefined'&&typeof window.__boisAddWalkBox==='function'){
+     const isOrth=Math.abs(Math.sin(ryH*2))<.05;
+     const hx=isOrth?(Math.abs(ux)*3.82+Math.abs(onx)*3.16):2.70;
+     const hz=isOrth?(Math.abs(uz)*3.82+Math.abs(onz)*3.16):2.70;
+     window.__boisAddWalkBox(H.cx-hx,H.cx+hx,H.mnY-.35,floorY,H.cz-hz,H.cz+hz,'house_floor_'+hi);
+     if(!isOrth){
+      let dk=0;
+      for(const su of [-2.4,0,2.4])for(const sv of [-1.75,0,1.75]){
+       if(su===0&&sv===0)continue;
+       const wx=H.cx+ux*su+onx*sv,wz=H.cz+uz*su+onz*sv;
+       window.__boisAddWalkBox(wx-1.18,wx+1.18,H.mnY-.35,floorY,wz-1.18,wz+1.18,'house_deck_'+hi+'_'+(dk++));
+      }
+     }
+    }
+
+    const putLocal=(arr,u,yOff,v,sx,sy,sz,rotY=0,cols,col)=>{
+     dummy.position.set(H.cx+ux*u+onx*v,floorY+yOff,H.cz+uz*u+onz*v);
+     dummy.rotation.set(0,ryH+rotY,0);
+     dummy.scale.set(sx,sy,sz);
+     dummy.updateMatrix();
+     arr.push(dummy.matrix.clone());
+     if(cols&&col)cols.push(col);
+    };
+
+    // 1) Estructura de la casa: duela interior, zócalos, vigas de techo, postes esquineros exteriores y equipo técnico exterior
+    putLocal(floorDeckMats,0,-.32,0,7.92,.64,6.56,0);
+    for(const cu of [-4.22,4.22])for(const cv of [-3.54,3.54]){
+     dummy.position.set(H.cx+ux*cu+onx*cv,H.mnY+wallH*.5,H.cz+uz*cu+onz*cv);
+     dummy.rotation.set(0,ryH,0);dummy.scale.set(.20,wallH+.04,.20);dummy.updateMatrix();
+     houseTrimDarkMats.push(dummy.matrix.clone());
+    }
+    putLocal(houseTrimDarkMats,0,.06,-3.24,7.88,.12,.06,0);
+    putLocal(houseTrimDarkMats,-3.92,.06,0,.06,.12,6.50,0);
+    putLocal(houseTrimDarkMats,3.92,.06,0,.06,.12,6.50,0);
+    for(const rv of [-1.35,1.35])putLocal(houseTrimDarkMats,0,ceilOff-.12,rv,7.86,.18,.18,0);
+
+    // Equipo exterior de investigación junto al muro lateral trasero (sensor climático o caja de campo)
+    const extSide=mirror;
+    const exW=H.cx+ux*(4.44*extSide)-onx*2.15,ezW=H.cz+uz*(4.44*extSide)-onz*2.15;
+    const egy=groundAt(exW,ezW,H.mnY+.4);
+    if(Math.abs(egy-H.mnY)<.75){
+     dummy.position.set(exW,egy+(loreHash(hi,37.1)<.5?.95:.28),ezW);
+     dummy.rotation.set(0,ryH,0);
+     if(loreHash(hi,37.1)<.5){dummy.scale.set(.34,.62,.72);dummy.updateMatrix();extUnitMats.push(dummy.matrix.clone())}
+     else{dummy.scale.set(.48,.52,.82);dummy.updateMatrix();extCrateMats.push(dummy.matrix.clone())}
+    }
+
+    // Lámpara colgante central desde las vigas del techo (despejada sobre la altura del jugador)
+    const pendY=Math.max(2.30,ceilOff-.82);
+    const cordLen=Math.max(.20,ceilOff-pendY-.06);
+    putLocal(pendantCordMats,-.15*mirror,ceilOff-cordLen*.5-.04,.10,.03,cordLen,.03,0);
+    putLocal(pendantCapMats,-.15*mirror,pendY+.12,.10,.14,.08,.14,0);
+    putLocal(pendantShadeMats,-.15*mirror,pendY,.10,.44,.18,.44,0);
+
+    // 2) Zona de descanso (esquina trasera -mirror): cama de campaña con cabecero, colchón, almohada, manta y mesita de noche
     const rCol=rugPalette[Math.floor(loreHash(hi,23.1)*rugPalette.length)];
-    dummy.position.set(tx0,floorY+.014,tz0);dummy.rotation.set(0,ryIn,0);dummy.scale.set(2.05,.024,1.45);dummy.updateMatrix();
-    rugMats.push(dummy.matrix.clone());rugCols.push(rCol);
-    dummy.position.set(tx0,floorY+.74,tz0);dummy.rotation.set(0,ryIn,0);dummy.scale.set(1.22,.055,.76);dummy.updateMatrix();
-    tableTopMats.push(dummy.matrix.clone());
-    const cR=Math.cos(ryIn),sR=Math.sin(ryIn);
-    for(const lx of [-.50,.50])for(const lz of [-.28,.28]){
-     dummy.position.set(tx0+lx*cR+lz*sR,floorY+.36,tz0-lx*sR+lz*cR);dummy.rotation.set(0,ryIn,0);dummy.scale.set(.06,.72,.06);dummy.updateMatrix();
-     tableLegMats.push(dummy.matrix.clone());
+    const bCol=rugPalette[(Math.floor(loreHash(hi,23.1)*rugPalette.length)+1)%rugPalette.length];
+    const bu=-2.68*mirror,bv=-2.15;
+    putLocal(bedFrameMats,bu,.24,bv,1.22,.12,2.06,0);
+    putLocal(bedFrameMats,bu,.62,bv-.99,1.26,.92,.08,0);
+    putLocal(bedMattressMats,bu,.39,bv,1.12,.18,1.96,0);
+    putLocal(bedPillowMats,bu,.52,bv-.72,.70,.12,.38,0);
+    putLocal(bedBlanketMats,bu,.50,bv+.28,1.16,.06,1.30,0,bedBlanketCols,bCol);
+
+    const nsu=-1.60*mirror,nsv=-2.94;
+    putLocal(nightStandMats,nsu,.28,nsv,.54,.56,.46,0);
+    putLocal(inLampBaseMats,nsu,.63,nsv,.09,.14,.09,0);
+    putLocal(inLampShadeMats,nsu,.78,nsv,.24,.17,.24,0);
+
+    // 3) Zona de trabajo técnico (muro trasero +mirror): escritorio, monitor F29, transmisor radio, flexo, libreta y silla con patas
+    const du=1.96*mirror,dv=-2.84;
+    putLocal(deskTopMats,du,.78,dv,1.86,.055,.78,0);
+    for(const lx of [-.84,.84])for(const lz of [-.30,.30])putLocal(deskLegMats,du+lx,.38,dv+lz,.06,.76,.06,0);
+    putLocal(monitorBodyMats,du-.35*mirror,.85,dv-.12,.28,.08,.24,0);
+    putLocal(monitorBodyMats,du-.35*mirror,1.08,dv-.14,.58,.44,.28,0);
+    putLocal(monitorScreenMats,du-.35*mirror,1.08,dv+.01,.50,.36,.02,0);
+    // Estación portátil Frecuencia 29 sobre el escritorio
+    putLocal(radioBodyMats,du+.46*mirror,.90,dv-.10,.36,.20,.24,0);
+    putLocal(radioDialMats,du+.46*mirror,.90,dv+.03,.26,.11,.02,0);
+    putLocal(radioAntMats,du+.58*mirror,1.16,dv-.14,.02,.34,.02,0);
+    // Flexo y libreta abierta
+    putLocal(inLampBaseMats,du-.74*mirror,.87,dv+.10,.10,.15,.10,0);
+    putLocal(inLampShadeMats,du-.74*mirror,1.02,dv+.10,.24,.15,.24,0);
+    putLocal(inCupMats,du+.06*mirror,.82,dv+.08,.36,.03,.25,mirror*.15);
+    // Silla frente al escritorio con 4 patas metálicas (mirando hacia el muro trasero v = -3.3)
+    const dChairY=Math.PI;
+    putLocal(chairSeatMats,du,.46,dv+.66,.46,.05,.44,dChairY);
+    putLocal(chairBackMats,du,.72,dv+.86,.46,.48,.05,dChairY);
+    for(const clx of [-.18,.18])for(const clz of [-.17,.17])putLocal(deskLegMats,du+clx,.22,dv+.66+clz,.04,.44,.04,dChairY);
+
+    // Librero / archivo alto contra el muro trasero central (2.18m de altura, por encima del jugador)
+    const su=-.12*mirror,sv=-3.05;
+    for(const sx of [-.74,.74])putLocal(shelfWoodMats,su+sx,1.09,sv,.05,2.18,.42,0);
+    for(const sy of [.10,.58,1.06,1.54,2.02,2.16])putLocal(shelfWoodMats,su,sy,sv,1.44,.04,.42,0);
+    for(let bi=0;bi<6;bi++){
+     const row=bi<3?0:1,colIdx=bi%3;
+     const bx=su+(-.44+colIdx*.42)*mirror,by=row===0?.74:1.22;
+     const bkC=bookPalette[(hi+bi)%bookPalette.length];
+     putLocal(bookMats,bx,by,sv,.33,.28,.26,0,bookCols,bkC);
+    }
+
+    // 4) Zona de cocina / víveres y almacenaje (encimera 0.90m, nevera de cuerpo entero 1.94m y taquilla 1.98m)
+    const ku=3.54*mirror,kv=1.68;
+    putLocal(counterBaseMats,ku,.44,kv,.66,.86,1.76,0);
+    putLocal(counterTopMats,ku,.90,kv,.70,.06,1.80,0);
+    putLocal(stoveMats,ku,.96,kv-.34,.50,.06,.50,0);
+    putLocal(kettleMats,ku,1.08,kv-.34,.24,.20,.24,0);
+    putLocal(mugMats,ku,.99,kv+.38,.12,.13,.12,0);
+    // Nevera de tamaño real (1.94m de altura, doble puerta con tiradores cromados)
+    const fru=3.50*mirror,frv=-2.86;
+    putLocal(fridgeBodyMats,fru,.97,frv,.74,1.94,.68,0);
+    putLocal(deskLegMats,fru,1.36,frv+.342,.72,.02,.02,0);
+    putLocal(fridgeHandleMats,fru-.24*mirror,1.62,frv+.355,.04,.28,.04,0);
+    putLocal(fridgeHandleMats,fru-.24*mirror,.92,frv+.355,.04,.56,.04,0);
+    // Taquilla alta de equipo (1.98m) y baúl de campaña en esquina delantera -mirror
+    putLocal(lockerMats,-3.54*mirror,.99,2.82,.64,1.98,.58,0);
+    putLocal(trunkMats,-2.48*mirror,.24,2.84,.88,.48,.48,0);
+
+    // 5) Zona central de estar (alfombra amplia, mesa de comedor/planos 0.78m, 2 sillas con patas, sofá bajo ventana y menaje)
+    const tu=-.22*mirror,tv=.12;
+    const ryTab=(loreHash(hi,17.1)-.5)*.14;
+    putLocal(rugMats,tu,.014,tv,2.68,.024,1.88,ryTab,rugCols,rCol);
+    putLocal(tableTopMats,tu,.78,tv,1.44,.055,.88,ryTab);
+    const cT=Math.cos(ryTab),sT=Math.sin(ryTab);
+    for(const lx of [-.58,.58])for(const lz of [-.34,.34]){
+     putLocal(tableLegMats,tu+lx*cT+lz*sT,.38,tv-lx*sT+lz*cT,.06,.76,.06,ryTab);
     }
     for(const cs of [-1,1]){
-     const cxC=tx0+cs*.72*sR,czC=tz0+cs*.72*cR;
-     const cyaw=ryIn+(cs>0?Math.PI:0);
-     dummy.position.set(cxC,floorY+.44,czC);dummy.rotation.set(0,cyaw,0);dummy.scale.set(.42,.05,.40);dummy.updateMatrix();
-     chairSeatMats.push(dummy.matrix.clone());
-     dummy.position.set(cxC-Math.sin(cyaw)*.18,floorY+.68,czC-Math.cos(cyaw)*.18);dummy.rotation.set(0,cyaw,0);dummy.scale.set(.42,.44,.05);dummy.updateMatrix();
-     chairBackMats.push(dummy.matrix.clone());
+     const cu=tu+cs*.86*cT,cv=tv-cs*.86*sT;
+     const cyaw=ryTab+(cs>0?-Math.PI*.5:Math.PI*.5);
+     const cc=Math.cos(cyaw),ss=Math.sin(cyaw);
+     putLocal(chairSeatMats,cu,.46,cv,.44,.05,.42,cyaw);
+     putLocal(chairBackMats,cu-ss*.19,.72,cv-cc*.19,.44,.48,.05,cyaw);
+     for(const clx of [-.17,.17])for(const clz of [-.16,.16]){
+      putLocal(tableLegMats,cu+clx*cc+clz*ss,.22,cv-clx*ss+clz*cc,.04,.44,.04,cyaw);
+     }
     }
-    const lpx=tx0+.28*cR-.12*sR,lpz=tz0-.28*sR-.12*cR;
-    dummy.position.set(lpx,floorY+.84,lpz);dummy.rotation.set(0,ryIn,0);dummy.scale.set(.10,.14,.10);dummy.updateMatrix();
-    inLampBaseMats.push(dummy.matrix.clone());
-    dummy.position.set(lpx,floorY+.99,lpz);dummy.rotation.set(0,ryIn,0);dummy.scale.set(.26,.18,.26);dummy.updateMatrix();
-    inLampShadeMats.push(dummy.matrix.clone());
-    const cpx=tx0-.26*cR+.14*sR,cpz=tz0+.26*sR+.14*cR;
-    dummy.position.set(cpx,floorY+.80,cpz);dummy.rotation.set(0,ryIn+.2,0);dummy.scale.set(.16,.04,.22);dummy.updateMatrix();
-    inCupMats.push(dummy.matrix.clone());
+    putLocal(inLampBaseMats,tu+.30*cT,.88,tv-.30*sT,.10,.15,.10,ryTab);
+    putLocal(inLampShadeMats,tu+.30*cT,1.03,tv-.30*sT,.26,.18,.26,ryTab);
+    putLocal(inCupMats,tu-.24*cT,.83,tv+.24*sT,.30,.04,.24,ryTab+.25);
+    putLocal(mugMats,tu-.42*cT,.87,tv-.14*sT,.11,.13,.11,0);
+
+    // Sofá bajo bajo la ventana lateral (-mirror): altura 0.80m < alféizar 0.85m
+    const sfu=-3.46*mirror,sfv=-.11;
+    putLocal(sofaFrameMats,sfu,.17,sfv,.78,.30,1.80,0);
+    putLocal(sofaCushionMats,sfu,.38,sfv,.70,.14,1.68,0,sofaCushionCols,rCol);
+    putLocal(sofaCushionMats,sfu-.28*mirror,.62,sfv,.18,.36,1.68,0,sofaCushionCols,bCol);
    }
   }
 
   const unitBox=mkGeo(new THREE.BoxGeometry(1,1,1),true);
   const unitCyl=mkGeo(new THREE.CylinderGeometry(.5,.5,1,10),true);
-  const pushInst=(geo,mat,mats,cols,cast)=>{
+  const pushInst=(geo,mat,mats,cols,cast,isHouseIn=false)=>{
    if(!mats.length)return null;
    const im=new THREE.InstancedMesh(geo,mat,mats.length);
    const col=new THREE.Color();
@@ -607,6 +778,7 @@
    if(typeof window.__boisComputeInstBounds==='function')window.__boisComputeInstBounds(im);
    else im.frustumCulled=false;
    im.castShadow=!!cast;im.receiveShadow=true;
+   if(isHouseIn)im.userData.houseInterior=true;
    loreGrp.add(im);return im;
   };
   pushInst(unitBox,mShutter,shutterMats,shutterCols,false);
@@ -623,14 +795,46 @@
   pushInst(unitBox,mWoodWarm,benchSeatMats,null,true);
   pushInst(unitBox,mSteelDark,benchLegMats,null,false);
   pushInst(unitBox,mFirewood,firewoodMats,null,false);
-  pushInst(unitBox,mShutter,rugMats,rugCols,false);
-  pushInst(unitBox,mWoodWarm,tableTopMats,null,true);
-  pushInst(unitBox,mWoodDark,tableLegMats,null,false);
-  pushInst(unitBox,mWoodWarm,chairSeatMats,null,false);
-  pushInst(unitBox,mWoodWarm,chairBackMats,null,false);
-  pushInst(unitCyl,mBrass,inLampBaseMats,null,false);
-  pushInst(unitCyl,mLampWarm,inLampShadeMats,null,false);
-  pushInst(unitBox,mMedLedger,inCupMats,null,false);
+  pushInst(unitBox,mFloorPlank,floorDeckMats,null,false,true);
+  pushInst(unitBox,mWoodDark,houseTrimDarkMats,null,true,true);
+  pushInst(unitBox,mSteelLight,extUnitMats,null,true);
+  pushInst(unitBox,mCrateWood,extCrateMats,null,true);
+  pushInst(unitCyl,mSteelDark,pendantCordMats,null,false,true);
+  pushInst(unitCyl,mBrass,pendantCapMats,null,false,true);
+  pushInst(unitCyl,mLampWarm,pendantShadeMats,null,false,true);
+  pushInst(unitBox,mWoodDark,bedFrameMats,null,true,true);
+  pushInst(unitBox,mCanvasCream,bedMattressMats,null,false,true);
+  pushInst(unitBox,mWhiteClean,bedPillowMats,null,false,true);
+  pushInst(unitBox,mShutter,bedBlanketMats,bedBlanketCols,false,true);
+  pushInst(unitBox,mWoodWarm,nightStandMats,null,true,true);
+  pushInst(unitBox,mWoodWarm,deskTopMats,null,true,true);
+  pushInst(unitBox,mSteelDark,deskLegMats,null,false,true);
+  pushInst(unitBox,mSteelDark,monitorBodyMats,null,false,true);
+  pushInst(unitBox,mCrtScreen,monitorScreenMats,null,false,true);
+  pushInst(unitBox,mSteelDark,radioBodyMats,null,false,true);
+  pushInst(unitBox,mBrass,radioDialMats,null,false,true);
+  pushInst(unitCyl,mSteelLight,radioAntMats,null,false,true);
+  pushInst(unitBox,mWoodDark,shelfWoodMats,null,true,true);
+  pushInst(unitBox,mShutter,bookMats,bookCols,false,true);
+  pushInst(unitBox,mWhiteClean,counterBaseMats,null,true,true);
+  pushInst(unitBox,mWoodDark,counterTopMats,null,false,true);
+  pushInst(unitBox,mSteelDark,stoveMats,null,false,true);
+  pushInst(unitCyl,mSteelLight,kettleMats,null,false,true);
+  pushInst(unitBox,mWhiteClean,fridgeBodyMats,null,true,true);
+  pushInst(unitBox,mSteelLight,fridgeHandleMats,null,false,true);
+  pushInst(unitBox,mBlueDrum,lockerMats,null,true,true);
+  pushInst(unitBox,mCrateWood,trunkMats,null,true,true);
+  pushInst(unitBox,mWoodDark,sofaFrameMats,null,true,true);
+  pushInst(unitBox,mShutter,sofaCushionMats,sofaCushionCols,false,true);
+  pushInst(unitCyl,mWhiteClean,mugMats,null,false,true);
+  pushInst(unitBox,mShutter,rugMats,rugCols,false,true);
+  pushInst(unitBox,mWoodWarm,tableTopMats,null,true,true);
+  pushInst(unitBox,mWoodDark,tableLegMats,null,false,true);
+  pushInst(unitBox,mWoodWarm,chairSeatMats,null,false,true);
+  pushInst(unitBox,mWoodWarm,chairBackMats,null,false,true);
+  pushInst(unitCyl,mBrass,inLampBaseMats,null,false,true);
+  pushInst(unitCyl,mLampWarm,inLampShadeMats,null,false,true);
+  pushInst(unitBox,mMedLedger,inCupMats,null,false,true);
  }
 
  // ============================================================================

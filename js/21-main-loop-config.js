@@ -261,7 +261,7 @@ function frame(){
     const crouchGoal=S.crouch&&!S.fly&&!S.sw&&!S.ladder&&!CAR.on&&!window.__boisSitting&&!inSubZone?1:0;
     __boisCrouchT+=(crouchGoal-__boisCrouchT)*Math.min(1,dt*12);
     if(touch){const held=!!crouchGoal;if(__bcrBtn===undefined)__bcrBtn=$('bcr');if(__bcrBtn&&held!==__lastBcrHeld){__lastBcrHeld=held;__bcrBtn.classList.toggle('held',held)}}
-    const eyeBase=window.__boisSitting?1.02:(1.7-.68*__boisCrouchT);
+    const eyeBase=window.__boisSitting?.96:(1.54-.58*__boisCrouchT);
     const eye=S.y+eyeBase+Math.sin(bobT)*bobA*(S.sw||window.__boisSitting||!BOIS_OPT.bob?0:(1-.45*__boisCrouchT))+(S.sw?Math.sin(tt*1.6)*.04:0);
     if(CAR.on){
       carCamera(dt);
@@ -377,16 +377,19 @@ try{
   if(typeof c.iy==='boolean')BOIS_OPT.invY=c.iy;
   if(Number.isFinite(c.fg)&&c.fg>=0&&c.fg<=1)BOIS_OPT.grain=c.fg;
   if(Number.isFinite(c.mb)&&c.mb>=0&&c.mb<=1)BOIS_OPT.motionBlur=c.mb;
+  if(Number.isFinite(c.bl)&&c.bl>=0&&c.bl<=1)BOIS_OPT.bloom=c.bl;
+  if(Number.isFinite(c.ca)&&c.ca>=0&&c.ca<=1)BOIS_OPT.chromatic=c.ca;
+  if(Number.isInteger(c.cf)&&c.cf>=0&&c.cf<=4)BOIS_OPT.colorFilter=c.cf;
   setQ(qi,0);
 }catch(e){if(window.__boisIsSoftwareGl)qi=0;setQ(qi,0)}
 if(typeof spawn==='function')spawn(0);
 if(typeof setTod==='function')setTod(1);
 if(typeof TM!=='undefined'){TM.mode=0;TM.timer=75}
-if(typeof cam!=='undefined'&&cam&&typeof S!=='undefined'){cam.position.set(S.x,S.y+1.7,S.z);cam.rotation.set(0,S.yaw,0,'YXZ');cam.updateMatrixWorld()}
+if(typeof cam!=='undefined'&&cam&&typeof S!=='undefined'){cam.position.set(S.x,S.y+1.54,S.z);cam.rotation.set(0,S.yaw,0,'YXZ');cam.updateMatrixWorld()}
 let __cfgLast='';
 const saveBoisCfg=()=>{
   try{
-    const j=JSON.stringify({mu:MU.on,au:AU.on,ms:window.BOIS_SCORE?!!window.BOIS_SCORE.on:true,q:qi,s:SENS,v:BOIS_OPT.vol,hb:BOIS_OPT.bob,iy:BOIS_OPT.invY,fg:BOIS_OPT.grain,mb:BOIS_OPT.motionBlur});
+    const j=JSON.stringify({mu:MU.on,au:AU.on,ms:window.BOIS_SCORE?!!window.BOIS_SCORE.on:true,q:qi,s:SENS,v:BOIS_OPT.vol,hb:BOIS_OPT.bob,iy:BOIS_OPT.invY,fg:BOIS_OPT.grain,mb:BOIS_OPT.motionBlur,bl:BOIS_OPT.bloom,ca:BOIS_OPT.chromatic,cf:BOIS_OPT.colorFilter});
     if(j===__cfgLast)return;__cfgLast=j;localStorage.setItem('bois_cfg',j);
   }catch(e){typeof __bw==='function'&&__bw('21-main-loop-config#1',e)}
 };

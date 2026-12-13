@@ -63,12 +63,14 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
  const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));const cb=new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0xe7ebee}));cb.userData.noMerge=true;cb.frustumCulled=false;g.add(cb);
  window.__boisMergeStaticGroup?.(g);g.updateMatrix();g.matrixAutoUpdate=false}
 // ---------- v59 + v191: Torres Gemelas fieles al lore ("Diapasones huecos, Reloj Astronómico y Repetidor Frecuencia 29")
-// Arquitectura de vidrio resonante con coronas en diapasón, aros astronómicos móviles, haces nocturnos y pasarela caminable.
+// Arquitectura de vidrio resonante hueca desde planta baja hasta la coronación en diapasón, aros astronómicos móviles, ascensor y barandillas doradas.
 {const TWR=[[-46.67, -24.97, -27.23, -6.53, 4.0, 110.17], [-10.09, 11.61, -26.6, -5.9, 4.0, 110.17]],glowM=[],bcM=new THREE.SpriteMaterial({map:sunTex,color:0xff3b2a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}),
  bmM=new THREE.MeshBasicMaterial({color:0xb8e8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}),beams=[],animGimbals=[],animHands=[],animCoreMats=[];
  const twrLin=c=>new THREE.Color(c).convertSRGBToLinear();
  const slateMat=new THREE.MeshStandardMaterial({color:twrLin(0x415362),roughness:.36,metalness:.68});
+ const stoneCollarMat=new THREE.MeshStandardMaterial({color:twrLin(0xc4bba9),roughness:.82,metalness:.03});
  const copperMat=new THREE.MeshStandardMaterial({color:twrLin(0xc48b4d),roughness:.28,metalness:.82});
+ const goldRailMat=new THREE.MeshStandardMaterial({color:twrLin(0xd9a84e),roughness:.22,metalness:.88});
  const darkFrameMat=new THREE.MeshStandardMaterial({color:twrLin(0x212d37),roughness:.48,metalness:.66});
  const dialFaceMat=new THREE.MeshStandardMaterial({color:twrLin(0x16222c),roughness:.55,metalness:.35});
  const cyanGlowMat=new THREE.MeshBasicMaterial({color:0x8be6f5,transparent:true,opacity:.28,depthWrite:false});
@@ -76,56 +78,82 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
  animCoreMats.push({m:cyanGlowMat,base:.24,night:.72},{m:amberGlowMat,base:.18,night:.78});
 
  TWR.forEach((q,k)=>{const [x0,x1,z0,z1,y0,y1_]=q,w=x1-x0,d=z1-z0,h=y1_-y0,cx=(x0+x1)/2,cz=(z0+z1)/2,cy=(y0+y1_)/2;
-  // Fachada de vidrio reflectante con retícula armónica y atrio central limpio
+  // Muro cortina hueco a partir de Y = 10.17m (planta baja abierta para entrar sin velo lechoso; coronación abierta al cielo)
+  const yGlass0=10.17,hGlass=y1_-yGlass0,cyGlass=(yGlass0+y1_)*.5;
   const gT=canvasTex(256,1024,(x,W,H)=>{
    const g=x.createLinearGradient(0,0,0,H);
-   g.addColorStop(0,'#cde7f4');g.addColorStop(.45,'#7daec8');g.addColorStop(1,'#537e9b');
+   g.addColorStop(0,'#d4ecfa');g.addColorStop(.5,'#82b4cf');g.addColorStop(1,'#5c8ba8');
    x.fillStyle=g;x.fillRect(0,0,W,H);
-   // Franja central translúcida que deja leer el núcleo hueco del diapasón
-   const cg=x.createLinearGradient(W*.34,0,W*.66,0);
-   cg.addColorStop(0,'rgba(170,224,244,0)');cg.addColorStop(.5,'rgba(220,246,255,.32)');cg.addColorStop(1,'rgba(170,224,244,0)');
-   x.fillStyle=cg;x.fillRect(W*.34,0,W*.32,H);
-   // Anillos de forjado cada 6 m (17 niveles) con líneas sutiles de calibración
-   for(let r=0;r<17;r++){
-    const yy=r*H/17;
-    x.fillStyle=r===7?'rgba(20,38,52,.62)':'rgba(28,48,66,.44)';
-    x.fillRect(0,yy,W,H/17*(r===7?.24:.15));
+   // Franja central translúcida que acentúa la entrada de luz al atrio hueco
+   const cg=x.createLinearGradient(W*.32,0,W*.68,0);
+   cg.addColorStop(0,'rgba(170,224,244,0)');cg.addColorStop(.5,'rgba(228,248,255,.36)');cg.addColorStop(1,'rgba(170,224,244,0)');
+   x.fillStyle=cg;x.fillRect(W*.32,0,W*.36,H);
+   // Costillas horizontales ligeras de tensión acústica (sin simular losas opacas interiores)
+   for(let r=1;r<16;r++){
+    const yy=r*H/16;
+    x.fillStyle=r===7?'rgba(32,58,78,.54)':'rgba(44,72,94,.26)';
+    x.fillRect(0,yy,W,r===7?8:3);
    }
-   // Montantes verticales finos
+   // Montantes verticales finos del diapasón
    x.strokeStyle='rgba(232,244,252,.78)';x.lineWidth=2.5;
    for(let i=0;i<=7;i++){x.beginPath();x.moveTo(i*W/7,0);x.lineTo(i*W/7,H);x.stroke()}
   }),
-  // Emisivo nocturno calibrado (filamentos verticales de diapasón + bandas horarias, sin cubículos de oficina)
+  // Emisivo nocturno calibrado (filamentos verticales de diapasón, sin cubículos ni losas interiores)
   eT=canvasTex(256,1024,(x,W,H)=>{
    x.fillStyle='#000';x.fillRect(0,0,W,H);
-   // Filamentos verticales laterales cálidos
    for(const colIdx of [1,5]){
     const gx=colIdx*W/7+W/14;
     const lg=x.createLinearGradient(0,0,0,H);
     lg.addColorStop(0,'#ffde9e');lg.addColorStop(.5,'#f7b863');lg.addColorStop(1,'#9de6f5');
     x.fillStyle=lg;x.fillRect(gx-2.5,0,5,H);
    }
-   // Pulso central tenue color cian en el eje del atrio
-   x.fillStyle='rgba(128,232,248,.68)';
-   x.fillRect(W*.5-3,0,6,H);
-   // Bandas de sincronización nocturna por nivel
-   for(let r=1;r<17;r++){
-    const yy=r*H/17+H/34;
-    x.fillStyle=(r===7||r===16)?'rgba(155,238,252,.92)':'rgba(255,214,148,.48)';
-    x.fillRect(W/7+4,yy-2,W*5/7-8,r===7?5:2.5);
+   x.fillStyle='rgba(128,232,248,.62)';
+   x.fillRect(W*.5-2.5,0,5,H);
+   for(let r=1;r<16;r++){
+    const yy=r*H/16;
+    x.fillStyle=(r===7||r===15)?'rgba(155,238,252,.88)':'rgba(255,214,148,.34)';
+    x.fillRect(W/7+4,yy-1.5,W*5/7-8,r===7?4.5:2);
    }
   });
-  const sk=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:gT,transparent:true,opacity:.86,roughness:.10,metalness:.36,side:THREE.DoubleSide,depthWrite:false}));
-  sk.position.set(cx,cy,cz);sk.renderOrder=1;scene.add(sk);
-  const gm=new THREE.MeshBasicMaterial({map:eT,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0});glowM.push(gm);
-  const gl=new THREE.Mesh(new THREE.BoxGeometry(w+.18,h,d+.18),gm);gl.position.set(cx,cy,cz);gl.renderOrder=2;scene.add(gl);
+  // 4 paños perimetrales de vidrio (tapa superior e inferior abiertas al vacío hueco)
+  const glassMat=new THREE.MeshStandardMaterial({map:gT,transparent:true,opacity:.42,roughness:.09,metalness:.42,side:THREE.DoubleSide,depthWrite:false});
+  const gm=new THREE.MeshBasicMaterial({map:eT,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide,opacity:0});glowM.push(gm);
+  const addWallPair=(pw,pd,px,py,pz,ry)=>{
+   const sk=new THREE.Mesh(new THREE.PlaneGeometry(pw,hGlass),glassMat);
+   sk.position.set(px,py,pz);if(ry)sk.rotation.y=ry;sk.renderOrder=1;scene.add(sk);
+   const gl=new THREE.Mesh(new THREE.PlaneGeometry(pw+.14,hGlass),gm);
+   gl.position.set(px+(ry?Math.sign(px-cx)*.09:0),py,pz+(ry?0:Math.sign(pz-cz)*.09));
+   if(ry)gl.rotation.y=ry;gl.renderOrder=2;scene.add(gl);
+  };
+  addWallPair(w,d,cx,cyGlass,cz-d/2,0);
+  addWallPair(w,d,cx,cyGlass,cz+d/2,Math.PI);
+  addWallPair(d,w,cx-w/2,cyGlass,cz,-Math.PI/2);
+  addWallPair(d,w,cx+w/2,cyGlass,cz,Math.PI/2);
+
   for(const sx of[-1,1])for(const sz of[-1,1]){const s=new THREE.Sprite(bcM);s.scale.setScalar(15);s.position.set(cx+sx*(w/2-.55),y1_+1.1,cz+sz*(d/2-.55));scene.add(s)}
   const bm=new THREE.Mesh(new THREE.CylinderGeometry(1.75,2.6,540,16,1,true),bmM);bm.position.set(cx,y1_+278,cz);bm.frustumCulled=false;scene.add(bm);beams.push(bm);
 
-  // v153 + v191: estructura y coronación en DIAPASÓN HUECO con costillas acústicas y reloj astronómico
+  // v153 + v191: DIAPASÓN REALMENTE HUECO por dentro (anillos perimetrales abiertos, tensores dorados en las esquinas y cielo reflejado arriba)
   {const twrGrp=new THREE.Group();scene.add(twrGrp);
-   const tg=new THREE.MeshStandardMaterial({color:twrLin(0x9bc9df),roughness:.14,metalness:.32,transparent:true,opacity:.52,depthWrite:false}),
-   ad=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;twrGrp.add(m);return m};
+   const ad=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;twrGrp.add(m);return m};
+   const addHollowRing=(bw,bd,th,bh,y,mat)=>{
+    ad(new THREE.BoxGeometry(bw,bh,th),mat,cx,y,cz-bd/2+th/2);
+    ad(new THREE.BoxGeometry(bw,bh,th),mat,cx,y,cz+bd/2-th/2);
+    ad(new THREE.BoxGeometry(th,bh,Math.max(.1,bd-th*2)),mat,cx-bw/2+th/2,y,cz);
+    ad(new THREE.BoxGeometry(th,bh,Math.max(.1,bd-th*2)),mat,cx+bw/2-th/2,y,cz);
+   };
+   // Suelo limpio de pizarra oscura dentro de la planta baja hueca (bajo los pads del ascensor)
+   ad(new THREE.BoxGeometry(w-1.4,.03,d-1.4),darkFrameMat,cx,4.492,cz);
+   // Collar perimetral hueco (y=9.13..10.25m): sella la junta sobre el muro de planta baja y asienta todas las costillas verticales sin cortes al aire
+   addHollowRing(w-.66,d-.66,1.06,1.08,9.68,stoneCollarMat);
+   addHollowRing(w-.58,d-.58,1.18,.12,9.19,slateMat);
+   addHollowRing(w-.60,d-.60,1.14,.06,9.29,copperMat);
+   addHollowRing(w-.60,d-.60,1.14,.06,10.09,copperMat);
+   addHollowRing(w-.58,d-.58,1.18,.12,10.19,slateMat);
+   // Pilares esquineros interiores en planta baja que conectan el suelo con el collar perimetral
+   for(const sx of[-1,1])for(const sz of[-1,1]){
+    ad(new THREE.BoxGeometry(.56,4.76,.56),slateMat,cx+sx*(w/2-1.59),6.86,cz+sz*(d/2-1.59));
+   }
    // Pilares esquineros y contrafuertes exteriores de cobre/acero
    for(const sx of[-1,1])for(const sz of[-1,1]){
     ad(new THREE.BoxGeometry(.78,h,.78),slateMat,cx+sx*(w/2+.06),cy,cz+sz*(d/2+.06));
@@ -135,21 +163,20 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
    for(const sz of[-1,1])for(const ox of[-6.2,-3.1,3.1,6.2]){
     ad(new THREE.BoxGeometry(.22,h-.5,.26),copperMat,cx+ox,cy,cz+sz*(d/2+.16));
    }
-   // Bandas de calibración cada 18m + cinta luminosa de nivel pasarela (64.2m)
-   for(let b=1;b<6;b++)ad(new THREE.BoxGeometry(w+.55,.52,d+.55),slateMat,cx,y0+h*b/6,cz);
-   ad(new THREE.BoxGeometry(w+.8,.22,d+.8),cyanGlowMat,cx,64.22,cz);
-   // Tensores internos del núcleo hueco (en esquinas del patio interior, despejando escaleras y pasillos)
-   for(const sx of[-1,1])for(const sz of[-1,1]){
-    ad(new THREE.CylinderGeometry(.09,.09,h-2,6),copperMat,cx+sx*4.6,cy,cz+sz*4.3);
-   }
+   // Anillos perimetrales huecos cada 18m + cinta luminosa de nivel pasarela (64.2m) — 0 losas en el interior
+   for(let b=1;b<6;b++)addHollowRing(w+.55,d+.55,.42,.52,y0+h*b/6,slateMat);
+   addHollowRing(w+.8,d+.8,.28,.22,64.22,cyanGlowMat);
+   // Anillos luminosos perimetrales discretos mirando hacia el fuste hueco hasta el cielo
    for(const ry of[16.2,34.2,52.2,82.2,100.2]){
-    ad(new THREE.BoxGeometry(8.6,.14,.14),cyanGlowMat,cx,ry,cz-4.2);
-    ad(new THREE.BoxGeometry(8.6,.14,.14),cyanGlowMat,cx,ry,cz+4.2);
+    addHollowRing(w-.72,d-.72,.14,.14,ry,cyanGlowMat);
    }
-   // Parapeto superior y base del diapasón (110.17m)
-   ad(new THREE.BoxGeometry(w+1.1,1.2,d+1.1),slateMat,cx,y1_+.6,cz);
-   ad(new THREE.BoxGeometry(w+1.2,.24,d+1.2),amberGlowMat,cx,y1_+1.26,cz);
-   ad(new THREE.BoxGeometry(w*.74,4.2,d*.74),tg,cx,y1_+3.3,cz);
+   // 4 tensores dorados esbeltos pegados a las esquinas interiores (dejan el centro 100% diáfano hacia el cielo)
+   for(const sx of[-1,1])for(const sz of[-1,1]){
+    ad(new THREE.CylinderGeometry(.08,.08,h-2.2,8),goldRailMat,cx+sx*7.8,cy,cz+sz*7.2);
+   }
+   // Parapeto perimetral hueco en la coronación (110.12..111.36m) cubriendo el remate de las costillas y abierto al cielo
+   addHollowRing(w+1.1,d+1.1,1.96,1.24,y1_+.55,slateMat);
+   addHollowRing(w+1.2,d+1.2,1.3,.24,y1_+1.26,amberGlowMat);
    // Cuna en U y dos brazos monumentales del diapasón mirando al mar
    ad(new THREE.BoxGeometry(w*.84,1.3,3.6),darkFrameMat,cx,y1_+6.1,cz);
    for(const side of[-1,1]){
@@ -198,17 +225,16 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
    window.__boisMergeStaticGroup?.(twrGrp);twrGrp.updateMatrix();twrGrp.matrixAutoUpdate=false}
  });
 
-// ---------- v141: pasarela aérea exterior entre las torres gemelas (caminable y fiel al lore).
+// ---------- v141: pasarela aérea exterior + rellanos suspendidos a 64.17m dentro de las torres huecas + barandillas doradas
 {
  const A=TWR[0],B=TWR[1];
  const ax=A[1],bx=B[0],zA=(A[2]+A[3])/2,zB=(B[2]+B[3])/2;
- // Extiende ligeramente dentro de ambas losas de piso 10 (y=64.17) para un paso 100% continuo
  const x0=-26.55,x1=-8.50,cx=(x0+x1)/2,L=x1-x0,cz=(zA+zB)/2;
  const deckY=64.10,walkTopY=deckY+.165; // 64.265 m -> escalón natural de 9.5 cm desde 64.17 m
  const skyLin=c=>new THREE.Color(c).convertSRGBToLinear();
  const steel=new THREE.MeshStandardMaterial({color:skyLin(0x5e7382),roughness:.36,metalness:.74});
  const darkSteel=new THREE.MeshStandardMaterial({color:skyLin(0x23323e),roughness:.48,metalness:.66});
- const brass=new THREE.MeshStandardMaterial({color:skyLin(0xc48b4d),roughness:.30,metalness:.80});
+ const brass=new THREE.MeshStandardMaterial({color:skyLin(0xd9a84e),roughness:.24,metalness:.86});
  const glass=new THREE.MeshPhysicalMaterial({color:skyLin(0x9ed1e8),roughness:.12,metalness:.16,transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false});
  const floorGlass=new THREE.MeshPhysicalMaterial({color:skyLin(0xaee0f2),roughness:.09,metalness:.14,transparent:true,opacity:.44,side:THREE.DoubleSide,depthWrite:false});
  const floor=new THREE.MeshStandardMaterial({color:skyLin(0x253b47),roughness:.34,metalness:.50});
@@ -216,6 +242,24 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
  const warmGlow=new THREE.MeshBasicMaterial({color:0xffd896,transparent:true,opacity:.68});
  const skywalkGrp=new THREE.Group();scene.add(skywalkGrp);
  const addBridge=(geo,mat,x,y0,z,order=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y0,z);m.castShadow=true;m.receiveShadow=true;m.renderOrder=order;skywalkGrp.add(m);return m};
+
+ // Barandillas doradas esbeltas (planta baja alrededor del ascensor y rellanos a 64m dentro del vacío)
+ const addGoldBalustrade=(px0,pz0,px1,pz1,yBase,h=1.08,posts=4)=>{
+  const dx=px1-px0,dz=pz1-pz0,len=Math.hypot(dx,dz);if(len<.05)return;
+  const mx=(px0+px1)*.5,mz=(pz0+pz1)*.5,ang=Math.atan2(dx,dz);
+  const railGeo=new THREE.CylinderGeometry(.04,.04,len,8);railGeo.rotateX(Math.PI/2);
+  const topR=addBridge(railGeo,brass,mx,yBase+h,mz);topR.rotation.y=ang;
+  const midGeo=new THREE.CylinderGeometry(.024,.024,len,8);midGeo.rotateX(Math.PI/2);
+  const midR=addBridge(midGeo,brass,mx,yBase+h*.52,mz);midR.rotation.y=ang;
+  const botGeo=new THREE.CylinderGeometry(.022,.022,len,8);botGeo.rotateX(Math.PI/2);
+  const botR=addBridge(botGeo,brass,mx,yBase+.12,mz);botR.rotation.y=ang;
+  const nPosts=Math.max(2,posts|0);
+  for(let i=0;i<=nPosts;i++){
+   const t=i/nPosts,px=px0+dx*t,pz=pz0+dz*t;
+   addBridge(new THREE.CylinderGeometry(.036,.042,h,8),brass,px,yBase+h*.5,pz);
+   addBridge(new THREE.SphereGeometry(.058,8,8),brass,px,yBase+h+.02,pz);
+  }
+ };
 
  // Viga-cajón estructural, costillas inferiores y piso de vidrio laminado con guías de carril
  addBridge(new THREE.BoxGeometry(L,.5,7.4),darkSteel,cx,deckY-.18,cz);
@@ -231,7 +275,7 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
   addBridge(new THREE.BoxGeometry(.16,1.25,.16),steel,x,deckY-.72,cz+3.15);
   addBridge(new THREE.BoxGeometry(2.15,.13,.13),brass,x+.95,deckY-1.25,cz);
  }
- // Laterales acristalados de seguridad (Norte y Sur) con pasamanos iluminados
+ // Laterales acristalados de seguridad (Norte y Sur) con pasamanos dorados interiores
  for(const side of[-1,1]){
   const zz=cz+side*3.44;
   addBridge(new THREE.BoxGeometry(L-.6,2.55,.12),glass,cx,deckY+1.42,zz,2);
@@ -240,13 +284,16 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
   for(let x=x0+.9;x<x1-.5;x+=2.25)addBridge(new THREE.BoxGeometry(.08,2.52,.11),steel,x,deckY+1.42,zz);
   addBridge(new THREE.BoxGeometry(L-.8,.04,.05),glow,cx,deckY+.48,zz-side*.12,4);
   addBridge(new THREE.BoxGeometry(L-.3,.16,.22),darkSteel,cx,deckY+2.92,cz+side*3.44);
+  addGoldBalustrade(x0+.2,cz+side*3.24,x1-.2,cz+side*3.24,walkTopY,1.08,8);
  }
  for(let x=x0+1.1;x<x1-.5;x+=2.25)addBridge(new THREE.BoxGeometry(.09,.09,6.8),steel,x,deckY+3.02,cz);
- // Marcos portales en ambos extremos + prisma acústico colgante en el centro del puente
+ // Marcos portales ABIERTOS en ambos extremos (sin muro opaco que tape el paso desde los rellanos)
  for(const x of[ax-.1,bx+.1]){
-  addBridge(new THREE.BoxGeometry(.36,3.25,8.0),steel,x,deckY+1.35,cz);
+  addBridge(new THREE.BoxGeometry(.36,3.25,.42),steel,x,deckY+1.35,cz-3.79);
+  addBridge(new THREE.BoxGeometry(.36,3.25,.42),steel,x,deckY+1.35,cz+3.79);
+  addBridge(new THREE.BoxGeometry(.42,.34,8.0),steel,x,deckY+2.95,cz);
   addBridge(new THREE.BoxGeometry(.48,.12,8.15),glow,x,deckY+2.95,cz,4);
-  // Pórtico central entre los dos carriles alineado con la columna central de la fachada
+  // Pilastra central dorada entre carriles
   addBridge(new THREE.BoxGeometry(.75,2.95,.65),brass,x,deckY+1.48,cz);
   addBridge(new THREE.BoxGeometry(.82,.16,.72),warmGlow,x,deckY+2.45,cz,4);
  }
@@ -256,6 +303,39 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
  addBridge(new THREE.BoxGeometry(.24,.22,6.85),brass,cx,deckY+3.05,cz);
  addBridge(new THREE.OctahedronGeometry(.42,0),glow,cx,deckY+2.68,cz,4);
 
+ // Rellanos suspendidos a 64.17m dentro de cada torre hueca (conectan los ascensores con la pasarela dejando el fuste libre)
+ const addTowerLanding=(lx0,lx1,wallX)=>{
+  const lcx=(lx0+lx1)*.5,lw=lx1-lx0,ld=6.63,lcz=-16.565;
+  addBridge(new THREE.BoxGeometry(lw,.26,ld),darkSteel,lcx,deckY-.02,lcz);
+  addBridge(new THREE.BoxGeometry(lw-.1,.07,ld-.14),floor,lcx,deckY+.12,lcz);
+  addBridge(new THREE.BoxGeometry(lw-.18,.04,ld-1.2),floorGlass,lcx,deckY+.168,lcz,3);
+  addBridge(new THREE.BoxGeometry(lw,.05,.09),brass,lcx,deckY+.165,-19.82);
+  addBridge(new THREE.BoxGeometry(lw,.05,.09),brass,lcx,deckY+.165,-13.31);
+  // Cartelas estructurales en voladizo hacia la fachada de la pasarela
+  const spanW=Math.abs(wallX-lcx)+lw*.45,braceX=(wallX+(wallX<lcx?lx1:lx0))*.5;
+  for(const bz of[-19.45,-13.68]){
+   addBridge(new THREE.BoxGeometry(Math.max(1.2,spanW),.28,.26),steel,braceX,deckY-.38,bz);
+  }
+ };
+ addTowerLanding(-32.20,-26.35,-25.32);
+ addTowerLanding(-8.70,-2.80,-9.74);
+
+ // Barandillas doradas en los rellanos de 64.17m (bordeando el vacío interior de cada torre)
+ addGoldBalustrade(-32.14,-19.82,-32.14,-13.31,walkTopY,1.12,4);
+ addGoldBalustrade(-32.14,-19.82,-26.35,-19.82,walkTopY,1.12,4);
+ addGoldBalustrade(-32.14,-13.31,-26.35,-13.31,walkTopY,1.12,4);
+ addGoldBalustrade(-2.86,-19.82,-2.86,-13.31,walkTopY,1.12,4);
+ addGoldBalustrade(-8.70,-19.82,-2.86,-19.82,walkTopY,1.12,4);
+ addGoldBalustrade(-8.70,-13.31,-2.86,-13.31,walkTopY,1.12,4);
+
+ // Barandillas doradas en planta baja (4.50m) enmarcando cada ascensor, abiertas hacia la plaza
+ addGoldBalustrade(-32.00,-18.70,-32.00,-15.06,4.50,1.08,3);
+ addGoldBalustrade(-32.00,-18.70,-28.40,-18.70,4.50,1.08,3);
+ addGoldBalustrade(-32.00,-15.06,-28.40,-15.06,4.50,1.08,3);
+ addGoldBalustrade(-3.00,-18.07,-3.00,-14.43,4.50,1.08,3);
+ addGoldBalustrade(-6.60,-18.07,-3.00,-18.07,4.50,1.08,3);
+ addGoldBalustrade(-6.60,-14.43,-3.00,-14.43,4.50,1.08,3);
+
  // Guías luminosas en la plaza inferior (y=4.5) hacia los accesos de ambas torres
  addBridge(new THREE.BoxGeometry(11.5,.04,1.2),darkSteel,-17.53,4.51,cz);
  addBridge(new THREE.BoxGeometry(11.0,.025,.08),glow,-17.53,4.535,cz-.45,4);
@@ -263,24 +343,38 @@ window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'
 
  window.__boisMergeStaticGroup?.(skywalkGrp);skywalkGrp.updateMatrix();skywalkGrp.matrixAutoUpdate=false;
 
- // Registro de colisiones caminables y barandas de vidrio para la pasarela y piso 10 de ambas torres
+ // Registro de colisiones caminables y barandas doradas (planta baja y rellanos a 64m)
  if(typeof window!=='undefined'&&typeof window.__boisAddWalkBox==='function'){
-  // Suelo continuo desde dentro de Torre Oeste (-26.55) hasta dentro de Torre Este (-8.50)
+  window.__boisAddWalkBox(-32.20,-26.35,deckY-1.1,walkTopY,-19.88,-13.25,'twrW_f10_landing');
   window.__boisAddWalkBox(x0,x1,deckY-1.1,walkTopY,cz-3.32,cz+3.32,'skywalk_deck');
+  window.__boisAddWalkBox(-8.70,-2.80,deckY-1.1,walkTopY,-19.88,-13.25,'twrE_f10_landing');
  }
  if(typeof window!=='undefined'&&typeof window.__boisAddBlockBox==='function'){
   // Barandas de vidrio de la pasarela (impiden caer por los costados Norte y Sur)
   window.__boisAddBlockBox(ax-.2,bx+.2,deckY-.4,deckY+3.2,cz-3.65,cz-3.28,'skywalk_rail_n');
   window.__boisAddBlockBox(ax-.2,bx+.2,deckY-.4,deckY+3.2,cz+3.28,cz+3.65,'skywalk_rail_s');
-  // Contención perimetral en el piso 10 (y=64.17) de ambas torres frente a los ventanales Default-Diffuse
+  // Barandillas doradas de los rellanos suspendidos a 64m (impiden caer al fuste hueco)
+  const rY0=deckY-.4,rY1=deckY+3.2;
+  window.__boisAddBlockBox(-32.28,-32.00,rY0,rY1,-19.88,-13.25,'twrW_f10_railW');
+  window.__boisAddBlockBox(-32.28,-26.35,rY0,rY1,-19.96,-19.68,'twrW_f10_railN');
+  window.__boisAddBlockBox(-32.28,-26.35,rY0,rY1,-13.45,-13.17,'twrW_f10_railS');
+  window.__boisAddBlockBox(-3.00,-2.72,rY0,rY1,-19.88,-13.25,'twrE_f10_railE');
+  window.__boisAddBlockBox(-8.70,-2.72,rY0,rY1,-19.96,-19.68,'twrE_f10_railN');
+  window.__boisAddBlockBox(-8.70,-2.72,rY0,rY1,-13.45,-13.17,'twrE_f10_railS');
+  // Barandillas doradas en planta baja (4.50m) alrededor de cada ascensor
+  window.__boisAddBlockBox(-32.14,-31.86,4.45,5.80,-18.75,-15.01,'twrW_lift_railW');
+  window.__boisAddBlockBox(-32.10,-28.40,4.45,5.80,-18.84,-18.56,'twrW_lift_railN');
+  window.__boisAddBlockBox(-32.10,-28.40,4.45,5.80,-15.20,-14.92,'twrW_lift_railS');
+  window.__boisAddBlockBox(-3.14,-2.86,4.45,5.80,-18.12,-14.38,'twrE_lift_railE');
+  window.__boisAddBlockBox(-6.60,-2.90,4.45,5.80,-18.21,-17.93,'twrE_lift_railN');
+  window.__boisAddBlockBox(-6.60,-2.90,4.45,5.80,-14.57,-14.29,'twrE_lift_railS');
+  // Contención perimetral en la cota 64.17m de ambas torres frente a los ventanales
   const fy0=63.6,fy1=69.5;
-  // Torre Oeste (X[-46.32..-25.32], Z[-26.88..-6.88]): deja abierto el umbral de la pasarela en X=-25.8
   window.__boisAddBlockBox(-46.5,-45.8,fy0,fy1,-27.0,-6.7,'twrW_f10_west');
   window.__boisAddBlockBox(-46.5,-25.2,fy0,fy1,-27.1,-26.35,'twrW_f10_north');
   window.__boisAddBlockBox(-46.5,-25.2,fy0,fy1,-7.35,-6.6,'twrW_f10_south');
   window.__boisAddBlockBox(-26.2,-25.2,fy0,fy1,-26.8,cz-3.32,'twrW_f10_eastN');
   window.__boisAddBlockBox(-26.2,-25.2,fy0,fy1,cz+3.32,-6.8,'twrW_f10_eastS');
-  // Torre Este (X[-9.74..11.26], Z[-26.25..-6.25]): deja abierto el umbral de la pasarela en X=-9.2
   window.__boisAddBlockBox(10.7,11.5,fy0,fy1,-26.4,-6.1,'twrE_f10_east');
   window.__boisAddBlockBox(-9.9,11.5,fy0,fy1,-26.5,-25.75,'twrE_f10_north');
   window.__boisAddBlockBox(-9.9,11.5,fy0,fy1,-6.75,-6.0,'twrE_f10_south');
