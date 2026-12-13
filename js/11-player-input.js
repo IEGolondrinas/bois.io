@@ -45,7 +45,7 @@ if(e.code==='KeyF'&&!e.repeat&&S.on&&!window.__boisGuideOverlayOpen&&!(typeof CA
   }
 }
 // v117: salir del auto tiene prioridad y no depende del estado S.on / pointer lock.
-if(e.code==='KeyE'&&!e.repeat&&typeof CAR!=='undefined'&&CAR.on&&!window.__boisGuideOverlayOpen){
+if(e.code==='KeyE'&&!e.repeat&&typeof CAR!=='undefined'&&CAR.on&&!window.__boisGuideOverlayOpen&&!(typeof camAlbum!=='undefined'&&camAlbum&&camAlbum.style.display==='flex')&&!document.getElementById?.('menuModalLayer')?.classList?.contains?.('open')){
   e.preventDefault();e.stopImmediatePropagation();exitCar();return;
 }
 if(e.code==='KeyE'&&!e.repeat&&S.on&&!window.__boisGuideOverlayOpen){
@@ -55,7 +55,7 @@ if(e.code==='KeyE'&&!e.repeat&&S.on&&!window.__boisGuideOverlayOpen){
   if(typeof window.__boisLoreInteract==='function'&&window.__boisLoreInteract()){e.preventDefault();return;}
 }
 if(e.code==='KeyV'&&!e.repeat&&S.on&&!window.__boisGuideOverlayOpen){window.__boisCamFinderClose?.();openCameraGallery();return;}
-if(!S.on)return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=1;
+if(!S.on||window.__boisGuideOverlayOpen)return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=1;
  if(e.code==='Space'){jumpQ=true;e.preventDefault()}
  if(!e.repeat){
   const cf=window.__boisCamFinder;
@@ -83,12 +83,12 @@ if(!S.on)return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=1;
   if(e.code==='KeyN'){AU.on=!AU.on;if(!AU.on&&typeof carSoundMute==='function')carSoundMute();window.__saveBoisCfg?.();showMsg(AU.on?'Sonido activado':'Sonido silenciado')}
  }};
 addEventListener('keydown',__piKeydown);
-const __piKeyup=e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=0};
+const __piKeyup=e=>{keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=0};
 const __piBlur=()=>{for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0};
 const __piVis=()=>{if(document.hidden){for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0}};
 const __piMousemove=e=>{if(document.pointerLockElement&&S.on){const dx=-e.movementX*SENS*cam.fov/72,dy=-(BOIS_OPT.invY?-1:1)*e.movementY*SENS*cam.fov/72;if(typeof CAR!=='undefined'&&CAR.on&&typeof carLookDelta==='function'){carLookDelta(dx,dy)}else{S.yaw+=dx;S.pitch=Math.max(-1.5,Math.min(1.5,S.pitch+dy))}}};
 const __piMousedown=e=>{const cf=window.__boisCamFinder;if(!cf||!cf.on||!S.on||window.__boisGuideOverlayOpen)return;if(e.button===0&&document.pointerLockElement){e.preventDefault();shot=true;shotDl=e.shiftKey}else if(e.button===2){e.preventDefault();window.__boisCamFinderClose?.()}};
-const __piContext=e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on)e.preventDefault()};
+const __piContext=e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on&&!window.__boisGuideOverlayOpen)e.preventDefault()};
 const __piWheel=e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on&&!window.__boisGuideOverlayOpen){window.__boisCamFinderZoom?.(e.deltaY<0?1:-1)}};
 const __piPtrLock=()=>{if(window.__boisGuideIgnoreNextUnlock&&!document.pointerLockElement){window.__boisGuideIgnoreNextUnlock=false;return}if(!touch&&S.on&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen){window.__boisCamFinderClose?.();for(const k in keys)keys[k]=0;jumpQ=false;S.on=false;$('go').textContent='Continuar paseo';$('go').disabled=false;$('ov').style.display='flex'}};
 const __piCanvasClick=()=>{if(S.on&&!touch&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen)$('c').requestPointerLock?.()};

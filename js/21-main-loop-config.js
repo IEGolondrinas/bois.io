@@ -29,14 +29,15 @@ const __boisFrameLifecycle=window.BOIS_FRAME_LIFECYCLE.create({
 function frame(){
   __boisFrameScheduler.started();
   if(window.__boisStopFrameLoop){__cancelFrameSchedule();return}
-  const rawDt=cl.getDelta(),dt=Math.min(rawDt,.05);perfStep(dt);
+  const rawDt=cl.getDelta(),dt=Math.min(rawDt,.05);
   window.BOIS_FX?.stepGrain?.(dt,!!S.on,false,false);
-  if(document.hidden){typeof carSoundMute==='function'&&carSoundMute();for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0;window.BOIS_FX?.resetMotionHistory?.();__scheduleFrame(false,true);return}
+  if(document.hidden){PERF.life=0;PERF.forest=0;PERF.sky=0;typeof carSoundMute==='function'&&carSoundMute();for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0;window.BOIS_FX?.resetMotionHistory?.();__scheduleFrame(false,true);return}
   __boisFrameLifecycle.sync();
-  if(window.__boisGuideOverlayOpen){typeof carSoundMute==='function'&&carSoundMute();window.__boisLoreTick?.();window.__boisStepTowerLift?.(0);window.__boisUpdateMinimap?.(performance.now());let drew=false;if(!PERF.worldPaused){window.__boisStepNightLights?.(0,performance.now()*.001);drawWorld();PERF.worldPaused=true;drew=true}__scheduleFrame(drew,true);return}
+  if(window.__boisGuideOverlayOpen){PERF.life=0;PERF.forest=0;PERF.sky=0;typeof carSoundMute==='function'&&carSoundMute();window.__boisLoreTick?.();window.__boisStepTowerLift?.(0);window.__boisUpdateMinimap?.(performance.now());let drew=false;if(!PERF.worldPaused){window.__boisStepNightLights?.(0,performance.now()*.001);drawWorld();PERF.worldPaused=true;drew=true}__scheduleFrame(drew,true);return}
   PERF.worldPaused=false;
   // Si el jugador está en el menú/pausa, no gastar recursos del bucle.
   if(!S.on){
+    PERF.life=0;PERF.forest=0;PERF.sky=0;
     typeof carSoundMute==='function'&&carSoundMute();
     window.__boisLoreTick?.();
     window.__boisStepTowerLift?.(0);
@@ -48,6 +49,7 @@ function frame(){
     return;
   }
   idleRendered=false;
+  perfStep(dt);
 
   if(rawDt<=.14){fa+=rawDt;fc++}
   if(!window.__boisIsSoftwareGl&&fa>2){
@@ -287,9 +289,9 @@ function frame(){
   WX.upd(dt,tt);
   const skyTick=PERF.sky>=.030;
   if(PERF.water>=.033)PERF.water=0;
-  if(skyTick){const sdt=PERF.sky;PERF.sky=0;if(!PR.on)skyFrame(sdt,tt);}
-  if(PERF.forest>=.033){const ft=PERF.forest;PERF.forest=0;if(!inSubZone){updateForestMood(ft,tt);__safeRun('worldPolish',()=>worldPolishFrame(ft,tt))}}
-  if(PERF.life>=.040){const lt=PERF.life;PERF.life=0;if(!inSubZone){lifeFrame(lt,tt);worldLife(tt)}}
+  if(skyTick){const sdt=Math.min(PERF.sky,.1);PERF.sky=0;if(!PR.on)skyFrame(sdt,tt);}
+  if(PERF.forest>=.033){const ft=Math.min(PERF.forest,.1);PERF.forest=0;if(!inSubZone){updateForestMood(ft,tt);__safeRun('worldPolish',()=>worldPolishFrame(ft,tt))}}
+  if(PERF.life>=.040){const lt=Math.min(PERF.life,.1);PERF.life=0;if(!inSubZone){lifeFrame(lt,tt);worldLife(tt)}}
 
   const d=sun.userData.d;
   if(!inSubZone&&d&&PERF.sun>=.033){
@@ -395,5 +397,5 @@ const saveBoisCfg=()=>{
 };
 window.__saveBoisCfg=saveBoisCfg;
 setInterval(()=>{if(!document.hidden)saveBoisCfg()},5000);
-addEventListener('keydown',e=>{if(e.repeat||!S.on)return;if(e.code==='BracketLeft'||e.code==='BracketRight'){SENS=Math.max(.0008,Math.min(.006,SENS*(e.code==='BracketRight'?1.2:1/1.2)));window.__saveBoisCfg?.();showMsg('Sensibilidad: '+Math.round(SENS/.0022*100)+'%')}});
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.repeat||!S.on||window.__boisGuideOverlayOpen)return;if(e.code==='BracketLeft'||e.code==='BracketRight'){SENS=Math.max(.0008,Math.min(.006,SENS*(e.code==='BracketRight'?1.2:1/1.2)));window.__saveBoisCfg?.();showMsg('Sensibilidad: '+Math.round(SENS/.0022*100)+'%')}});
 document.addEventListener('visibilitychange',()=>{const C=AU.ctx;if(C)document.hidden?C.suspend():C.resume();if(!document.hidden)window.__boisRequestFrame?.()});

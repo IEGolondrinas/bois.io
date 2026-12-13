@@ -263,7 +263,9 @@ vec3 tgMac(float sg){
 #ifdef TG_W2
 {vec2 dH=vec2(dFdx(tgBmp),dFdy(tgBmp));vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);
  vec3 R1=cross(q1,normal),R2=cross(normal,q0);float fDet=dot(q0,R1);
- if(abs(fDet)>1e-12)normal=normalize(abs(fDet)*normal-sign(fDet)*(dH.x*R1+dH.y*R2));}
+ if(abs(fDet)>1e-12)normal=normalize(abs(fDet)*normal-sign(fDet)*(dH.x*R1+dH.y*R2));
+ float facetW=smoothstep(.32,.72,vSl)*(1.-smoothstep(95.,210.,length(vViewPosition)))*step(.5,uHQ);
+ if(facetW>.01){vec3 fN=cross(q0,q1);float fL=dot(fN,fN);if(fL>1e-12){fN*=inversesqrt(fL);if(dot(fN,normal)<0.)fN=-fN;normal=normalize(mix(normal,fN,facetW*.92));}}}
 #endif
 `;
 const terrMat=()=>{const w2=!!R.capabilities.isWebGL2,m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});

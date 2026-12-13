@@ -18,14 +18,18 @@ function detailMat(mat,brick,wood){
  mat.onBeforeCompile=sh=>{
   const hasSp=typeof spU!=='undefined'&&spU;
   sh.uniforms.uWet=hasSp&&spU.uWet?spU.uWet:{value:0};
+  sh.uniforms.uSunDir=hasSp&&spU.uSunDir?spU.uSunDir:{value:new THREE.Vector3(-.45,.8,.4)};
+  sh.uniforms.uSunCol=hasSp&&spU.uSunCol?spU.uSunCol:{value:new THREE.Color(1,.95,.82)};
+  sh.uniforms.uNight=hasSp&&spU.uNight?spU.uNight:{value:0};
   sh.vertexShader=sh.vertexShader
    .replace('#include <common>','#include <common>\nattribute float aGroundAo;\nvarying vec3 vBdP;varying vec3 vBdN;varying float vBdAo;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvBdP=(modelMatrix*vec4(position,1.)).xyz;vBdN=normalize(mat3(modelMatrix)*normal);vBdAo=aGroundAo;');
   sh.fragmentShader=sh.fragmentShader
-   .replace('#include <common>','#include <common>\nuniform float uWet;\nvarying vec3 vBdP;varying vec3 vBdN;varying float vBdAo;float bdH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+   .replace('#include <common>','#include <common>\nuniform float uWet,uNight;uniform vec3 uSunDir,uSunCol;\nvarying vec3 vBdP;varying vec3 vBdN;varying float vBdAo;float bdH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
    .replace('#include <map_fragment>',['#include <map_fragment>',
     '{vec3 wp=vBdP;vec3 wn=normalize(vBdN);float bh=bdH(floor(wp.xz/14.));',
-    ' diffuseColor.rgb*=(.92+.16*bh)*mix(.64,1.,vBdAo)*mix(1.,mix(.74,.92,vBdAo),clamp(uWet,0.,1.));',
+    ' float hLift=mix(.91,1.08,smoothstep(.2,7.5,wp.y));',
+    ' diffuseColor.rgb*=(.92+.16*bh)*hLift*mix(.64,1.,vBdAo)*mix(1.,mix(.74,.92,vBdAo),clamp(uWet,0.,1.));',
     ' if(abs(wn.y)<.5){',
     '  float u=wp.x*abs(wn.z)+wp.z*abs(wn.x);float row=floor(wp.y*4.2);',
     '  float g=bdH(floor(vec2(u*5.,wp.y*5.)));diffuseColor.rgb*=.94+.10*g;',
@@ -35,9 +39,10 @@ function detailMat(mat,brick,wood){
     '  diffuseColor.rgb*=1.-.12*step(.968,fract(wp.y/3.2));',
     ' }else if(wn.y>.55){',
     '  float r=step(.88,fract((wp.x+wp.z*.6)*2.6));float g=bdH(floor(vec2(wp.x*2.6+wp.z*1.5,wp.z*2.)));',
-    '  diffuseColor.rgb*=(1.-.18*r)*(.9+.15*g);}',
+    '  diffuseColor.rgb*=1.05*(1.-.18*r)*(.9+.15*g);}',
     '}'].join('\n'))
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.38,clamp(uWet,0.,1.)*.55);');
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.38,clamp(uWet,0.,1.)*.55);')
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float bdSun=smoothstep(-.05,.18,uSunDir.y)*(1.-uNight);float bdRim=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.4);totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*bdRim*bdSun*.12;}');
  };
 }
 

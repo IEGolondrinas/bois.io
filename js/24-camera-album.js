@@ -553,6 +553,8 @@ body.cam-finder-active #carPrompt,body.cam-finder-active #carHud,body.cam-finder
     camAlbum.style.display = 'flex';
     camAlbum.setAttribute?.('aria-hidden', 'false');
     if (typeof S !== 'undefined') S.on = false;
+    if (typeof keys !== 'undefined' && keys) for (const k in keys) keys[k] = 0;
+    if (typeof jumpQ !== 'undefined') jumpQ = false;
     if (document.pointerLockElement) {
       window.__boisGuideIgnoreNextUnlock = true;
       document.exitPointerLock?.();

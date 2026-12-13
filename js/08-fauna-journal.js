@@ -47,7 +47,7 @@ window.camFlash=()=>{dfl.style.transition='none';dfl.style.opacity=.75;requestAn
 {const tb=document.getElementById('tb');if(tb){
   const doReset=()=>{
     window.__boisResetting=true;/* v181: los volcados al cerrar/ocultar no deben reescribir lo que se acaba de borrar */
-    try{['bois_pos','bois_car_pos','bois_explored','bois_user_photos','bois_dev_points','bois_lore_notes'].forEach(k=>localStorage.removeItem(k))}catch(e){typeof __bw==='function'&&__bw('08-fauna-journal#1',e)}
+    try{['bois_pos','bois_car_pos','bois_explored','bois_user_photos','bois_dev_points','bois_lore_notes','bois_backup_meta'].forEach(k=>localStorage.removeItem(k))}catch(e){typeof __bw==='function'&&__bw('08-fauna-journal#1',e)}
     location.reload();
   };
   let resetModal=null;

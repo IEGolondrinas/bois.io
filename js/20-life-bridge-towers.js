@@ -5,30 +5,41 @@
 let __fpsLowTime=0,__fpsHighTime=0;
 let LIFE=null,LIFE_OFF=false;
 function mkLife(){const g=new THREE.Group();scene.add(g);const R_=Math.random;
- const VS='attribute float aP,aK,aOn;uniform float uT,uA,uS,uM;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float b=pow(max(sin(uT*(.8+aK*1.6)+aP*6.283),0.),2.);vA=mix(1.,b,uM)*uA*aOn;gl_PointSize=min(uS*(260./max(-mv.z,1.)),30.);}',
-  FS='varying float vA;uniform vec3 uC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-r,0.),2.)*vA;gl_FragColor=vec4(uC*a,1.);}';
- const mk=(N,col,size,mode,R,hmin,hmax)=>{const pos=new Float32Array(N*3),P=new Float32Array(N),K=new Float32Array(N),On=new Float32Array(N),S=[];
+ const VS='attribute float aP,aK,aOn;uniform float uT,uA,uS,uM,uR;varying float vA,vK;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float edgeFade=smoothstep(uR,uR*.72,length(position.xz-cameraPosition.xz))*smoothstep(.9,2.8,-mv.z);float wave=.5+.5*sin(uT*(.65+aK*.95)+aP*6.283);float pulse=pow(wave,3.6)*(.84+.16*sin(uT*4.8+aP*19.0));vA=mix(1.,pulse,uM)*uA*aOn*edgeFade;vK=aK;gl_PointSize=clamp(uS*(240./max(-mv.z,1.)),2.0,22.);}',
+  FS='varying float vA,vK;uniform vec3 uC,uC2;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float core=exp(-r*r*9.5)*1.15;float halo=pow(max(1.-r,0.),2.4)*.62;vec3 col=mix(uC,uC2,vK);gl_FragColor=vec4(col*(core+halo)*vA,1.);}';
+ const mk=(N,col,col2,size,mode,R,hmin,hmax)=>{const pos=new Float32Array(N*3),P=new Float32Array(N),K=new Float32Array(N),On=new Float32Array(N),S=[];
   for(let i=0;i<N;i++){P[i]=R_();K[i]=R_();S.push({x:0,z:0,h:hmin+R_()*(hmax-hmin),vx:0,vz:0,ph:R_()*6.283,first:true})}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('aP',new THREE.BufferAttribute(P,1));geo.setAttribute('aK',new THREE.BufferAttribute(K,1));const aOn=new THREE.BufferAttribute(On,1);aOn.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('aOn',aOn);
-  const mat=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0},uS:{value:size},uM:{value:mode},uC:{value:new THREE.Color(col)}},vertexShader:VS,fragmentShader:FS,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),pts=new THREE.Points(geo,mat);pts.frustumCulled=false;g.add(pts);
-  return{pts,geo,pos,On,aOn,S,mat,N,R,spd:mode>.5?1.1:2.2,place(s,i){for(let t=0;t<5;t++){const a=R_()*6.283,d=Math.sqrt(R_())*R;s.x=cam.position.x+Math.cos(a)*d;s.z=cam.position.z+Math.sin(a)*d;if(hAt(s.x,s.z)>WL+.5){On[i]=1;return}}On[i]=0}}};
- const ff=mk(touch?45:90,0xc8ff6a,2.2,1,38,.5,3),po=mk(touch?35:70,0xfff2b0,1.1,.35,34,.8,5);
+  const mat=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0},uS:{value:size},uM:{value:mode},uR:{value:R},uC:{value:new THREE.Color(col)},uC2:{value:new THREE.Color(col2)}},vertexShader:VS,fragmentShader:FS,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),pts=new THREE.Points(geo,mat);pts.frustumCulled=false;g.add(pts);
+  return{pts,geo,pos,On,aOn,S,mat,N,R,isFF:mode>.5,spd:mode>.5?.58:1.45,maxV:mode>.5?.52:1.15,place(s,i){s.vx=0;s.vz=0;for(let t=0;t<5;t++){const a=R_()*6.283,d=Math.sqrt(R_())*R;s.x=cam.position.x+Math.cos(a)*d;s.z=cam.position.z+Math.sin(a)*d;if(hAt(s.x,s.z)>WL+.5){On[i]=1;return}}On[i]=0}}};
+ const ff=mk(touch?55:105,0xbaff54,0xffdc5e,1.75,1,38,.45,2.9),po=mk(touch?35:70,0xfff2b0,0xffe89e,1.1,.35,34,.8,5);
  ff.pts.visible=false;po.pts.visible=false;
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));lg.setAttribute('color',new THREE.BufferAttribute(new Float32Array([0,0,0,1,1,1]),3));
  const ml=new THREE.Line(lg,new THREE.LineBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));ml.frustumCulled=false;ml.visible=false;g.add(ml);
- let mt=4+R_()*8,m=null,warmed=0;
+ let mt=4+R_()*8,m=null,warmed=0,lifeT=0;
  const _msH=new THREE.Vector3(),_msT=new THREE.Vector3(),_msA=new THREE.Vector3(),_msD=new THREE.Vector3();
- const run=(c,dt,tt,A)=>{c.mat.uniforms.uT.value=tt;c.mat.uniforms.uA.value=A;if(A<=.01){c.pts.visible=false;return}c.pts.visible=true;const cx=cam.position.x,cz=cam.position.z;let onDirty=false;
+ const run=(c,stepDt,simT,A)=>{c.mat.uniforms.uT.value=simT;c.mat.uniforms.uA.value=A;if(A<=.01){c.pts.visible=false;return}c.pts.visible=true;const cx=cam.position.x,cz=cam.position.z,damp=Math.exp((c.isFF?-1.6:-1.1)*stepDt),mv=c.maxV;let onDirty=false;
   for(let i=0;i<c.N;i++){const s=c.S[i];let dx=s.x-cx,dz=s.z-cz;if(s.first||dx*dx+dz*dz>c.R*c.R){s.first=false;c.place(s,i);onDirty=true;dx=s.x-cx;dz=s.z-cz}
-   s.vx+=Math.sin(tt*.7+s.ph*3)*dt*c.spd;s.vz+=Math.cos(tt*.6+s.ph*5)*dt*c.spd;s.vx*=1-dt*.8;s.vz*=1-dt*.8;s.x+=s.vx*dt;s.z+=s.vz*dt;
-   const y=hAt(s.x,s.z)+s.h+Math.sin(tt*1.3+s.ph*7)*.35;c.pos[i*3]=s.x;c.pos[i*3+1]=y;c.pos[i*3+2]=s.z}
+   if(c.isFF){
+    const hover=.35+.65*Math.max(0,Math.sin(simT*.34+s.ph*2.1));
+    s.vx+=(Math.sin(simT*.46+s.ph*3.1)+.5*Math.cos(simT*.29-s.ph*1.7))*stepDt*c.spd*hover;
+    s.vz+=(Math.cos(simT*.41+s.ph*4.3)+.5*Math.sin(simT*.26+s.ph*2.3))*stepDt*c.spd*hover;
+   }else{
+    s.vx+=Math.sin(simT*.7+s.ph*3)*stepDt*c.spd;s.vz+=Math.cos(simT*.6+s.ph*5)*stepDt*c.spd;
+   }
+   s.vx*=damp;s.vz*=damp;
+   const v2=s.vx*s.vx+s.vz*s.vz;if(v2>mv*mv){const k=mv/Math.sqrt(v2);s.vx*=k;s.vz*=k}
+   s.x+=s.vx*stepDt;s.z+=s.vz*stepDt;
+   const gh=hAt(s.x,s.z),baseY=c.isFF?Math.max(gh,WL+.2):gh;
+   const y=baseY+s.h+Math.sin(simT*(c.isFF?.95:1.3)+s.ph*7)*(c.isFF?.24:.35);
+   c.pos[i*3]=s.x;c.pos[i*3+1]=y;c.pos[i*3+2]=s.z}
   c.geo.attributes.position.needsUpdate=true;if(onDirty)c.aOn.needsUpdate=true};
- return{g,upd(dt,tt){const ov=Math.max(0,1-SKY.ov*1.6),n=PC.night,d=PC.dusk,sp=!!window.__boisSpecialDate;
+ return{g,upd(dt,tt){const stepDt=Math.min(.08,Math.max(0,dt||0));lifeT=(lifeT+stepDt)%10000;const ov=Math.max(0,1-SKY.ov*1.6),n=PC.night,d=PC.dusk,sp=!!window.__boisSpecialDate;
    const aF=Math.min(1,n*(sp?1.75:1.4)+d*.35)*ov,aP=(1-n)*(1-d*.5)*Math.max(0,1-SKY.ov*1.8)*.55;
-   if(warmed<2){warmed++;if(warmed===1){run(ff,dt,tt,aF);po.pts.visible=false;return}run(ff,dt,tt,aF);run(po,dt,tt,aP);return}
-   run(ff,dt,tt,aF);run(po,dt,tt,aP);
-   mt-=dt;if(!m&&mt<=0){mt=sp?(2.5+R_()*5):(7+R_()*14);if(n>.7&&SKY.ov<.3){const a=R_()*6.283,e=.45+R_()*.5,ce=Math.cos(e);_msD.set(R_()-.5,-.35-R_()*.3,R_()-.5).normalize();_msA.set(Math.sin(a)*ce,Math.sin(e),Math.cos(a)*ce);m={t:0,A:_msA,D:_msD}}}
-   if(m){m.t+=dt;_msH.copy(m.A).multiplyScalar(2000).addScaledVector(m.D,m.t*900).add(cam.position);_msT.copy(_msH).addScaledVector(m.D,-220);const p=lg.attributes.position.array;p[0]=_msT.x;p[1]=_msT.y;p[2]=_msT.z;p[3]=_msH.x;p[4]=_msH.y;p[5]=_msH.z;lg.attributes.position.needsUpdate=true;ml.material.opacity=Math.max(0,1-m.t/.9);ml.visible=true;if(m.t>.9){m=null;ml.visible=false}}}}}
+   if(warmed<2){warmed++;if(warmed===1){run(ff,stepDt,lifeT,aF);po.pts.visible=false;return}run(ff,stepDt,lifeT,aF);run(po,stepDt,lifeT,aP);return}
+   run(ff,stepDt,lifeT,aF);run(po,stepDt,lifeT,aP);
+   mt-=stepDt;if(!m&&mt<=0){mt=sp?(2.5+R_()*5):(7+R_()*14);if(n>.7&&SKY.ov<.3){const a=R_()*6.283,e=.45+R_()*.5,ce=Math.cos(e);_msD.set(R_()-.5,-.35-R_()*.3,R_()-.5).normalize();_msA.set(Math.sin(a)*ce,Math.sin(e),Math.cos(a)*ce);m={t:0,A:_msA,D:_msD}}}
+   if(m){m.t+=stepDt;_msH.copy(m.A).multiplyScalar(2000).addScaledVector(m.D,m.t*900).add(cam.position);_msT.copy(_msH).addScaledVector(m.D,-220);const p=lg.attributes.position.array;p[0]=_msT.x;p[1]=_msT.y;p[2]=_msT.z;p[3]=_msH.x;p[4]=_msH.y;p[5]=_msH.z;lg.attributes.position.needsUpdate=true;ml.material.opacity=Math.max(0,1-m.t/.9);ml.visible=true;if(m.t>.9){m=null;ml.visible=false}}}}}
 function lifeFrame(dt,tt){if(LIFE_OFF)return;try{if(!LIFE){LIFE=mkLife();LIFE.g.visible=false;return}const on=!PR.on&&!uw;LIFE.g.visible=on;if(on)LIFE.upd(dt,tt)}catch(e){LIFE_OFF=true;console.error('Vida',e);if(LIFE)LIFE.g.visible=false}}
 window.__boisWarmupLife=function(){if(LIFE_OFF||LIFE||typeof THREE==='undefined'||typeof scene==='undefined'||!scene)return false;try{LIFE=mkLife();LIFE.g.visible=false;return true}catch(e){return false}};
 // ---------- v58: puente. Mejora de la losa negra original ("floor (1)": 141 x 10 m a ras del agua): cubierta de asfalto con marcas,

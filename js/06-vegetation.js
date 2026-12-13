@@ -97,7 +97,7 @@ function merge(parts){const gs=parts.map(p=>p.g.index?p.g.toNonIndexed():p.g);le
   s.fragmentShader="uniform float uWet,uNight,uFogH,uAut;\nuniform vec3 uSunDir,uSunCol;\nvarying float vTreeH;\nvarying vec3 vTreeWPos;\nvarying vec3 vTreeVertCol;\nvarying vec3 vTreeInstCol;\n"+s.fragmentShader
    .replace("#include <color_fragment>","#include <color_fragment>\nfloat tFol=smoothstep(1.15,2.05,vTreeH)*smoothstep(.04,.16,max(vTreeVertCol.g-vTreeVertCol.r*.95,(vTreeVertCol.r-vTreeVertCol.g*1.28)*smoothstep(.45,.72,vTreeVertCol.r)));\nfloat tInstLum=clamp(dot(vTreeInstCol,vec3(.299,.587,.114)),.72,1.18);\nvec3 tBarkCol=vTreeVertCol*mix(.86,1.08,clamp((tInstLum-.72)/.46,0.,1.));\ndiffuseColor.rgb=mix(tBarkCol,diffuseColor.rgb,tFol);\nfloat tIsEver=smoothstep(.26,.16,vTreeVertCol.g)*smoothstep(.16,.08,vTreeVertCol.b);\nfloat tIsPink=smoothstep(.45,.72,vTreeVertCol.r)*step(vTreeVertCol.g,vTreeVertCol.r*.85);\nfloat tAutHue=fract(sin(dot(floor(vTreeWPos.xz*.25),vec2(12.9898,78.233)))*43758.5453);\nvec3 tAutGold=mix(vec3(.78,.42,.06),vec3(.64,.16,.05),smoothstep(.48,.92,tAutHue));\nvec3 tAutCol=mix(tAutGold,vec3(.52,.22,.16),tIsPink*.65);\nfloat tAutMask=tFol*(1.-tIsEver*.82)*clamp(uAut,0.,1.);\ndiffuseColor.rgb=mix(diffuseColor.rgb,tAutCol*tInstLum,tAutMask*.88);\nfloat tAo=mix(.64,1.06,smoothstep(-.15,3.1,vTreeH));\ndiffuseColor.rgb*=tAo*mix(1.,.82,clamp(uWet,0.,1.));")
    .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.42,clamp(uWet,0.,1.)*.75);")
-   .replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n{\n vec3 tV=normalize(cameraPosition-vTreeWPos);\n float tBack=pow(clamp(dot(-tV,normalize(uSunDir)),0.,1.),2.8);\n float tLowSun=1.-smoothstep(.08,.55,max(0.,uSunDir.y));\n float tSunUp=smoothstep(-.06,.16,uSunDir.y)*(1.-uNight);\n float tSss=(tBack*(.55+.38*tLowSun)+.14+.08*tLowSun)*tSunUp*smoothstep(1.2,3.8,vTreeH)*tFol;\n totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*tSss*.62;\n}")
+   .replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n{\n vec3 tV=normalize(cameraPosition-vTreeWPos);\n float tBack=pow(clamp(dot(-tV,normalize(uSunDir)),0.,1.),2.8);\n float tLowSun=1.-smoothstep(.08,.55,max(0.,uSunDir.y));\n float tSunUp=smoothstep(-.06,.16,uSunDir.y)*(1.-uNight);\n float tSss=(tBack*(.55+.38*tLowSun)+.14+.08*tLowSun)*tSunUp*smoothstep(1.2,3.8,vTreeH)*tFol;\n float tRim=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.9)*tSunUp*smoothstep(1.1,3.4,vTreeH)*tFol;\n totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*tSss*.62+uSunCol*diffuseColor.rgb*tRim*.24;\n}")
    .replace("#include <fog_fragment>","#include <fog_fragment>\n#ifdef USE_FOG\nif(uFogH>.001){\n float _tDist=length(vViewPosition);\n float _tHf=(1.-smoothstep(1.2,11.5,vTreeWPos.y))*uFogH*(1.-exp(-_tDist*.011))*smoothstep(5.,24.,_tDist);\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(_tHf,0.,.72));\n}\n#endif");};
   for(const t of trees){const k=Math.floor(t[0]/100)*64+Math.floor(t[2]/100);let a=ch.get(k);if(!a)ch.set(k,a=[]);a.push(t)}
 
@@ -187,6 +187,17 @@ function merge(parts){const gs=parts.map(p=>p.g.index?p.g.toNonIndexed():p.g);le
   foliage(.60, .02,5.75,-.02, .75,1.55,.75, .15, 5.7, [.11,.29,.12]),
   foliage(.38, 0,6.65,0, .66,1.45,.66, .14, 7.3, [.12,.32,.13])
  ]);
+ // Variante 2 de ciprés: más esbelto y alto, con ligera curvatura de copa (w < 2.2)
+ const cyp2=merge([
+  limb(0,-.14,0, -.03,1.85,.02, .21,.12, 6, [.25,.16,.08]),
+  limb(0,.22,0, -.30,-.10,.16, .11,.04, 5, [.19,.12,.06]),
+  limb(0,.22,0, .26,-.10,-.22, .11,.04, 5, [.19,.12,.06]),
+  foliage(.74, -.02,2.45,.02, .88,1.75,.88, .15, 1.9, [.05,.18,.08]),
+  foliage(.80, .03,3.75,-.02, .84,1.85,.84, .15, 3.4, [.07,.22,.10]),
+  foliage(.70, -.02,5.05,.03, .78,1.75,.78, .15, 4.9, [.09,.25,.11]),
+  foliage(.54, .04,6.25,-.03, .70,1.65,.70, .16, 6.4, [.10,.28,.12]),
+  foliage(.34, .06,7.25,-.04, .60,1.50,.60, .14, 8.1, [.12,.31,.13])
+ ]);
 
  // Cerezos: tronco oscuro continuo, contrafuertes visibles y nubes florales que envuelven las ramas
  const sBk=[.24,.14,.10],sBkDk=[.18,.11,.08];
@@ -206,8 +217,25 @@ function merge(parts){const gs=parts.map(p=>p.g.index?p.g.toNonIndexed():p.g);le
   foliage(1.20, -.56,3.86,.40, 1.06,.76,1.0, .16, 7.1, [.98,.66,.75]),
   foliage(1.04, .12,4.36,.04, 1.04,.74,.98, .16, 8.5, [1.0,.74,.80])
  ]);
+ // Variante 2 de cerezo: copa abierta en dos brazos florales asimétricos
+ const sak2=merge([
+  limb(0,-.16,0, .10,1.35,-.04, .32,.22, 7, sBk),
+  limb(.10,1.30,-.04, -.06,2.60,.06, .22,.14, 6, sBk),
+  limb(-.06,2.55,.06, .02,3.65,-.02, .14,.06, 6, sBk),
+  limb(0,.26,0, -.48,-.12,.24, .17,.05, 5, sBkDk),
+  limb(0,.26,0, .44,-.12,-.36, .16,.05, 5, sBkDk),
+  limb(.04,1.98,0, -1.04,3.15,.34, .12,.04, 5, sBk),
+  limb(.02,2.18,-.02, 1.02,3.30,-.38, .11,.04, 5, sBk),
+  limb(-.02,2.35,.04, .16,3.42,.98, .10,.04, 5, sBk),
+  foliage(1.28, -1.05,3.20,.36, 1.10,.70,1.04, .18, 2.1, [.85,.42,.56]),
+  foliage(1.26, 1.04,3.36,-.38, 1.08,.72,1.02, .18, 3.6, [.90,.50,.63]),
+  foliage(1.16, .16,3.46,1.00, 1.04,.74,.96, .17, 5.1, [.94,.57,.69]),
+  foliage(1.42, -.20,3.96,-.14, 1.14,.78,1.06, .17, 6.4, [.97,.63,.73]),
+  foliage(1.12, .52,4.18,.28, 1.04,.76,.98, .16, 7.8, [.99,.70,.78]),
+  foliage(.96, -.08,4.66,-.04, 1.02,.72,.96, .15, 9.2, [1.0,.77,.83])
+ ]);
 
- const SPG=[pine,oak,birch,cyp,sak],SPG_VARS=[[pine,pine2],[oak,oak2],[birch,birch2],[cyp],[sak]],spOf=t=>{const u=hash(t[3],3.3),h=t[1],x=t[0]+(hash(t[3],7.1)-.5)*14,z=t[2]+(hash(t[3],7.7)-.5)*14,B=bn(x/170,z/170,1)*.65+bn(x/70,z/70,2)*.35;
+ const SPG=[pine,oak,birch,cyp,sak],SPG_VARS=[[pine,pine2],[oak,oak2],[birch,birch2],[cyp,cyp2],[sak,sak2]],spOf=t=>{const u=hash(t[3],3.3),h=t[1],x=t[0]+(hash(t[3],7.1)-.5)*14,z=t[2]+(hash(t[3],7.7)-.5)*14,B=bn(x/170,z/170,1)*.65+bn(x/70,z/70,2)*.35;
   if(h>34)return u<.9?0:3;
   if(h<12&&bn(x/110,z/110,9)>.75)return u<.85?4:1;
   if(h>16&&hash(t[3],4.4)<(h-16)/22)return 0;

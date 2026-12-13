@@ -110,10 +110,10 @@ function updateForestMood(dt,tt){
 }
 
 const P=[
- {n:'Mediodía',sd:[-.45,.8,.4],md:[-.4,-.45,-.5],dir:[-.45,.8,.4],sc:[1,.95,.82],si:2.55,hs:[.62,.82,1],hg:[.26,.32,.21],hi:.72,top:[.03,.21,.76],mid:[.15,.50,.96],hor:[.74,.91,1],fog:[.70,.85,.96],ex:1.03,dusk:0,night:0,mk:0,cc:[1,1,1]},
- {n:'Atardecer',sd:[-.8,.11,.35],md:[.8,.09,-.35],dir:[-.8,.18,.35],sc:[1,.52,.25],si:2.85,hs:[.86,.62,.74],hg:[.22,.19,.28],hi:.56,top:[.045,.06,.27],mid:[.44,.16,.54],hor:[1,.31,.18],fog:[.98,.53,.36],ex:1.08,dusk:1,night:.12,mk:.55,cc:[1,.74,.60]},
- {n:'Noche',sd:[-.5,-.35,.4],md:[.3,.5,-.6],dir:[.3,.5,-.6],sc:[.58,.72,1],si:.22,hs:[.18,.26,.52],hg:[.045,.06,.11],hi:.20,top:[.002,.007,.032],mid:[.011,.024,.095],hor:[.04,.085,.185],fog:[.05,.085,.175],ex:1.10,dusk:0,night:1,mk:1,cc:[.22,.28,.45]},
- {n:'Amanecer',sd:[.8,.13,.35],md:[-.8,.1,-.35],dir:[.8,.2,.35],sc:[1,.68,.50],si:2.45,hs:[.78,.74,.94],hg:[.26,.24,.30],hi:.58,top:[.09,.15,.46],mid:[.54,.31,.68],hor:[1,.50,.44],fog:[.98,.69,.62],ex:1.06,dusk:1,night:.26,mk:.6,cc:[1,.82,.78]}];
+ {n:'Mediodía',sd:[-.45,.8,.4],md:[-.4,-.45,-.5],dir:[-.45,.8,.4],sc:[1,.93,.76],si:2.75,hs:[.48,.74,1],hg:[.20,.27,.22],hi:.62,top:[.03,.21,.76],mid:[.15,.50,.96],hor:[.74,.91,1],fog:[.70,.85,.96],ex:1.03,dusk:0,night:0,mk:0,cc:[1,1,1]},
+ {n:'Atardecer',sd:[-.8,.11,.35],md:[.8,.09,-.35],dir:[-.8,.18,.35],sc:[1,.50,.23],si:2.95,hs:[.68,.52,.86],hg:[.18,.15,.28],hi:.52,top:[.045,.06,.27],mid:[.44,.16,.54],hor:[1,.31,.18],fog:[.98,.53,.36],ex:1.08,dusk:1,night:.12,mk:.55,cc:[1,.74,.60]},
+ {n:'Noche',sd:[-.5,-.35,.4],md:[.3,.5,-.6],dir:[.3,.5,-.6],sc:[.54,.70,1],si:.24,hs:[.14,.22,.50],hg:[.035,.05,.10],hi:.19,top:[.002,.007,.032],mid:[.011,.024,.095],hor:[.04,.085,.185],fog:[.05,.085,.175],ex:1.10,dusk:0,night:1,mk:1,cc:[.22,.28,.45]},
+ {n:'Amanecer',sd:[.8,.13,.35],md:[-.8,.1,-.35],dir:[.8,.2,.35],sc:[1,.66,.48],si:2.55,hs:[.64,.68,.96],hg:[.21,.20,.31],hi:.54,top:[.09,.15,.46],mid:[.54,.31,.68],hor:[1,.50,.44],fog:[.98,.69,.62],ex:1.06,dusk:1,night:.26,mk:.6,cc:[1,.82,.78]}];
 // v25: ciclo de día automático. TM.mode 0 = Automático (el día avanza solo), 1-4 = fase fija elegida a mano.
 // HOLD = segundos que se mantiene cada fase (mediodía, atardecer, noche, amanecer); entre fases el cielo se funde durante 45 s.
 let tod=0,PC=null,trF=null,trT=1,trD=3.2;const TM={mode:0,timer:0},HOLD=[150,50,100,50],TNAMES=['Automático','Mediodía','Atardecer','Noche','Amanecer'];const SD=new THREE.Vector3(),MD=new THREE.Vector3(),SKY={ov:0};

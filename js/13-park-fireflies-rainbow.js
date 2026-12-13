@@ -107,7 +107,7 @@ function art(dt,tt){aurFrame(dt,tt);const st=WX.st,rain=st.rain||0,dk=Math.max(P
  if(S.on&&arSpots[0]){const d=Math.hypot(S.x-arSpots[0].x,S.z-arSpots[0].z);if(!arSeen&&d<10){arSeen=1;showMsg('🦢 Parque de los Cisnes · dedicado a Exneyder')}else if(d>45)arSeen=0}}
 // sonidos de naturaleza (U): pájaros de día, grillos y búho de noche (sintetizados, sin archivos)
 const MU={on:true,next:0,nc:0,no:0,bus:null};
-const onNatKey=e=>{if(e.code==='KeyU'&&!e.repeat&&S.on){MU.on=!MU.on;window.__saveBoisCfg?.();showMsg(MU.on?'🐦 Sonidos de naturaleza activados':'🐦 Sonidos de naturaleza apagados')}};
+const onNatKey=e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.code==='KeyU'&&!e.repeat&&S.on&&!window.__boisGuideOverlayOpen){MU.on=!MU.on;window.__saveBoisCfg?.();showMsg(MU.on?'🐦 Sonidos de naturaleza activados':'🐦 Sonidos de naturaleza apagados')}};
 addEventListener('keydown',onNatKey);
 if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(()=>removeEventListener('keydown',onNatKey));
 function musTick(){const C=AU.ctx;if(!C)return;const air=typeof __boisAirFactor==='function'?__boisAirFactor():1;const paused=!S.on;if(!AU.on||!MU.on||uw||paused||(typeof PR!=='undefined'&&PR.on)||air<=.001){if(MU.bus)MU.bus.gain.setTargetAtTime(0,C.currentTime,.18);return}const t=C.currentTime,st=WX.st,rn=Math.max(st.rain||0,st.sc||0),nt=PC.night||0,nd=typeof __boisNatureDuck==='function'?__boisNatureDuck():1;
